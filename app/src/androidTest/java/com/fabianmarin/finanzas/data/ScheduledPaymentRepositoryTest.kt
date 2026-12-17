@@ -77,6 +77,31 @@ class ScheduledPaymentRepositoryTest {
     }
 
     @Test
+    fun deshacerElPagoVuelveALaFechaAnteriorYBorraElGasto() = runTest {
+        payments.save(null, "Internet", 90_000_00, categoryId, LocalDate.of(2026, 12, 20), Recurrence.MONTHLY)
+        val payment = payments.observePending().first().single()
+
+        val undo = requireNotNull(payments.markPaid(payment, registerExpense = true, today = today))
+        undo.undo()
+
+        assertEquals(LocalDate.of(2026, 12, 20), payments.observePending().first().single().dueDate)
+        assertTrue(transactions.observeMonth(YearMonth.from(today)).first().isEmpty())
+        assertEquals(0L, accounts.observeTotalBalance().first())
+    }
+
+    @Test
+    fun deshacerUnMovimientoBorradoLoRestauraIgual() = runTest {
+        val id = transactions.save(null, 45_000_00, TransactionType.EXPENSE, categoryId, "Mercado", today, accounts.defaultAccountId())
+        val original = transactions.getById(id)
+
+        val undo = requireNotNull(transactions.delete(id))
+        assertTrue(transactions.observeMonth(YearMonth.from(today)).first().isEmpty())
+        undo.undo()
+
+        assertEquals(original, transactions.getById(id))
+    }
+
+    @Test
     fun soloSeConsultanLosPagosQueVencenHastaLaFecha() = runTest {
         payments.save(null, "Internet", 90_000_00, categoryId, today, Recurrence.MONTHLY)
         payments.save(null, "Seguro", 150_000_00, categoryId, today.plusDays(10), Recurrence.NONE)

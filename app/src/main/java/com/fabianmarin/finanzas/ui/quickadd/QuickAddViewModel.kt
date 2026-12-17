@@ -8,12 +8,16 @@ import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flatMapLatest
@@ -31,14 +35,12 @@ data class QuickAddUiState(
     val error: String? = null,
 )
 
-/** Resultado de un registro rápido, para mostrar la confirmación. */
-data class QuickAddResult(val amountCents: Long, val categoryName: String, val type: TransactionType)
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuickAddViewModel(
     categoryRepository: CategoryRepository,
     private val transactionRepository: TransactionRepository,
     private val accountRepository: AccountRepository,
+    private val undoManager: UndoManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuickAddUiState())
@@ -54,8 +56,10 @@ class QuickAddViewModel(
         .map { accounts -> accounts.filter { !it.archived } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val _result = MutableStateFlow<QuickAddResult?>(null)
-    val result: StateFlow<QuickAddResult?> = _result.asStateFlow()
+    private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Avisa cada vez que se guarda, para cerrar la hoja. */
+    val saved: SharedFlow<Unit> = _saved.asSharedFlow()
 
     fun setType(type: TransactionType) = _uiState.update {
         if (it.type == type) it else it.copy(type = type, categoryId = null, error = null)
@@ -85,7 +89,7 @@ class QuickAddViewModel(
             return
         }
         viewModelScope.launch {
-            transactionRepository.save(
+            val id = transactionRepository.save(
                 id = null,
                 amountCents = amount,
                 type = state.type,
@@ -94,13 +98,11 @@ class QuickAddViewModel(
                 date = LocalDate.now(),
                 accountId = state.accountId ?: accountRepository.defaultAccountId(),
             )
-            _result.value = QuickAddResult(amount, category.name, state.type)
+            val kind = if (state.type == TransactionType.EXPENSE) "Gasto" else "Ingreso"
+            undoManager.offer("✅ $kind de ${MoneyFormatter.format(amount)} en ${category.name}") { transactionRepository.delete(id) }
+            _saved.tryEmit(Unit)
             // Se conserva el tipo y la cuenta para registrar varios seguidos.
             _uiState.value = QuickAddUiState(type = state.type, accountId = state.accountId)
         }
-    }
-
-    fun resultShown() {
-        _result.value = null
     }
 }

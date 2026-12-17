@@ -37,6 +37,7 @@ object AppViewModelProvider {
                 transactionRepository = container.transactionRepository,
                 categoryRepository = container.categoryRepository,
                 accountRepository = container.accountRepository,
+                undoManager = container.undoManager,
             )
         }
         initializer {
@@ -56,7 +57,7 @@ object AppViewModelProvider {
         }
         initializer {
             val container = finanzasApp().container
-            QuickAddViewModel(container.categoryRepository, container.transactionRepository, container.accountRepository)
+            QuickAddViewModel(container.categoryRepository, container.transactionRepository, container.accountRepository, container.undoManager)
         }
         initializer {
             val container = finanzasApp().container
@@ -64,6 +65,7 @@ object AppViewModelProvider {
                 paymentRepository = container.scheduledPaymentRepository,
                 accountRepository = container.accountRepository,
                 categoryRepository = container.categoryRepository,
+                undoManager = container.undoManager,
             )
         }
         initializer {

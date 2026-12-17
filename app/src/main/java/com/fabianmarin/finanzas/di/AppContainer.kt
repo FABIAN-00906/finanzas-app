@@ -11,6 +11,10 @@ import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
 import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.ui.undo.UndoManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * Contenedor de dependencias manual. Mantiene una única instancia de la base de datos
@@ -19,6 +23,9 @@ import com.fabianmarin.finanzas.data.repository.TransactionRepository
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     private val database: FinanzasDatabase by lazy { FinanzasDatabase.build(appContext) }
+
+    /** Trabajo que debe terminar aunque se cierre la pantalla que lo pidió. */
+    val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val categoryRepository by lazy { CategoryRepository(database.categoryDao()) }
     val transactionRepository by lazy { TransactionRepository(database.transactionDao()) }
@@ -31,4 +38,5 @@ class AppContainer(context: Context) {
     val recurringTransactionRepository by lazy { RecurringTransactionRepository(database) }
     val savingsGoalRepository by lazy { SavingsGoalRepository(database.savingsGoalDao()) }
     val userPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
+    val undoManager by lazy { UndoManager(applicationScope) }
 }
