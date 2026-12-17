@@ -38,7 +38,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +58,7 @@ import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.ColorPicker
 import com.fabianmarin.finanzas.ui.components.IconPicker
+import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 
 /** Administración de categorías: crear, editar, ocultar y borrar las que no se usan. */
@@ -198,7 +198,7 @@ private fun CategorySheet(
     var color by remember { mutableStateOf(initial?.category?.color ?: CategoryPalette.first()) }
     var error by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
