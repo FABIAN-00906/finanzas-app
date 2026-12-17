@@ -1,5 +1,6 @@
 package com.fabianmarin.finanzas.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,18 +36,22 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.fabianmarin.finanzas.isQuickAdd
 import com.fabianmarin.finanzas.ui.navigation.FinanzasNavHost
 import com.fabianmarin.finanzas.ui.navigation.TopLevelDestination
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddButton
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddSheet
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddViewModel
 import com.fabianmarin.finanzas.ui.undo.UndoManager
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 
 /** Contenedor principal: barra inferior, botón de gasto rápido y grafo de navegación. */
 @Composable
 fun FinanzasAppUi(
     undoManager: UndoManager,
+    newIntents: Flow<Intent>,
+    openQuickAddOnStart: Boolean,
     quickAddViewModel: QuickAddViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val navController = rememberNavController()
@@ -57,10 +62,17 @@ fun FinanzasAppUi(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    var showQuickAdd by rememberSaveable { mutableStateOf(false) }
+    var showQuickAdd by rememberSaveable { mutableStateOf(openQuickAddOnStart) }
     val quickAddState by quickAddViewModel.uiState.collectAsStateWithLifecycle()
     val quickAddCategories by quickAddViewModel.categories.collectAsStateWithLifecycle()
     val quickAddAccounts by quickAddViewModel.accounts.collectAsStateWithLifecycle()
+
+    // Con la app ya abierta, el widget abre el gasto rápido y las notificaciones navegan a su pantalla.
+    LaunchedEffect(newIntents) {
+        newIntents.collect { intent ->
+            if (intent.isQuickAdd()) showQuickAdd = true else navController.handleDeepLink(intent)
+        }
+    }
 
     LaunchedEffect(quickAddViewModel) {
         quickAddViewModel.saved.collect { showQuickAdd = false }
