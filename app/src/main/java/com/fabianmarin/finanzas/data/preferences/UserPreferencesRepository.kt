@@ -24,6 +24,8 @@ data class UserPreferences(
     val notificationsEnabled: Boolean = true,
     /** Si ya se pidió el permiso de notificaciones (Android 13+), para no insistir. */
     val notificationPermissionAsked: Boolean = false,
+    /** Pedir huella, rostro o PIN del dispositivo al abrir la app. */
+    val appLockEnabled: Boolean = false,
 ) {
     val isOnboarded: Boolean get() = !userName.isNullOrBlank()
 }
@@ -51,6 +53,10 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>, s
         dataStore.edit { it[KEY_NOTIFICATIONS] = enabled }
     }
 
+    suspend fun setAppLockEnabled(enabled: Boolean) {
+        dataStore.edit { it[KEY_APP_LOCK] = enabled }
+    }
+
     suspend fun markNotificationPermissionAsked() {
         dataStore.edit { it[KEY_PERMISSION_ASKED] = true }
     }
@@ -60,6 +66,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>, s
         themeMode = this[KEY_THEME]?.let { saved -> ThemeMode.entries.firstOrNull { it.name == saved } } ?: ThemeMode.SYSTEM,
         notificationsEnabled = this[KEY_NOTIFICATIONS] ?: true,
         notificationPermissionAsked = this[KEY_PERMISSION_ASKED] ?: false,
+        appLockEnabled = this[KEY_APP_LOCK] ?: false,
     )
 
     companion object {
@@ -70,6 +77,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>, s
         private val KEY_THEME = stringPreferencesKey("theme_mode")
         private val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
         private val KEY_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
+        private val KEY_APP_LOCK = booleanPreferencesKey("app_lock_enabled")
 
         /** Copia las preferencias de SharedPreferences a DataStore la primera vez y luego borra el archivo viejo. */
         fun migrations(context: Context) = listOf(SharedPreferencesMigration(context, LEGACY_FILE_NAME))

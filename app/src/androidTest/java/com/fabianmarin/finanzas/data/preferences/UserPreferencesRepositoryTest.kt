@@ -81,10 +81,12 @@ class UserPreferencesRepositoryTest {
         repository.setUserName("  Ana  ")
         repository.setThemeMode(ThemeMode.LIGHT)
         repository.markNotificationPermissionAsked()
+        repository.setAppLockEnabled(true)
 
         val preferences = repository.preferences.first()
         assertEquals("Ana", preferences.userName)
         assertEquals(ThemeMode.LIGHT, preferences.themeMode)
         assertTrue(preferences.notificationPermissionAsked)
+        assertTrue(preferences.appLockEnabled)
     }
 }

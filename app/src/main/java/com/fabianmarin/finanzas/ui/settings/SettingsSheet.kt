@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.Button
@@ -45,6 +46,7 @@ import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.ui.components.RendiLogo
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
+import com.fabianmarin.finanzas.ui.lock.canUseAppLock
 
 /** Hoja inferior de ajustes: nombre del usuario y apariencia. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,11 +58,14 @@ fun SettingsSheet(
     onNameChange: (String) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
+    appLockEnabled: Boolean,
+    onAppLockChange: (Boolean) -> Unit,
     onOpenShortcut: (SettingsShortcut) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(userName) }
     val context = LocalContext.current
+    val canAppLock = remember(context) { canUseAppLock(context) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         onNotificationsChange(granted)
     }
@@ -112,29 +117,30 @@ fun SettingsSheet(
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Recordatorios", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        "Pagos por vencer y avisos del plan, cada día a las 8 a. m.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = notificationsEnabled,
-                    onCheckedChange = { enabled ->
-                        val needsPermission = enabled &&
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            !RendiNotifications.canNotify(context)
-                        if (needsPermission) {
-                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            onNotificationsChange(enabled)
-                        }
-                    },
+            SettingsSwitch(
+                icon = Icons.Filled.NotificationsActive,
+                title = "Recordatorios",
+                subtitle = "Pagos por vencer y avisos del plan, cada día a las 8 a. m.",
+                checked = notificationsEnabled,
+                onCheckedChange = { enabled ->
+                    val needsPermission = enabled &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !RendiNotifications.canNotify(context)
+                    if (needsPermission) {
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        onNotificationsChange(enabled)
+                    }
+                },
+            )
+            // Sin huella ni PIN configurado no hay con qué desbloquear, así que la opción ni aparece.
+            if (appLockEnabled || canAppLock) {
+                SettingsSwitch(
+                    icon = Icons.Filled.Fingerprint,
+                    title = "Bloqueo con huella",
+                    subtitle = "Pide huella, rostro o PIN al abrir Rendi.",
+                    checked = appLockEnabled,
+                    onCheckedChange = onAppLockChange,
                 )
             }
             SettingsShortcut.entries.forEach { shortcut ->
@@ -150,6 +156,26 @@ fun SettingsSheet(
                 shape = MaterialTheme.shapes.large,
             ) { Text("Guardar") }
         }
+    }
+}
+
+/** Fila de ajustes con interruptor. */
+@Composable
+private fun SettingsSwitch(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

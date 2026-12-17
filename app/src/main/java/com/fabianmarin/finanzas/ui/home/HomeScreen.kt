@@ -221,6 +221,8 @@ fun HomeScreen(
             onNameChange = viewModel::setUserName,
             onThemeModeChange = viewModel::setThemeMode,
             onNotificationsChange = viewModel::setNotificationsEnabled,
+            appLockEnabled = state.appLockEnabled,
+            onAppLockChange = viewModel::setAppLockEnabled,
             onOpenShortcut = { shortcut ->
                 showSettings = false
                 onOpenShortcut(shortcut)

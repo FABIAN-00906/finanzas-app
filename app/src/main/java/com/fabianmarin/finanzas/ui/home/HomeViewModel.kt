@@ -29,6 +29,7 @@ data class HomeUiState(
     val userName: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val notificationsEnabled: Boolean = true,
+    val appLockEnabled: Boolean = false,
 ) {
     val balanceCents: Long get() = incomeCents - expenseCents
 }
@@ -58,6 +59,7 @@ class HomeViewModel(
                 userName = preferences.userName.orEmpty(),
                 themeMode = preferences.themeMode,
                 notificationsEnabled = preferences.notificationsEnabled,
+                appLockEnabled = preferences.appLockEnabled,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
@@ -78,5 +80,9 @@ class HomeViewModel(
 
     fun setNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setNotificationsEnabled(enabled) }
+    }
+
+    fun setAppLockEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setAppLockEnabled(enabled) }
     }
 }
