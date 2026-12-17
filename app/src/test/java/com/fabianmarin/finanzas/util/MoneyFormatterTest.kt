@@ -24,6 +24,12 @@ class MoneyFormatterTest {
     }
 
     @Test
+    fun `solo muestra signo cuando el monto es negativo`() {
+        assertEquals("$ 50.000", MoneyFormatter.formatSignedIfNegative(5_000_000))
+        assertEquals("-$ 20.000", MoneyFormatter.formatSignedIfNegative(-2_000_000))
+    }
+
+    @Test
     fun `formato compacto para graficos`() {
         assertEquals("$ 850 mil", MoneyFormatter.formatCompact(85_000_000))
         assertEquals("$ 1,2 M", MoneyFormatter.formatCompact(120_000_000))
