@@ -9,6 +9,7 @@ data class Category(
     val iconKey: String,
     val color: Long,
     val type: TransactionType,
+    val hidden: Boolean = false,
 )
 
 /** Movimiento de dinero. Los montos se guardan en centavos para evitar errores de redondeo. */
@@ -28,6 +29,15 @@ data class Budget(
     val yearMonth: Int,
     val limitCents: Long,
 )
+
+/** Categoría junto con cuántos movimientos la usan (para administrarlas). */
+data class CategoryUsage(
+    val category: Category,
+    val usageCount: Int,
+) {
+    /** Solo se puede borrar si no tiene movimientos; si los tiene, se oculta. */
+    val canDelete: Boolean get() = usageCount == 0
+}
 
 /** Total acumulado de una categoría en un periodo. */
 data class CategoryTotal(

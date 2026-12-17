@@ -25,7 +25,7 @@ import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
         SpendingPlanEntity::class,
         ScheduledPaymentEntity::class,
     ],
-    version = 3,
+    version = FinanzasDatabase.VERSION,
     exportSchema = true,
 )
 abstract class FinanzasDatabase : RoomDatabase() {
@@ -36,6 +36,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun scheduledPaymentDao(): ScheduledPaymentDao
 
     companion object {
+        const val VERSION = 4
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -78,9 +79,19 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /** v3 -> v4: permite ocultar categorías. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `categories` ADD COLUMN `hidden` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** Todas las migraciones en orden, para la app y para las pruebas. */
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+
         fun build(context: Context): FinanzasDatabase =
             Room.databaseBuilder(context.applicationContext, FinanzasDatabase::class.java, DATABASE_NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(*ALL_MIGRATIONS)
                 .build()
     }
 }
