@@ -5,6 +5,7 @@ import com.fabianmarin.finanzas.data.backup.BackupRepository
 import com.fabianmarin.finanzas.data.backup.DocumentFiles
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
+import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository.Companion.userPreferencesDataStore
 import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.BudgetRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
@@ -42,7 +43,7 @@ class AppContainer(context: Context) {
     val savingsGoalRepository by lazy { SavingsGoalRepository(database.savingsGoalDao()) }
     val backupRepository by lazy { BackupRepository(database) }
     val documentFiles by lazy { DocumentFiles(appContext.contentResolver) }
-    val userPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
+    val userPreferencesRepository by lazy { UserPreferencesRepository(appContext.userPreferencesDataStore, applicationScope) }
     val undoManager by lazy { UndoManager(applicationScope) }
     val widgetSummaryLoader by lazy { WidgetSummaryLoader(spendingPlanRepository, transactionRepository, accountRepository) }
 }
