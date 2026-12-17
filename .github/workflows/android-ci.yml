@@ -101,6 +101,18 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew connectedDebugAndroidTest --stacktrace
 
+      - name: Mostrar pruebas instrumentadas fallidas
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("app/build/outputs/androidTest-results/connected/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for failure in list(case.findall("failure")) + list(case.findall("error")):
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{(failure.get('message') or '')[:300]}")
+                      print((failure.text or "")[:3000])
+          PY
+
       - name: Publicar reportes de pruebas instrumentadas
         if: always()
         uses: actions/upload-artifact@v4
