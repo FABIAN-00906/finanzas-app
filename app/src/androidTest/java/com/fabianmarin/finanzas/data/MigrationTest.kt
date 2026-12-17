@@ -45,7 +45,9 @@ class MigrationTest {
             DB_NAME,
         ).addMigrations(*FinanzasDatabase.ALL_MIGRATIONS).build()
         try {
-            assertEquals(3_800_000L, database.transactionDao().observeBalance().first())
+            assertEquals(3_800_000L, database.accountDao().observeTotalBalance().first())
+            // Los movimientos existentes quedan en la cuenta "Principal".
+            assertEquals(listOf(3_800_000L), database.accountDao().observeWithBalances().first().map { it.balanceCents })
             assertEquals(2, database.categoryDao().count())
             // Las categorías existentes quedan visibles tras agregar la columna "hidden".
             assertEquals(false, database.categoryDao().getById(1)?.hidden)

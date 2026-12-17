@@ -20,7 +20,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val today = LocalDate.now()
         val transactions = container.transactionRepository
         val payments = container.scheduledPaymentRepository.getPendingUntil(today.plusDays(1))
-        val available = transactions.observeBalance().first()
+        val available = container.accountRepository.observeTotalBalance().first()
         val plan = container.spendingPlanRepository.observeActive(today).first()?.let { plan ->
             PlanCalculator.progress(
                 plan = plan,

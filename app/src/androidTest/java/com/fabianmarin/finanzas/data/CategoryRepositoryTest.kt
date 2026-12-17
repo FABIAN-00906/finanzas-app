@@ -4,11 +4,13 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
+import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -33,6 +35,7 @@ class CategoryRepositoryTest {
         ).build()
         categories = CategoryRepository(database.categoryDao())
         transactions = TransactionRepository(database.transactionDao())
+        runBlocking { AccountRepository(database.accountDao()).ensureDefault() }
     }
 
     @After
@@ -63,7 +66,7 @@ class CategoryRepositoryTest {
     fun noSeBorraUnaCategoriaConMovimientos() = runTest {
         categories.save(null, "Mercado", "cart", 0xFF84CC16, TransactionType.EXPENSE)
         val mercado = categories.observeByType(TransactionType.EXPENSE).first().single()
-        transactions.save(null, 50_000_00, TransactionType.EXPENSE, mercado.id, "", LocalDate.of(2026, 12, 1))
+        transactions.save(null, 50_000_00, TransactionType.EXPENSE, mercado.id, "", LocalDate.of(2026, 12, 1), accountId = 1)
 
         assertFalse(categories.delete(mercado.id))
         assertEquals(1, categories.observeForManagement(TransactionType.EXPENSE).first().single().usageCount)

@@ -24,6 +24,9 @@ object MoneyFormatter {
     /** Monto con signo explícito: "+$ 50.000" o "-$ 20.000". */
     fun formatSigned(cents: Long, positive: Boolean): String = (if (positive) "+" else "-") + format(abs(cents))
 
+    /** Monto con "-" solo cuando es negativo: "$ 50.000" o "-$ 20.000". */
+    fun formatSignedIfNegative(cents: Long): String = (if (cents < 0) "-" else "") + format(abs(cents))
+
     /** Formato abreviado para gráficos: "$ 1,2 M", "$ 850 mil". */
     fun formatCompact(cents: Long): String {
         val pesos = abs(cents) / 100.0

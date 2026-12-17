@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
+import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
@@ -27,6 +28,7 @@ class ScheduledPaymentRepositoryTest {
     private lateinit var database: FinanzasDatabase
     private lateinit var transactions: TransactionRepository
     private lateinit var payments: ScheduledPaymentRepository
+    private lateinit var accounts: AccountRepository
     private var categoryId = 0L
     private val today = LocalDate.of(2026, 12, 17)
 
@@ -37,7 +39,9 @@ class ScheduledPaymentRepositoryTest {
             FinanzasDatabase::class.java,
         ).build()
         transactions = TransactionRepository(database.transactionDao())
-        payments = ScheduledPaymentRepository(database, transactions)
+        accounts = AccountRepository(database.accountDao())
+        accounts.ensureDefault()
+        payments = ScheduledPaymentRepository(database, transactions, accounts)
         val categories = CategoryRepository(database.categoryDao())
         categories.ensureDefaults()
         categoryId = categories.observeByType(TransactionType.EXPENSE).first().first().id
@@ -58,7 +62,7 @@ class ScheduledPaymentRepositoryTest {
         val expenses = transactions.observeMonth(YearMonth.from(today)).first()
         assertEquals(1_200_000_00L, expenses.single().amountCents)
         assertEquals("Arriendo", expenses.single().note)
-        assertEquals(-1_200_000_00L, transactions.observeBalance().first())
+        assertEquals(-1_200_000_00L, accounts.observeTotalBalance().first())
     }
 
     @Test
@@ -69,7 +73,7 @@ class ScheduledPaymentRepositoryTest {
         payments.markPaid(payment, registerExpense = false, today = today)
 
         assertTrue(payments.observePending().first().isEmpty())
-        assertEquals(0L, transactions.observeBalance().first())
+        assertEquals(0L, accounts.observeTotalBalance().first())
     }
 
     @Test

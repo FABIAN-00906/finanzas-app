@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.fabianmarin.finanzas.FinanzasApp
+import com.fabianmarin.finanzas.ui.accounts.AccountsViewModel
 import com.fabianmarin.finanzas.ui.budgets.BudgetsViewModel
 import com.fabianmarin.finanzas.ui.categories.CategoriesViewModel
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorViewModel
@@ -33,6 +34,7 @@ object AppViewModelProvider {
                 savedStateHandle = createSavedStateHandle(),
                 transactionRepository = container.transactionRepository,
                 categoryRepository = container.categoryRepository,
+                accountRepository = container.accountRepository,
             )
         }
         initializer {
@@ -52,15 +54,18 @@ object AppViewModelProvider {
         }
         initializer {
             val container = finanzasApp().container
-            QuickAddViewModel(container.categoryRepository, container.transactionRepository)
+            QuickAddViewModel(container.categoryRepository, container.transactionRepository, container.accountRepository)
         }
         initializer {
             val container = finanzasApp().container
             PaymentsViewModel(
                 paymentRepository = container.scheduledPaymentRepository,
-                transactionRepository = container.transactionRepository,
+                accountRepository = container.accountRepository,
                 categoryRepository = container.categoryRepository,
             )
+        }
+        initializer {
+            AccountsViewModel(finanzasApp().container.accountRepository)
         }
         initializer {
             CategoriesViewModel(finanzasApp().container.categoryRepository)

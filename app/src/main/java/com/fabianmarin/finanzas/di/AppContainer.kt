@@ -3,6 +3,7 @@ package com.fabianmarin.finanzas.di
 import android.content.Context
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
+import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.BudgetRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
@@ -19,10 +20,11 @@ class AppContainer(context: Context) {
 
     val categoryRepository by lazy { CategoryRepository(database.categoryDao()) }
     val transactionRepository by lazy { TransactionRepository(database.transactionDao()) }
+    val accountRepository by lazy { AccountRepository(database.accountDao()) }
     val budgetRepository by lazy { BudgetRepository(database.budgetDao()) }
     val spendingPlanRepository by lazy { SpendingPlanRepository(database.spendingPlanDao()) }
     val scheduledPaymentRepository by lazy {
-        ScheduledPaymentRepository(database, transactionRepository)
+        ScheduledPaymentRepository(database, transactionRepository, accountRepository)
     }
     val userPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
 }

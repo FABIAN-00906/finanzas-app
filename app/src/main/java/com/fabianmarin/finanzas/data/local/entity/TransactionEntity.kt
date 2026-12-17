@@ -16,14 +16,22 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
             childColumns = ["category_id"],
             onDelete = ForeignKey.RESTRICT,
         ),
+        ForeignKey(
+            entity = AccountEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["account_id"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
     ],
-    indices = [Index("category_id"), Index("epoch_day")],
+    indices = [Index("category_id"), Index("epoch_day"), Index("account_id")],
 )
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "amount_cents") val amountCents: Long,
     val type: TransactionType,
     @ColumnInfo(name = "category_id") val categoryId: Long,
+    /** Cuenta o bolsillo de donde sale o a donde entra la plata. */
+    @ColumnInfo(name = "account_id") val accountId: Long,
     val note: String,
     /** Fecha del movimiento expresada en días desde 1970-01-01 (LocalDate.toEpochDay). */
     @ColumnInfo(name = "epoch_day") val epochDay: Long,

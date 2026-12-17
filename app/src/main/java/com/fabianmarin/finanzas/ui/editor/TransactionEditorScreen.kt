@@ -30,8 +30,6 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,12 +62,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.ui.AppViewModelProvider
+import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
+import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
-import java.time.Instant
-import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,6 +77,7 @@ fun TransactionEditorScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -150,6 +148,13 @@ fun TransactionEditorScreen(
                 onSelect = viewModel::setCategory,
             )
 
+            if (accounts.size > 1) {
+                Spacer(Modifier.height(24.dp))
+                Text("Cuenta", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                AccountChips(accounts = accounts, selectedId = state.accountId, onSelect = viewModel::setAccount)
+            }
+
             Spacer(Modifier.height(24.dp))
             OutlinedCard(
                 onClick = { showDatePicker = true },
@@ -182,23 +187,7 @@ fun TransactionEditorScreen(
     }
 
     if (showDatePicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { millis ->
-                        viewModel.setDate(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
-                    }
-                    showDatePicker = false
-                }) { Text("Aceptar") }
-            },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") } },
-        ) {
-            DatePicker(state = pickerState)
-        }
+        LocalDatePickerDialog(initialDate = state.date, onDismiss = { showDatePicker = false }, onDateSelected = viewModel::setDate)
     }
 
     if (showDeleteDialog) {

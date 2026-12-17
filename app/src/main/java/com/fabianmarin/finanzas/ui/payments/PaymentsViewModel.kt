@@ -2,9 +2,9 @@ package com.fabianmarin.finanzas.ui.payments
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
-import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.payments.PaymentScheduleCalculator
@@ -28,7 +28,7 @@ data class PaymentsUiState(
 
 class PaymentsViewModel(
     private val paymentRepository: ScheduledPaymentRepository,
-    transactionRepository: TransactionRepository,
+    accountRepository: AccountRepository,
     categoryRepository: CategoryRepository,
 ) : ViewModel() {
 
@@ -36,7 +36,7 @@ class PaymentsViewModel(
 
     val uiState: StateFlow<PaymentsUiState> = combine(
         paymentRepository.observePending(),
-        transactionRepository.observeBalance(),
+        accountRepository.observeTotalBalance(),
     ) { payments, balance ->
         PaymentsUiState(summary = PaymentScheduleCalculator.compute(payments, balance, today), isLoading = false)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PaymentsUiState())

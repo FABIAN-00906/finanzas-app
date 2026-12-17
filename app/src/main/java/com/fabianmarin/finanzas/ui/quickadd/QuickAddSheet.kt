@@ -56,8 +56,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.RendiBrandGradient
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
@@ -105,9 +107,11 @@ fun QuickAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 fun QuickAddSheet(
     state: QuickAddUiState,
     categories: List<Category>,
+    accounts: List<Account>,
     onTypeChange: (TransactionType) -> Unit,
     onAmountChange: (String) -> Unit,
     onCategorySelect: (Long) -> Unit,
+    onAccountSelect: (Long) -> Unit,
     onNoteChange: (String) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
@@ -218,6 +222,12 @@ fun QuickAddSheet(
                     }
                 }
             }
+            AccountChips(
+                accounts = accounts,
+                selectedId = state.accountId,
+                onSelect = onAccountSelect,
+                contentPadding = PaddingValues(horizontal = 24.dp),
+            )
             OutlinedTextField(
                 value = state.note,
                 onValueChange = onNoteChange,

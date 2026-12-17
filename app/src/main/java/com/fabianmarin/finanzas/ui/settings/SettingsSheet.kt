@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DarkMode
@@ -58,6 +59,7 @@ fun SettingsSheet(
     onThemeModeChange: (ThemeMode) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenAccounts: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(userName) }
@@ -138,6 +140,7 @@ fun SettingsSheet(
                     },
                 )
             }
+            SettingsLink(Icons.Filled.AccountBalanceWallet, "Cuentas y bolsillos", "Efectivo, Nequi, banco y transferencias.", onOpenAccounts)
             SettingsLink(Icons.Filled.Category, "Categorías", "Crea, edita u oculta tus categorías.", onOpenCategories)
             Spacer(Modifier.height(4.dp))
             Button(

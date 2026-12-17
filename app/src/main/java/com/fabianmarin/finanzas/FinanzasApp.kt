@@ -20,7 +20,10 @@ class FinanzasApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        applicationScope.launch { container.categoryRepository.ensureDefaults() }
+        applicationScope.launch {
+            container.categoryRepository.ensureDefaults()
+            container.accountRepository.ensureDefault()
+        }
         RendiNotifications.createChannels(this)
         ReminderScheduler.schedule(this)
     }

@@ -57,6 +57,7 @@ fun FinanzasAppUi(
     var showQuickAdd by rememberSaveable { mutableStateOf(false) }
     val quickAddState by quickAddViewModel.uiState.collectAsStateWithLifecycle()
     val quickAddCategories by quickAddViewModel.categories.collectAsStateWithLifecycle()
+    val quickAddAccounts by quickAddViewModel.accounts.collectAsStateWithLifecycle()
     val quickAddResult by quickAddViewModel.result.collectAsStateWithLifecycle()
 
     LaunchedEffect(quickAddResult) {
@@ -126,9 +127,11 @@ fun FinanzasAppUi(
         QuickAddSheet(
             state = quickAddState,
             categories = quickAddCategories,
+            accounts = quickAddAccounts,
             onTypeChange = quickAddViewModel::setType,
             onAmountChange = quickAddViewModel::setAmount,
             onCategorySelect = quickAddViewModel::setCategory,
+            onAccountSelect = quickAddViewModel::setAccount,
             onNoteChange = quickAddViewModel::setNote,
             onSave = quickAddViewModel::save,
             onDismiss = { showQuickAdd = false },
