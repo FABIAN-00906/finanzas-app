@@ -1,0 +1,52 @@
+name: Vista previa
+
+# Cada cambio que llega a develop genera un APK instalable publicado como pre-release "vista-previa".
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: vista-previa
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    name: Publicar APK de vista previa
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar APK
+        run: ./gradlew assembleRelease -PversionCode=${{ github.run_number }}
+
+      - name: Preparar archivo
+        run: cp app/build/outputs/apk/release/app-release.apk Finanzas-vista-previa.apk
+
+      - name: Publicar pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete vista-previa --yes --cleanup-tag || true
+          gh release create vista-previa Finanzas-vista-previa.apk \
+            --prerelease \
+            --target "${GITHUB_SHA}" \
+            --title "Vista previa (build ${{ github.run_number }})" \
+            --notes "APK generado automáticamente desde \`develop\` (commit ${GITHUB_SHA::7}).
+
+          **Cómo instalar:** descarga \`Finanzas-vista-previa.apk\` desde el celular, ábrelo y permite instalar apps de esta fuente. Las nuevas versiones se instalan encima sin perder los datos."
