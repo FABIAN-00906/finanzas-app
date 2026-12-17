@@ -74,6 +74,8 @@ class BudgetsViewModel(
 
     fun nextMonth() = month.update { it.plusMonths(1) }
 
+    fun setMonth(value: YearMonth) = month.update { value }
+
     /** Guarda el presupuesto. Devuelve false si el monto no es válido. */
     fun saveBudget(categoryId: Long, amountText: String): Boolean {
         val cents = MoneyFormatter.parseToCents(amountText) ?: return false

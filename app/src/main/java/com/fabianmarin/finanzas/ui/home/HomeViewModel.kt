@@ -2,8 +2,10 @@ package com.fabianmarin.finanzas.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.model.CategoryTotal
+import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.domain.model.Transaction
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import java.time.YearMonth
@@ -23,6 +25,8 @@ data class HomeUiState(
     val topExpenses: List<CategoryTotal> = emptyList(),
     val recent: List<Transaction> = emptyList(),
     val isLoading: Boolean = true,
+    val userName: String = "",
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     val balanceCents: Long get() = incomeCents - expenseCents
 }
@@ -30,6 +34,7 @@ data class HomeUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val transactionRepository: TransactionRepository,
+    private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     private val month = MutableStateFlow(YearMonth.now())
@@ -39,7 +44,8 @@ class HomeViewModel(
             transactionRepository.observeMonth(selected),
             transactionRepository.observeTotalsByCategory(TransactionType.EXPENSE, selected),
             transactionRepository.observeRecent(limit = 5),
-        ) { monthTransactions, expenseTotals, recent ->
+            preferencesRepository.preferences,
+        ) { monthTransactions, expenseTotals, recent, preferences ->
             HomeUiState(
                 month = selected,
                 incomeCents = monthTransactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amountCents },
@@ -47,6 +53,8 @@ class HomeViewModel(
                 topExpenses = expenseTotals.take(4),
                 recent = recent,
                 isLoading = false,
+                userName = preferences.userName.orEmpty(),
+                themeMode = preferences.themeMode,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
@@ -54,4 +62,10 @@ class HomeViewModel(
     fun previousMonth() = month.update { it.minusMonths(1) }
 
     fun nextMonth() = month.update { it.plusMonths(1) }
+
+    fun setMonth(value: YearMonth) = month.update { value }
+
+    fun setThemeMode(mode: ThemeMode) = preferencesRepository.setThemeMode(mode)
+
+    fun setUserName(name: String) = preferencesRepository.setUserName(name)
 }

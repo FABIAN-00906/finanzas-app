@@ -82,7 +82,7 @@ fun StatisticsScreen(
         ) {
             item {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth)
+                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth, viewModel::setMonth)
                 }
             }
             val stats = state.statistics ?: return@LazyColumn

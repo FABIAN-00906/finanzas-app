@@ -76,7 +76,7 @@ fun TransactionsScreen(
         ) {
             item {
                 Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth)
+                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth, viewModel::setMonth)
                 }
             }
             item {
