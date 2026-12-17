@@ -139,7 +139,7 @@ fun FinanzasAppUi(
             categories = quickAddCategories,
             accounts = quickAddAccounts,
             onTypeChange = quickAddViewModel::setType,
-            onAmountChange = quickAddViewModel::setAmount,
+            onKey = quickAddViewModel::pressKey,
             onCategorySelect = quickAddViewModel::setCategory,
             onAccountSelect = quickAddViewModel::setAccount,
             onNoteChange = quickAddViewModel::setNote,

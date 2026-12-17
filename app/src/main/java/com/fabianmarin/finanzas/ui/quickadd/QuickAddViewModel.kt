@@ -65,9 +65,7 @@ class QuickAddViewModel(
         if (it.type == type) it else it.copy(type = type, categoryId = null, error = null)
     }
 
-    fun setAmount(text: String) = _uiState.update {
-        it.copy(amountText = text.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(15), error = null)
-    }
+    fun pressKey(key: AmountKey) = _uiState.update { it.copy(amountText = AmountInput.apply(it.amountText, key), error = null) }
 
     fun setCategory(id: Long) = _uiState.update { it.copy(categoryId = id, error = null) }
 

@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.Button
@@ -36,22 +34,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,7 +57,6 @@ import com.fabianmarin.finanzas.ui.components.RendiBrandGradient
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
-import com.fabianmarin.finanzas.util.MoneyFormatter
 
 /** Botón flotante con un halo que "respira" para registrar un gasto en segundos. */
 @Composable
@@ -109,15 +101,13 @@ fun QuickAddSheet(
     categories: List<Category>,
     accounts: List<Account>,
     onTypeChange: (TransactionType) -> Unit,
-    onAmountChange: (String) -> Unit,
+    onKey: (AmountKey) -> Unit,
     onCategorySelect: (Long) -> Unit,
     onAccountSelect: (Long) -> Unit,
     onNoteChange: (String) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
     val accent by animateColorAsState(
         if (state.type == TransactionType.EXPENSE) FinanzasTheme.colors.expense else FinanzasTheme.colors.income,
         label = "accent",
@@ -155,39 +145,7 @@ fun QuickAddSheet(
                     label = { Text("Ingreso") },
                 )
             }
-            OutlinedTextField(
-                value = state.amountText,
-                onValueChange = onAmountChange,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).focusRequester(focusRequester),
-                textStyle = MaterialTheme.typography.displaySmall.copy(
-                    color = accent,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 38.sp,
-                    textAlign = TextAlign.Center,
-                ),
-                prefix = { Text("$", style = MaterialTheme.typography.headlineMedium, color = accent) },
-                placeholder = {
-                    Text("0", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontSize = 38.sp)
-                },
-                singleLine = true,
-                isError = state.error != null,
-                supportingText = {
-                    Text(
-                        state.error ?: MoneyFormatter.parseToCents(state.amountText)?.let(MoneyFormatter::format).orEmpty(),
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
-                    )
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onSave() }),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    errorContainerColor = Color.Transparent,
-                    focusedIndicatorColor = accent,
-                ),
-                shape = MaterialTheme.shapes.large,
-            )
+            AmountDisplay(state.amountText, accent, state.error)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -236,6 +194,7 @@ fun QuickAddSheet(
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
             )
+            NumericKeypad(onKey = onKey, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
             Button(
                 onClick = onSave,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(56.dp),
@@ -243,6 +202,22 @@ fun QuickAddSheet(
             ) {
                 Text("Guardar", style = MaterialTheme.typography.titleMedium)
             }
+        }
+    }
+}
+
+@Composable
+private fun AmountDisplay(amountText: String, accent: Color, error: String?) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            "$ ${AmountInput.display(amountText)}",
+            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold, fontSize = 38.sp),
+            color = if (amountText.isEmpty()) accent.copy(alpha = 0.4f) else accent,
+            maxLines = 1,
+            modifier = Modifier.semantics { contentDescription = "Monto" },
+        )
+        error?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
     }
 }
