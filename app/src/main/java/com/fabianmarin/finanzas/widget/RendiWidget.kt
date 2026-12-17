@@ -61,7 +61,7 @@ private fun WidgetContent(summary: WidgetSummary, context: Context) {
             .cornerRadius(24.dp)
             .background(GlanceTheme.colors.widgetBackground)
             .padding(16.dp)
-            .clickable(actionStartActivity<MainActivity>()),
+            .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(summary.title, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp))
