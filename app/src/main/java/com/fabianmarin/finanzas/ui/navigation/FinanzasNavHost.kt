@@ -9,9 +9,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
-import com.fabianmarin.finanzas.ui.components.PlaceholderScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
+import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 
 @Composable
@@ -50,7 +50,7 @@ fun FinanzasNavHost(
             )
         }
         composable(Routes.BUDGETS) { BudgetsScreen() }
-        composable(Routes.STATISTICS) { PlaceholderScreen("Estadísticas") }
+        composable(Routes.STATISTICS) { StatisticsScreen() }
         composable(
             route = Routes.TRANSACTION_EDITOR,
             arguments = listOf(

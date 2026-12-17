@@ -9,6 +9,7 @@ import com.fabianmarin.finanzas.FinanzasApp
 import com.fabianmarin.finanzas.ui.budgets.BudgetsViewModel
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorViewModel
 import com.fabianmarin.finanzas.ui.home.HomeViewModel
+import com.fabianmarin.finanzas.ui.statistics.StatisticsViewModel
 import com.fabianmarin.finanzas.ui.transactions.TransactionsViewModel
 
 /** Fábrica única de ViewModels: inyecta los repositorios del [com.fabianmarin.finanzas.di.AppContainer]. */
@@ -36,6 +37,9 @@ object AppViewModelProvider {
                 transactionRepository = container.transactionRepository,
                 categoryRepository = container.categoryRepository,
             )
+        }
+        initializer {
+            StatisticsViewModel(finanzasApp().container.transactionRepository)
         }
     }
 }
