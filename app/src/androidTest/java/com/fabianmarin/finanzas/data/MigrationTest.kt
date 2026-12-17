@@ -1,0 +1,81 @@
+package com.fabianmarin.finanzas.data
+
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.fabianmarin.finanzas.data.local.FinanzasDatabase
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Verifica que actualizar la app no borre ni dañe los datos de versiones anteriores. */
+@RunWith(AndroidJUnit4::class)
+class MigrationTest {
+
+    @get:Rule
+    val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), FinanzasDatabase::class.java)
+
+    @Test
+    fun migrarDesdeLaVersion1ConservaLosDatos() = runTest {
+        helper.createDatabase(DB_NAME, 1).apply {
+            execSQL("INSERT INTO categories (id, name, icon_key, color, type) VALUES (1, 'Mercado', 'cart', 0, 'EXPENSE')")
+            execSQL("INSERT INTO categories (id, name, icon_key, color, type) VALUES (2, 'Salario', 'payments', 0, 'INCOME')")
+            execSQL(
+                "INSERT INTO transactions (amount_cents, type, category_id, note, epoch_day, created_at) " +
+                    "VALUES (5000000, 'INCOME', 2, 'Quincena', 20000, 0)",
+            )
+            execSQL(
+                "INSERT INTO transactions (amount_cents, type, category_id, note, epoch_day, created_at) " +
+                    "VALUES (1200000, 'EXPENSE', 1, 'Mercado del mes', 20001, 0)",
+            )
+            execSQL("INSERT INTO budgets (category_id, year_month, limit_cents) VALUES (1, 202612, 3000000)")
+            close()
+        }
+
+        // Valida que el esquema final sea idéntico al que espera Room.
+        helper.runMigrationsAndValidate(
+            DB_NAME,
+            3,
+            true,
+            FinanzasDatabase.MIGRATION_1_2,
+            FinanzasDatabase.MIGRATION_2_3,
+        ).close()
+
+        val database = Room.databaseBuilder(
+            InstrumentationRegistry.getInstrumentation().targetContext,
+            FinanzasDatabase::class.java,
+            DB_NAME,
+        ).addMigrations(FinanzasDatabase.MIGRATION_1_2, FinanzasDatabase.MIGRATION_2_3).build()
+        try {
+            assertEquals(3_800_000L, database.transactionDao().observeBalance().first())
+            assertEquals(2, database.categoryDao().count())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun migrarDesdeLaVersion2() {
+        helper.createDatabase(DB_NAME, 2).apply {
+            execSQL(
+                "INSERT INTO spending_plans (name, amount_cents, start_epoch_day, end_epoch_day, created_at) " +
+                    "VALUES ('Diciembre', 100000000, 20000, 20029, 0)",
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(DB_NAME, 3, true, FinanzasDatabase.MIGRATION_2_3).use { db ->
+            db.query("SELECT COUNT(*) FROM spending_plans").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
+        }
+    }
+
+    private companion object {
+        const val DB_NAME = "migration-test.db"
+    }
+}

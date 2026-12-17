@@ -1,0 +1,89 @@
+package com.fabianmarin.finanzas.ui
+
+import android.Manifest
+import android.os.Build
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.rule.GrantPermissionRule
+import com.fabianmarin.finanzas.MainActivity
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+import org.junit.runner.RunWith
+
+/**
+ * Recorre la app como lo haría una persona: bienvenida, gasto rápido y agenda de pagos.
+ * Gracias al orquestador cada prueba empieza con la app recién instalada.
+ */
+@RunWith(AndroidJUnit4::class)
+class AppFlowTest {
+
+    private val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val rules: TestRule = RuleChain
+        .outerRule(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                GrantPermissionRule.grant()
+            },
+        )
+        .around(composeRule)
+
+    private fun completeOnboarding(name: String = "Fabián") {
+        composeRule.onNode(hasSetTextAction() and hasText("¿Cómo te llamas?")).performTextInput(name)
+        composeRule.onNodeWithText("Empezar").performClick()
+        composeRule.waitUntil(TIMEOUT) { composeRule.onAllNodesWithText("Hola, $name 👋").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun laBienvenidaPideElNombreYSaludaEnElInicio() {
+        composeRule.onNodeWithText("Bienvenido a Rendi").assertIsDisplayed()
+        completeOnboarding()
+        composeRule.onNodeWithText("Balance del mes").assertIsDisplayed()
+    }
+
+    @Test
+    fun elGastoRapidoRegistraUnGasto() {
+        completeOnboarding()
+        composeRule.onNodeWithContentDescription("Gasto rápido").performClick()
+        composeRule.onNodeWithText("Registro rápido").assertIsDisplayed()
+        composeRule.onNode(hasSetTextAction() and hasText("0")).performTextInput("25000")
+        composeRule.onAllNodesWithText("Guardar").onFirst().performClick()
+
+        composeRule.waitUntil(TIMEOUT) {
+            composeRule.onAllNodesWithText("25.000", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun laAgendaMuestraUnPagoNuevoYCuantoFalta() {
+        completeOnboarding()
+        composeRule.onNodeWithText("Pagos").performClick()
+        composeRule.onNodeWithText("No tienes pagos agendados").assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription("Agendar pago").performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("¿Qué vas a pagar?")).performTextInput("Arriendo")
+        composeRule.onNode(hasSetTextAction() and hasText("Valor")).performTextInput("800000")
+        composeRule.onNodeWithText("Guardar").performClick()
+
+        composeRule.waitUntil(TIMEOUT) { composeRule.onAllNodesWithText("Arriendo").fetchSemanticsNodes().isNotEmpty() }
+        // Sin ingresos registrados no alcanza: debe indicar cuánto falta.
+        composeRule.onNodeWithText("Te faltan").assertIsDisplayed()
+    }
+
+    private companion object {
+        const val TIMEOUT = 5_000L
+    }
+}
