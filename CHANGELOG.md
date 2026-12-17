@@ -2,6 +2,30 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-17
+
+### Añadido
+- **Cuentas y transferencias**: efectivo, banco, Nequi o bolsillos propios, cada uno con su saldo.
+- **Movimientos fijos**: sueldo, arriendo y suscripciones que se registran solos cada semana o cada mes.
+- **Metas de ahorro** con abonos, retiros, historial, progreso y cuánto ahorrar al mes para llegar a tiempo.
+- **Categorías propias** con ícono y color; las que tienen movimientos se ocultan en vez de borrarse.
+- **Copia de seguridad**: guardar y restaurar todo en un archivo, y exportar los movimientos a Excel (CSV).
+- **Deshacer** al borrar un movimiento, marcar un pago como pagado o usar el gasto rápido.
+- **Widget** de pantalla de inicio con lo que puedes gastar hoy y un botón de gasto rápido.
+- **Bloqueo con huella**, rostro o PIN al abrir la app (opcional).
+- Teclado numérico propio en el gasto rápido, con puntos de miles mientras escribes.
+- Gráficas que se pueden tocar y calendario con lo que gastaste cada día del mes.
+
+### Cambiado
+- Base de datos versión 7 (categorías ocultas, cuentas, transferencias, movimientos fijos y metas) con migraciones que conservan tus datos.
+- Las preferencias pasan a DataStore; se copian solas desde la versión anterior.
+- Inyección de dependencias con Hilt y Baseline Profile para que la app abra y se mueva más fluida.
+- Pruebas en emulador en cada cambio: migraciones de la base de datos, repositorios y recorridos de la interfaz.
+- Estilo de código revisado con ktlint y acciones de GitHub actualizadas.
+
+### Corregido
+- Una cuenta Principal archivada ya no se reactiva al registrar un movimiento.
+
 ## [1.2.0] - 2026-12-17
 
 ### Añadido

@@ -28,7 +28,13 @@
 | ✨ **Recap** | Repasa los gastos del día o del mes en cartitas que se deslizan, con tu categoría estrella, comparación con el periodo anterior, informe final y consejos. |
 | 🧾 **Movimientos** | Consultar los movimientos del mes agrupados por día, buscar por nota o categoría y filtrar por ingresos o gastos. Crear, editar y eliminar movimientos. |
 | 👛 **Presupuestos** | Definir un límite mensual por categoría, ver cuánto llevas gastado, recibir alertas visuales (En orden / Cuidado / Excedido) y copiar los presupuestos del mes anterior. |
-| 📊 **Estadísticas** | Ahorro y tasa de ahorro, promedio diario de gasto, mayor gasto, distribución por categoría (gráfico de dona) y evolución de ingresos y gastos de los últimos 6 meses. |
+| 📊 **Estadísticas** | Ahorro y tasa de ahorro, promedio diario, mayor gasto, dona por categoría y barras de 6 meses que se pueden tocar, y un calendario con lo que gastaste cada día. |
+| 👛 **Cuentas** | Efectivo, banco, Nequi o los bolsillos que quieras, cada uno con su saldo, y transferencias entre ellos. |
+| 🔁 **Movimientos fijos** | Sueldo, arriendo o suscripciones se registran solos cada semana o cada mes. |
+| 🐷 **Metas de ahorro** | Ahorra para un viaje o un celular: abonos, retiros, progreso y cuánto guardar al mes para llegar a tiempo. |
+| 🏷️ **Categorías** | Crea tus propias categorías con ícono y color, o esconde las que no uses. |
+| 💾 **Respaldo** | Guarda y restaura todos tus datos en un archivo, y exporta tus movimientos a Excel (CSV). |
+| 📱 **Widget** | En la pantalla de inicio del celular: cuánto puedes gastar hoy y un botón de gasto rápido. |
 
 Además:
 
@@ -37,6 +43,9 @@ Además:
 - 🎨 Paleta índigo y esmeralda, sobria y consistente en toda la app.
 - 🌙 Modo claro, oscuro o automático, con cambio animado.
 - 🇨🇴 Montos en pesos colombianos y textos en español.
+- ↩️ **Deshacer** al borrar un movimiento, marcar un pago o usar el gasto rápido.
+- 🔢 Teclado numérico propio en el gasto rápido, con puntos de miles.
+- 🔐 **Bloqueo con huella**, rostro o PIN (opcional, en Ajustes).
 - 🔒 Todos los datos se guardan **en el dispositivo** (sin cuentas ni servidores).
 - 🏷️ 18 categorías predeterminadas de ingresos y gastos.
 
@@ -57,9 +66,14 @@ Más detalles en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 - **Base de datos:** Room (SQLite) con consultas reactivas `Flow`
 - **Navegación:** Navigation Compose
 - **Asincronía:** Kotlin Coroutines
-- **Tareas en segundo plano:** WorkManager (recordatorios diarios)
+- **Inyección de dependencias:** Hilt
+- **Preferencias:** DataStore
+- **Widget:** Jetpack Glance
+- **Seguridad:** AndroidX Biometric
+- **Tareas en segundo plano:** WorkManager (recordatorios diarios y movimientos fijos)
+- **Rendimiento:** Baseline Profiles (Macrobenchmark) y ProfileInstaller
 - **Build:** Gradle 9 con catálogo de versiones, AGP 9, KSP
-- **Calidad:** pruebas unitarias JUnit, Android Lint y GitHub Actions
+- **Calidad:** pruebas unitarias JUnit, pruebas en emulador (migraciones de Room e interfaz), ktlint, Android Lint y GitHub Actions
 
 ## 🧱 Arquitectura
 
@@ -67,25 +81,35 @@ Más detalles en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 app/src/main/java/com/fabianmarin/finanzas
 ├── data
 │   ├── local          # Room: base de datos, entidades y DAOs
-│   ├── preferences    # Nombre y tema del usuario
+│   ├── backup         # Copia de seguridad en JSON y exportación a CSV
+│   ├── preferences    # Preferencias del usuario en DataStore
 │   └── repository     # Repositorios que exponen Flows al resto de la app
-├── di                 # Contenedor de dependencias
+├── di                 # Módulos de Hilt
+├── widget             # Widget de la pantalla de inicio (Glance)
 ├── notifications      # Canales, permiso y trabajo diario de recordatorios
 ├── domain
 │   ├── model          # Modelos de negocio
 │   ├── budget         # Cálculo del avance de presupuestos
+│   ├── accounts       # Saldos de cuentas
+│   ├── goals          # Progreso de las metas de ahorro
 │   ├── payments       # Agenda de pagos y cobertura con la plata disponible
+│   ├── recurring      # Movimientos fijos pendientes
+│   ├── security       # Cuándo pedir la huella
 │   ├── reminders      # Contenido de las notificaciones
 │   ├── plan           # Cálculo del plan "que rinda la plata"
 │   ├── recap          # Informe y consejos del recap
-│   └── statistics     # Cálculo de estadísticas
+│   ├── statistics     # Estadísticas y calendario de gastos
+│   └── widget         # Resumen que muestra el widget
 ├── ui
 │   ├── components     # Componentes reutilizables y gráficos
 │   ├── onboarding | home | transactions | editor | budgets
 │   ├── statistics | plan | quickadd | recap | settings | payments
+│   ├── accounts | categories | recurring | goals | backup | lock | undo
 │   ├── navigation     # Rutas y grafo de navegación
 │   └── theme          # Colores, tipografía y formas
 └── util               # Formato de moneda y fechas
+
+baselineprofile        # Recorrido que genera el Baseline Profile
 ```
 
 La explicación completa está en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) y el modelo de datos en [`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md).
@@ -99,6 +123,8 @@ git clone https://github.com/FABIAN-00906/finanzas-app.git
 cd finanzas-app
 ./gradlew assembleDebug        # Compilar APK de depuración
 ./gradlew testDebugUnitTest    # Pruebas unitarias
+./gradlew connectedDebugAndroidTest  # Pruebas en emulador o celular conectado
+./gradlew ktlintCheck          # Estilo de código
 ./gradlew lintDebug            # Análisis estático
 ```
 
@@ -114,10 +140,10 @@ Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es
 
 ## 🗺️ Próximas mejoras
 
-- [ ] Administración de categorías personalizadas
-- [ ] Exportar movimientos a CSV / Excel
-- [ ] Movimientos recurrentes (arriendo, suscripciones)
-- [ ] Recordatorios y notificaciones al acercarse al límite del presupuesto
+- [x] Administración de categorías personalizadas
+- [x] Exportar movimientos a CSV / Excel
+- [x] Movimientos recurrentes (arriendo, suscripciones)
+- [ ] Notificaciones al acercarse al límite del presupuesto
 - [ ] Respaldo en la nube y varias monedas
 
 ## 👤 Autor
