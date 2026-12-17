@@ -17,6 +17,7 @@ import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
+import com.fabianmarin.finanzas.ui.plan.PlanSection
 import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 
@@ -50,6 +51,7 @@ fun FinanzasNavHost(
                 onAddTransaction = { type -> openEditor(null, type.name) },
                 onOpenTransaction = { id -> openEditor(id, null) },
                 onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
+                planSection = { PlanSection() },
                 budgetSummary = { BudgetHomeSummary(onOpenBudgets = { openTab(Routes.BUDGETS) }) },
             )
         }

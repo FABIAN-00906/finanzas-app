@@ -39,6 +39,15 @@ jobs:
       - name: Compilar APK de depuración
         run: ./gradlew assembleDebug
 
+      - name: Verificar esquemas de Room versionados
+        run: |
+          if [ -n "$(git status --porcelain app/schemas)" ]; then
+            echo "::error::Hay esquemas de Room sin versionar en app/schemas. Haz commit de estos archivos:"
+            git status --porcelain app/schemas
+            for f in $(git ls-files --others --modified app/schemas); do echo "===== $f"; cat "$f"; done
+            exit 1
+          fi
+
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
