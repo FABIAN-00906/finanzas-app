@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.local.entity.ScheduledPaymentEntity
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.model.UndoAction
 import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.payments.ScheduledPayment
 import java.time.LocalDate
@@ -49,10 +50,11 @@ class ScheduledPaymentRepository(
     /**
      * Marca como pagada la fecha pendiente del pago y, si se pide, lo registra como gasto de hoy.
      * Los pagos recurrentes pasan a su siguiente fecha; los de una vez quedan pagados.
+     * Devuelve cómo deshacerlo: vuelve a la fecha anterior y borra el gasto registrado.
      */
-    suspend fun markPaid(payment: ScheduledPayment, registerExpense: Boolean, today: LocalDate): Unit = database.withTransaction {
-        val entity = dao.getById(payment.id) ?: return@withTransaction
-        if (registerExpense) {
+    suspend fun markPaid(payment: ScheduledPayment, registerExpense: Boolean, today: LocalDate): UndoAction? = database.withTransaction {
+        val entity = dao.getById(payment.id) ?: return@withTransaction null
+        val expenseId = if (registerExpense) {
             transactionRepository.save(
                 id = null,
                 amountCents = payment.amountCents,
@@ -62,12 +64,20 @@ class ScheduledPaymentRepository(
                 date = today,
                 accountId = accountRepository.defaultAccountId(),
             )
+        } else {
+            null
         }
         // Se parte de la fecha guardada para no avanzar dos veces si la pantalla estaba desactualizada.
         val next = payment.copy(dueDate = LocalDate.ofEpochDay(entity.dueEpochDay)).nextDueDate()
         dao.upsert(
             if (next == null) entity.copy(paid = true) else entity.copy(dueEpochDay = next.toEpochDay()),
         )
+        UndoAction {
+            database.withTransaction {
+                dao.upsert(entity)
+                expenseId?.let { transactionRepository.delete(it) }
+            }
+        }
     }
 
     suspend fun delete(id: Long) = dao.deleteById(id)

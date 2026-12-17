@@ -5,6 +5,7 @@ import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
 import com.fabianmarin.finanzas.domain.model.CategoryTotal
 import com.fabianmarin.finanzas.domain.model.Transaction
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.model.UndoAction
 import com.fabianmarin.finanzas.util.epochDayRange
 import java.time.LocalDate
 import java.time.YearMonth
@@ -34,6 +35,7 @@ class TransactionRepository(private val dao: TransactionDao) {
 
     suspend fun getById(id: Long): TransactionEntity? = dao.getById(id)
 
+    /** Crea o actualiza un movimiento y devuelve su id. */
     suspend fun save(
         id: Long?,
         amountCents: Long,
@@ -42,9 +44,9 @@ class TransactionRepository(private val dao: TransactionDao) {
         note: String,
         date: LocalDate,
         accountId: Long,
-    ) {
+    ): Long {
         val existing = id?.let { dao.getById(it) }
-        dao.upsert(
+        val rowId = dao.upsert(
             TransactionEntity(
                 id = existing?.id ?: 0,
                 amountCents = amountCents,
@@ -56,7 +58,14 @@ class TransactionRepository(private val dao: TransactionDao) {
                 createdAt = existing?.createdAt ?: System.currentTimeMillis(),
             ),
         )
+        // @Upsert devuelve -1 cuando actualiza, así que se usa el id que ya existía.
+        return existing?.id ?: rowId
     }
 
-    suspend fun delete(id: Long) = dao.deleteById(id)
+    /** Borra el movimiento y devuelve cómo restaurarlo tal cual estaba, o null si no existía. */
+    suspend fun delete(id: Long): UndoAction? {
+        val deleted = dao.getById(id) ?: return null
+        dao.deleteById(id)
+        return UndoAction { dao.upsert(deleted) }
+    }
 }
