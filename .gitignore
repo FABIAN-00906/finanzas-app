@@ -23,3 +23,5 @@ Thumbs.db
 
 # Logs
 *.log
+# Llave de vista previa (pública a propósito, solo para pruebas internas)
+!keystore/preview.jks

@@ -23,7 +23,8 @@ android {
         applicationId = "com.fabianmarin.finanzas"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // En CI se usa el número de ejecución para que cada vista previa sea una versión mayor.
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -31,6 +32,12 @@ android {
     }
 
     signingConfigs {
+        create("preview") {
+            storeFile = rootProject.file("keystore/preview.jks")
+            storePassword = "finanzas-preview"
+            keyAlias = "finanzas-preview"
+            keyPassword = "finanzas-preview"
+        }
         if (keystorePropertiesFile.exists()) {
             create("release") {
                 storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
@@ -53,11 +60,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Sin keystore propio se firma con la clave de depuración para poder instalar el APK.
+            // Sin keystore propio se firma con la llave de vista previa para poder instalar el APK.
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                signingConfigs.getByName("preview")
             }
         }
     }
