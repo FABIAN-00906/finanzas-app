@@ -15,7 +15,7 @@ class UndoManagerTest {
 
     @Test
     fun `el aviso llega a quien escucha y deshacer ejecuta la accion`() = runTest {
-        val manager = UndoManager(backgroundScope)
+        val manager = UndoManager(this)
         var undone = false
         val received = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             val event = manager.events.first()
@@ -32,7 +32,7 @@ class UndoManagerTest {
 
     @Test
     fun `deshacer sigue aunque quien mostraba el aviso ya no exista`() = runTest {
-        val manager = UndoManager(backgroundScope)
+        val manager = UndoManager(this)
         var undone = false
         lateinit var event: UndoEvent
         val screen = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { event = manager.events.first() }
