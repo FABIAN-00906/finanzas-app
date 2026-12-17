@@ -14,6 +14,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
+import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
@@ -51,7 +53,7 @@ fun FinanzasNavHost(
         popEnterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
         popExitTransition = { fadeOut(tween(200)) },
     ) {
-        composable(Routes.HOME) {
+        composable(Routes.HOME, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_HOME })) {
             HomeScreen(
                 onAddTransaction = { type -> openEditor(null, type.name) },
                 onOpenTransaction = { id -> openEditor(id, null) },
@@ -68,7 +70,9 @@ fun FinanzasNavHost(
                 onOpenTransaction = { id -> openEditor(id, null) },
             )
         }
-        composable(Routes.PAYMENTS) { PaymentsScreen() }
+        composable(Routes.PAYMENTS, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_PAYMENTS })) {
+            PaymentsScreen()
+        }
         composable(Routes.BUDGETS) { BudgetsScreen() }
         composable(Routes.STATISTICS) { StatisticsScreen() }
         composable(

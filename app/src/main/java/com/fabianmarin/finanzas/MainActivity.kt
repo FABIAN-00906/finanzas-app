@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fabianmarin.finanzas.notifications.NotificationPermissionEffect
 import com.fabianmarin.finanzas.ui.FinanzasAppUi
 import com.fabianmarin.finanzas.ui.onboarding.OnboardingScreen
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
                         label = "onboarding",
                     ) { onboarded ->
                         if (onboarded) {
+                            NotificationPermissionEffect(preferencesRepository)
                             FinanzasAppUi()
                         } else {
                             OnboardingScreen(onFinish = preferencesRepository::setUserName)

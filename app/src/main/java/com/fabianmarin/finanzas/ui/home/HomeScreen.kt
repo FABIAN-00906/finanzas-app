@@ -214,8 +214,10 @@ fun HomeScreen(
         SettingsSheet(
             userName = state.userName,
             themeMode = state.themeMode,
+            notificationsEnabled = state.notificationsEnabled,
             onNameChange = viewModel::setUserName,
             onThemeModeChange = viewModel::setThemeMode,
+            onNotificationsChange = viewModel::setNotificationsEnabled,
             onDismiss = { showSettings = false },
         )
     }
