@@ -16,7 +16,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = Indigo50,
     onPrimary = Color.White,
     primaryContainer = Indigo90,
@@ -42,7 +42,7 @@ private val LightColors = lightColorScheme(
     error = ExpenseLight,
 )
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Indigo80,
     onPrimary = Indigo10,
     primaryContainer = Indigo30,

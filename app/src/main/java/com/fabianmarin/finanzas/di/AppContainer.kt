@@ -14,6 +14,7 @@ import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
 import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.ui.undo.UndoManager
+import com.fabianmarin.finanzas.widget.WidgetSummaryLoader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,4 +44,5 @@ class AppContainer(context: Context) {
     val documentFiles by lazy { DocumentFiles(appContext.contentResolver) }
     val userPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
     val undoManager by lazy { UndoManager(applicationScope) }
+    val widgetSummaryLoader by lazy { WidgetSummaryLoader(spendingPlanRepository, transactionRepository, accountRepository) }
 }
