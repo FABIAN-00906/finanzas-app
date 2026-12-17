@@ -60,12 +60,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.model.CategoryTotal
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.domain.model.TransactionType
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.EmptyState
@@ -88,7 +87,7 @@ fun HomeScreen(
     onOpenTransaction: (Long) -> Unit,
     onSeeAllTransactions: () -> Unit,
     onOpenShortcut: (SettingsShortcut) -> Unit,
-    viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: HomeViewModel = hiltViewModel(),
     accountsStrip: @Composable () -> Unit = {},
     planSection: @Composable () -> Unit = {},
     recapEntry: @Composable () -> Unit = {},

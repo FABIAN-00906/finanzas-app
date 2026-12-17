@@ -10,7 +10,9 @@ import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +38,8 @@ data class QuickAddUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class QuickAddViewModel(
+@HiltViewModel
+class QuickAddViewModel @Inject constructor(
     categoryRepository: CategoryRepository,
     private val transactionRepository: TransactionRepository,
     private val accountRepository: AccountRepository,

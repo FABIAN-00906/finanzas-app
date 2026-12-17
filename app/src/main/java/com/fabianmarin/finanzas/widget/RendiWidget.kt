@@ -27,8 +27,8 @@ import androidx.glance.material3.ColorProviders
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import com.fabianmarin.finanzas.FinanzasApp
 import com.fabianmarin.finanzas.MainActivity
+import com.fabianmarin.finanzas.di.AppEntryPoint
 import com.fabianmarin.finanzas.domain.widget.WidgetSummary
 import com.fabianmarin.finanzas.ui.theme.DarkColors
 import com.fabianmarin.finanzas.ui.theme.LightColors
@@ -38,7 +38,7 @@ import com.fabianmarin.finanzas.util.MoneyFormatter
 class RendiWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val summary = (context.applicationContext as FinanzasApp).container.widgetSummaryLoader.load()
+        val summary = AppEntryPoint.from(context).widgetSummaryLoader().load()
         provideContent {
             GlanceTheme(colors = WidgetColors) { WidgetContent(summary, context) }
         }

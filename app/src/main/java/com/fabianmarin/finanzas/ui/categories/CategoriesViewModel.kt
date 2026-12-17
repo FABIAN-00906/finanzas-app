@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.domain.model.CategoryUsage
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,7 +17,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CategoriesViewModel(private val repository: CategoryRepository) : ViewModel() {
+@HiltViewModel
+class CategoriesViewModel @Inject constructor(private val repository: CategoryRepository) : ViewModel() {
 
     private val _type = MutableStateFlow(TransactionType.EXPENSE)
     val type: StateFlow<TransactionType> = _type.asStateFlow()

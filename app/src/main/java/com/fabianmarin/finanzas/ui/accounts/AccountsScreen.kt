@@ -44,11 +44,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.accounts.Transfer
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.SectionHeader
 import com.fabianmarin.finanzas.ui.components.enterAnimation
@@ -61,7 +60,7 @@ import com.fabianmarin.finanzas.util.friendlyName
 @Composable
 fun AccountsScreen(
     onBack: () -> Unit,
-    viewModel: AccountsViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: AccountsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()

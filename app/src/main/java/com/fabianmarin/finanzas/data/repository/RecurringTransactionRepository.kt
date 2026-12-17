@@ -9,10 +9,13 @@ import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.recurring.RecurringScheduler
 import com.fabianmarin.finanzas.domain.recurring.RecurringTransaction
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class RecurringTransactionRepository(private val database: FinanzasDatabase) {
+@Singleton
+class RecurringTransactionRepository @Inject constructor(private val database: FinanzasDatabase) {
     private val dao = database.recurringTransactionDao()
     private val transactionDao = database.transactionDao()
 

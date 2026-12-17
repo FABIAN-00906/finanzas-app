@@ -6,10 +6,13 @@ import com.fabianmarin.finanzas.data.local.entity.TransferEntity
 import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.accounts.Transfer
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class AccountRepository(private val dao: AccountDao) {
+@Singleton
+class AccountRepository @Inject constructor(private val dao: AccountDao) {
 
     fun observeAccounts(): Flow<List<Account>> = dao.observeWithBalances().map { rows -> rows.map { it.toDomain() } }
 

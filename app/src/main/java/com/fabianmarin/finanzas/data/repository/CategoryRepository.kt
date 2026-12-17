@@ -7,10 +7,13 @@ import com.fabianmarin.finanzas.data.local.entity.toDomain
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.CategoryUsage
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class CategoryRepository(private val dao: CategoryDao) {
+@Singleton
+class CategoryRepository @Inject constructor(private val dao: CategoryDao) {
 
     fun observeAll(): Flow<List<Category>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
 

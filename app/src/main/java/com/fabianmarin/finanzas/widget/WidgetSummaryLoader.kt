@@ -9,12 +9,15 @@ import com.fabianmarin.finanzas.domain.widget.WidgetSummary
 import com.fabianmarin.finanzas.domain.widget.WidgetSummaryComposer
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 
 /** Reúne los datos del widget desde los repositorios. */
-class WidgetSummaryLoader(
+@Singleton
+class WidgetSummaryLoader @Inject constructor(
     private val planRepository: SpendingPlanRepository,
     private val transactionRepository: TransactionRepository,
     private val accountRepository: AccountRepository,

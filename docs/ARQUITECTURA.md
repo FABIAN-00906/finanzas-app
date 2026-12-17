@@ -28,7 +28,7 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 ### 3. Presentación (`ui`)
 - Cada pantalla tiene un **ViewModel** que expone un único `StateFlow<UiState>` y funciones para los eventos del usuario.
 - Las pantallas son funciones `@Composable` sin estado de negocio: solo dibujan el estado y envían eventos.
-- `AppViewModelProvider` crea los ViewModels inyectando los repositorios.
+- Los ViewModels llevan `@HiltViewModel` y las pantallas los obtienen con `hiltViewModel()`.
 - El tema anima los colores (`animateColorAsState`) al cambiar entre claro y oscuro, y `components/Animations.kt` reúne las animaciones reutilizables (entrada escalonada, botones con rebote y montos que cuentan).
 - `components/Charts.kt` contiene los gráficos (anillo de progreso, dona y barras agrupadas) dibujados con `Canvas`, sin librerías externas.
 
@@ -43,7 +43,7 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - `ui/theme/SystemBars.kt` ajusta los íconos de la barra de estado al modo de la app (no al del sistema).
 
 ### Inyección de dependencias
-Se usa un contenedor manual (`di/AppContainer`) creado en `FinanzasApp`. Para el tamaño actual del proyecto evita la complejidad de Hilt y mantiene una única instancia de la base de datos. Migrar a Hilt más adelante solo requiere cambiar `AppViewModelProvider`.
+Se usa **Hilt** (Dagger 2.61). Repositorios y loaders tienen `@Inject` en su constructor y son `@Singleton`; `di/AppModule` provee lo que Hilt no puede construir solo (Room y sus DAO, DataStore, el scope de la app, `UndoManager` y `AppLock`). El worker de recordatorios y el widget, que los crea el sistema, piden sus dependencias con `di/AppEntryPoint`.
 
 ## Decisiones técnicas
 

@@ -8,7 +8,9 @@ import com.fabianmarin.finanzas.domain.goals.GoalContribution
 import com.fabianmarin.finanzas.domain.goals.GoalProgress
 import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,7 +31,8 @@ data class GoalsUiState(
 
 enum class MoveResult { SAVED, INVALID_AMOUNT, NOT_ENOUGH }
 
-class GoalsViewModel(
+@HiltViewModel
+class GoalsViewModel @Inject constructor(
     private val repository: SavingsGoalRepository,
     private val today: () -> LocalDate = LocalDate::now,
 ) : ViewModel() {

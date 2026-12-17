@@ -20,30 +20,39 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
+import com.fabianmarin.finanzas.domain.security.AppLock
 import com.fabianmarin.finanzas.notifications.NotificationPermissionEffect
 import com.fabianmarin.finanzas.ui.FinanzasAppUi
 import com.fabianmarin.finanzas.ui.lock.LockScreen
 import com.fabianmarin.finanzas.ui.onboarding.OnboardingScreen
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
+import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.widget.RendiWidget
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject lateinit var preferencesRepository: UserPreferencesRepository
+
+    @Inject lateinit var undoManager: UndoManager
+
+    @Inject lateinit var appLock: AppLock
+
 
     /** Enlaces que llegan con la app ya abierta (singleTop): notificaciones y el botón del widget. */
     private val newIntents = MutableSharedFlow<Intent>(extraBufferCapacity = 1)
-
-    private val appLock by lazy { (application as FinanzasApp).container.appLock }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val container = (application as FinanzasApp).container
-        val preferencesRepository = container.userPreferencesRepository
         lifecycleScope.launch {
             preferencesRepository.preferences.map { it.appLockEnabled }.distinctUntilChanged().collect(appLock::setEnabled)
         }
@@ -64,7 +73,7 @@ class MainActivity : ComponentActivity() {
                         if (onboarded) {
                             NotificationPermissionEffect(preferencesRepository)
                             FinanzasAppUi(
-                                undoManager = container.undoManager,
+                                undoManager = undoManager,
                                 newIntents = newIntents,
                                 openQuickAddOnStart = openQuickAdd,
                             )

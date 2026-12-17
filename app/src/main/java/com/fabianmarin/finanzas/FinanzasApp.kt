@@ -1,28 +1,43 @@
 package com.fabianmarin.finanzas
 
 import android.app.Application
-import com.fabianmarin.finanzas.di.AppContainer
+import com.fabianmarin.finanzas.data.repository.AccountRepository
+import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.RecurringTransactionRepository
+import com.fabianmarin.finanzas.di.ApplicationScope
 import com.fabianmarin.finanzas.notifications.ReminderScheduler
 import com.fabianmarin.finanzas.notifications.RendiNotifications
+import com.fabianmarin.finanzas.widget.WidgetSummaryLoader
 import com.fabianmarin.finanzas.widget.WidgetUpdater
+import dagger.hilt.android.HiltAndroidApp
 import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** Punto de entrada: crea el contenedor de dependencias, precarga las categorías y programa los recordatorios. */
+/** Punto de entrada: precarga las categorías y la cuenta principal, registra los movimientos fijos y programa los recordatorios. */
+@HiltAndroidApp
 class FinanzasApp : Application() {
 
-    lateinit var container: AppContainer
-        private set
+    @Inject lateinit var categoryRepository: CategoryRepository
+
+    @Inject lateinit var accountRepository: AccountRepository
+
+    @Inject lateinit var recurringTransactionRepository: RecurringTransactionRepository
+
+    @Inject lateinit var widgetSummaryLoader: WidgetSummaryLoader
+
+    @Inject @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
-        container.applicationScope.launch {
-            container.categoryRepository.ensureDefaults()
-            container.accountRepository.ensureDefault()
-            container.recurringTransactionRepository.applyDue(LocalDate.now())
+        applicationScope.launch {
+            categoryRepository.ensureDefaults()
+            accountRepository.ensureDefault()
+            recurringTransactionRepository.applyDue(LocalDate.now())
         }
-        WidgetUpdater.start(this, container.widgetSummaryLoader, container.applicationScope)
+        WidgetUpdater.start(this, widgetSummaryLoader, applicationScope)
         RendiNotifications.createChannels(this)
         ReminderScheduler.schedule(this)
     }

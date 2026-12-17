@@ -17,9 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.SectionHeader
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -29,7 +28,7 @@ import com.fabianmarin.finanzas.util.MoneyFormatter
 fun AccountsStrip(
     onOpenAccounts: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AccountsViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: AccountsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val accounts = state.activeAccounts

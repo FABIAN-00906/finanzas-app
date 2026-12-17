@@ -6,10 +6,13 @@ import com.fabianmarin.finanzas.data.local.entity.toDomain
 import com.fabianmarin.finanzas.domain.model.Budget
 import com.fabianmarin.finanzas.util.toKey
 import java.time.YearMonth
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class BudgetRepository(private val dao: BudgetDao) {
+@Singleton
+class BudgetRepository @Inject constructor(private val dao: BudgetDao) {
 
     fun observeMonth(month: YearMonth): Flow<List<Budget>> =
         dao.observeForMonth(month.toKey()).map { list -> list.map { it.toDomain() } }
