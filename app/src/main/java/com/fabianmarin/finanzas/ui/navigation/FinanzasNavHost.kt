@@ -18,6 +18,7 @@ import androidx.navigation.navDeepLink
 import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
+import com.fabianmarin.finanzas.ui.categories.CategoriesScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
 import com.fabianmarin.finanzas.ui.payments.PaymentsScreen
@@ -58,6 +59,7 @@ fun FinanzasNavHost(
                 onAddTransaction = { type -> openEditor(null, type.name) },
                 onOpenTransaction = { id -> openEditor(id, null) },
                 onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
+                onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
                 planSection = { PlanSection() },
                 recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
                 upcomingPayments = { UpcomingPaymentsCard(onOpenPayments = { openTab(Routes.PAYMENTS) }) },
@@ -75,6 +77,9 @@ fun FinanzasNavHost(
         }
         composable(Routes.BUDGETS) { BudgetsScreen() }
         composable(Routes.STATISTICS) { StatisticsScreen() }
+        composable(Routes.CATEGORIES) {
+            CategoriesScreen(onBack = { navController.popBackStack() })
+        }
         composable(
             route = Routes.RECAP,
             arguments = listOf(navArgument(Routes.ARG_RECAP_PERIOD) { type = NavType.StringType }),

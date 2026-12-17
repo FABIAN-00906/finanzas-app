@@ -37,29 +37,25 @@ class MigrationTest {
         }
 
         // Valida que el esquema final sea idéntico al que espera Room.
-        helper.runMigrationsAndValidate(
-            DB_NAME,
-            3,
-            true,
-            FinanzasDatabase.MIGRATION_1_2,
-            FinanzasDatabase.MIGRATION_2_3,
-        ).close()
+        helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).close()
 
         val database = Room.databaseBuilder(
             InstrumentationRegistry.getInstrumentation().targetContext,
             FinanzasDatabase::class.java,
             DB_NAME,
-        ).addMigrations(FinanzasDatabase.MIGRATION_1_2, FinanzasDatabase.MIGRATION_2_3).build()
+        ).addMigrations(*FinanzasDatabase.ALL_MIGRATIONS).build()
         try {
             assertEquals(3_800_000L, database.transactionDao().observeBalance().first())
             assertEquals(2, database.categoryDao().count())
+            // Las categorías existentes quedan visibles tras agregar la columna "hidden".
+            assertEquals(false, database.categoryDao().getById(1)?.hidden)
         } finally {
             database.close()
         }
     }
 
     @Test
-    fun migrarDesdeLaVersion2() {
+    fun migrarDesdeLaVersion2ConservaLosPlanes() {
         helper.createDatabase(DB_NAME, 2).apply {
             execSQL(
                 "INSERT INTO spending_plans (name, amount_cents, start_epoch_day, end_epoch_day, created_at) " +
@@ -67,7 +63,7 @@ class MigrationTest {
             )
             close()
         }
-        helper.runMigrationsAndValidate(DB_NAME, 3, true, FinanzasDatabase.MIGRATION_2_3).use { db ->
+        helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).use { db ->
             db.query("SELECT COUNT(*) FROM spending_plans").use { cursor ->
                 cursor.moveToFirst()
                 assertEquals(1, cursor.getInt(0))

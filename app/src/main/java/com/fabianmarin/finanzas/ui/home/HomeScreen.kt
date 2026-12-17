@@ -87,6 +87,7 @@ fun HomeScreen(
     onAddTransaction: (TransactionType) -> Unit,
     onOpenTransaction: (Long) -> Unit,
     onSeeAllTransactions: () -> Unit,
+    onOpenCategories: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
     planSection: @Composable () -> Unit = {},
     recapEntry: @Composable () -> Unit = {},
@@ -218,6 +219,10 @@ fun HomeScreen(
             onNameChange = viewModel::setUserName,
             onThemeModeChange = viewModel::setThemeMode,
             onNotificationsChange = viewModel::setNotificationsEnabled,
+            onOpenCategories = {
+                showSettings = false
+                onOpenCategories()
+            },
             onDismiss = { showSettings = false },
         )
     }

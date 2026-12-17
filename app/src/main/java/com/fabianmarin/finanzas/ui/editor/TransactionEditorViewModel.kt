@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -56,16 +58,22 @@ class TransactionEditorViewModel(
     )
     val uiState: StateFlow<TransactionEditorUiState> = _uiState.asStateFlow()
 
+    /** Categoría original del movimiento que se edita: se muestra aunque esté oculta. */
+    private val originalCategoryId = MutableStateFlow<Long?>(null)
+
     /** Categorías disponibles para el tipo seleccionado (ingreso o gasto). */
-    val categories: StateFlow<List<Category>> = _uiState
-        .map { it.type }
-        .flatMapLatest { type -> categoryRepository.observeByType(type) }
+    val categories: StateFlow<List<Category>> = combine(
+        _uiState.map { it.type }.distinctUntilChanged(),
+        originalCategoryId,
+    ) { type, original -> type to original }
+        .flatMapLatest { (type, original) -> categoryRepository.observeByType(type, alwaysInclude = original) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         transactionId?.let { id ->
             viewModelScope.launch {
                 val entity = transactionRepository.getById(id) ?: return@launch
+                originalCategoryId.value = entity.categoryId
                 _uiState.update {
                     it.copy(
                         type = entity.type,
