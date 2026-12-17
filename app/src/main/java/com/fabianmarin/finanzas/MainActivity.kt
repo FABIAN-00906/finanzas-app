@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -13,16 +15,20 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.fabianmarin.finanzas.notifications.NotificationPermissionEffect
 import com.fabianmarin.finanzas.ui.FinanzasAppUi
+import com.fabianmarin.finanzas.ui.lock.LockScreen
 import com.fabianmarin.finanzas.ui.onboarding.OnboardingScreen
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.widget.RendiWidget
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -30,17 +36,23 @@ class MainActivity : ComponentActivity() {
     /** Enlaces que llegan con la app ya abierta (singleTop): notificaciones y el botón del widget. */
     private val newIntents = MutableSharedFlow<Intent>(extraBufferCapacity = 1)
 
+    private val appLock by lazy { (application as FinanzasApp).container.appLock }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as FinanzasApp).container
         val preferencesRepository = container.userPreferencesRepository
-        // El splash se queda hasta leer las preferencias, para no mostrar la bienvenida por un instante.
-        splash.setKeepOnScreenCondition { preferencesRepository.state.value == null }
+        lifecycleScope.launch {
+            preferencesRepository.preferences.map { it.appLockEnabled }.distinctUntilChanged().collect(appLock::setEnabled)
+        }
+        // El splash se queda hasta leer las preferencias, para no mostrar la bienvenida ni los datos por un instante.
+        splash.setKeepOnScreenCondition { preferencesRepository.state.value == null || !appLock.isConfigured }
         val openQuickAdd = savedInstanceState == null && intent.isQuickAdd()
         setContent {
             val preferences = preferencesRepository.state.collectAsStateWithLifecycle().value ?: return@setContent
+            val locked by appLock.locked.collectAsStateWithLifecycle()
             FinanzasTheme(themeMode = preferences.themeMode) {
                 // Surface fija el color de texto por defecto según el fondo, así nunca queda texto negro sobre fondo oscuro.
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -60,9 +72,23 @@ class MainActivity : ComponentActivity() {
                             OnboardingScreen(onFinish = { name -> lifecycleScope.launch { preferencesRepository.setUserName(name) } })
                         }
                     }
+                    // La pantalla de bloqueo va encima, así la app debajo no pierde su estado ni los enlaces que lleguen.
+                    AnimatedVisibility(visible = locked, enter = EnterTransition.None, exit = fadeOut()) {
+                        LockScreen(onUnlock = appLock::unlock)
+                    }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        appLock.onForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) appLock.onBackground()
     }
 
     override fun onNewIntent(intent: Intent) {

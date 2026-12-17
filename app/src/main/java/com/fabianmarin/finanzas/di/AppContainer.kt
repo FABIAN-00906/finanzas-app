@@ -1,6 +1,7 @@
 package com.fabianmarin.finanzas.di
 
 import android.content.Context
+import android.os.SystemClock
 import com.fabianmarin.finanzas.data.backup.BackupRepository
 import com.fabianmarin.finanzas.data.backup.DocumentFiles
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
@@ -14,6 +15,7 @@ import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
 import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.domain.security.AppLock
 import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.widget.WidgetSummaryLoader
 import kotlinx.coroutines.CoroutineScope
@@ -45,5 +47,6 @@ class AppContainer(context: Context) {
     val documentFiles by lazy { DocumentFiles(appContext.contentResolver) }
     val userPreferencesRepository by lazy { UserPreferencesRepository(appContext.userPreferencesDataStore, applicationScope) }
     val undoManager by lazy { UndoManager(applicationScope) }
+    val appLock by lazy { AppLock(clock = SystemClock::elapsedRealtime) }
     val widgetSummaryLoader by lazy { WidgetSummaryLoader(spendingPlanRepository, transactionRepository, accountRepository) }
 }
