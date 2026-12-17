@@ -19,8 +19,11 @@ class AccountRepository(private val dao: AccountDao) {
     fun observeRecentTransfers(limit: Int = 20): Flow<List<Transfer>> =
         dao.observeRecentTransfers(limit).map { rows -> rows.map { it.toDomain() } }
 
-    /** Cuenta que se usa cuando no se elige otra. Si no existe ninguna, crea "Principal". */
-    suspend fun defaultAccountId(): Long = dao.defaultAccountId() ?: dao.upsert(DEFAULT_ACCOUNT)
+    /**
+     * Cuenta que se usa cuando no se elige otra. Si todas están archivadas crea una "Principal" nueva
+     * (con id autogenerado: la original puede seguir existiendo archivada).
+     */
+    suspend fun defaultAccountId(): Long = dao.defaultAccountId() ?: dao.upsert(DEFAULT_ACCOUNT.copy(id = 0))
 
     /** Crea la cuenta principal en una instalación nueva. */
     suspend fun ensureDefault() {
