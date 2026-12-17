@@ -109,6 +109,14 @@ room {
 }
 
 dependencies {
+    constraints {
+        // room-testing lee los esquemas con kotlinx-serialization y necesita una versión más nueva
+        // que la que trae navigation; las pruebas en emulador usan las versiones de la app.
+        implementation(libs.kotlinx.serialization.core) {
+            because("MigrationTestHelper falla con AbstractMethodError si queda una versión vieja")
+        }
+    }
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
