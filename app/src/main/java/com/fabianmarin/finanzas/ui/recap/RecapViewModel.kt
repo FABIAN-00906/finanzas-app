@@ -8,15 +8,18 @@ import com.fabianmarin.finanzas.domain.recap.RecapCalculator
 import com.fabianmarin.finanzas.domain.recap.RecapPeriod
 import com.fabianmarin.finanzas.domain.recap.RecapReport
 import com.fabianmarin.finanzas.ui.navigation.Routes
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class RecapViewModel(
+@HiltViewModel
+class RecapViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val transactionRepository: TransactionRepository,
 ) : ViewModel() {

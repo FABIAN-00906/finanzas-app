@@ -13,7 +13,9 @@ import com.fabianmarin.finanzas.domain.payments.ScheduleSummary
 import com.fabianmarin.finanzas.domain.payments.ScheduledPayment
 import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -25,7 +27,8 @@ data class PaymentsUiState(
     val isLoading: Boolean = true,
 )
 
-class PaymentsViewModel(
+@HiltViewModel
+class PaymentsViewModel @Inject constructor(
     private val paymentRepository: ScheduledPaymentRepository,
     accountRepository: AccountRepository,
     categoryRepository: CategoryRepository,

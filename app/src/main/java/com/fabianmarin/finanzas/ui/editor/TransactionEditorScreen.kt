@@ -57,11 +57,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
@@ -73,7 +72,7 @@ import com.fabianmarin.finanzas.util.friendlyName
 @Composable
 fun TransactionEditorScreen(
     onClose: () -> Unit,
-    viewModel: TransactionEditorViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: TransactionEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()

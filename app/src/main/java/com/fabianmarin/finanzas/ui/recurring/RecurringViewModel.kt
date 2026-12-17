@@ -11,14 +11,17 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.recurring.RecurringTransaction
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class RecurringViewModel(
+@HiltViewModel
+class RecurringViewModel @Inject constructor(
     private val repository: RecurringTransactionRepository,
     categoryRepository: CategoryRepository,
     private val accountRepository: AccountRepository,

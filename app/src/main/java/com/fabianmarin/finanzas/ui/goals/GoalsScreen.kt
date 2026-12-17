@@ -47,11 +47,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.goals.GoalStatus
 import com.fabianmarin.finanzas.domain.goals.SavingsGoal
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.EmptyState
@@ -66,7 +65,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun GoalsScreen(
     onBack: () -> Unit,
-    viewModel: GoalsViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val contributions by viewModel.contributions.collectAsStateWithLifecycle()

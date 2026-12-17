@@ -48,12 +48,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.CategoryUsage
 import com.fabianmarin.finanzas.domain.model.TransactionType
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.ColorPicker
@@ -66,7 +65,7 @@ import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 @Composable
 fun CategoriesScreen(
     onBack: () -> Unit,
-    viewModel: CategoriesViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: CategoriesViewModel = hiltViewModel(),
 ) {
     val type by viewModel.type.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()

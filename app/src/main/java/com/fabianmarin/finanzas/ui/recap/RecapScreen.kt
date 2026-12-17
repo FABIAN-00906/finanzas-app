@@ -46,12 +46,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.recap.Advice
 import com.fabianmarin.finanzas.domain.recap.RecapPeriod
 import com.fabianmarin.finanzas.domain.recap.RecapReport
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.enterAnimation
@@ -72,7 +71,7 @@ private val OnCard = Color.White
 @Composable
 fun RecapScreen(
     onClose: () -> Unit,
-    viewModel: RecapViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: RecapViewModel = hiltViewModel(),
 ) {
     val report by viewModel.report.collectAsStateWithLifecycle()
     DarkSystemBarsWhileVisible()

@@ -9,10 +9,13 @@ import com.fabianmarin.finanzas.domain.model.UndoAction
 import com.fabianmarin.finanzas.util.epochDayRange
 import java.time.LocalDate
 import java.time.YearMonth
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class TransactionRepository(private val dao: TransactionDao) {
+@Singleton
+class TransactionRepository @Inject constructor(private val dao: TransactionDao) {
 
     fun observeMonth(month: YearMonth): Flow<List<Transaction>> = observeRange(month, month)
 

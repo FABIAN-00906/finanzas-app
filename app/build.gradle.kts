@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.room)
 }
 
@@ -132,6 +133,11 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.biometric.compose)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    // Dagger 2.61 trae kotlin-metadata-jvm 2.3, que no lee las clases de Kotlin 2.5.
+    ksp(libs.kotlin.metadata.jvm)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

@@ -57,13 +57,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.budget.BudgetProgress
 import com.fabianmarin.finanzas.domain.budget.BudgetStatus
 import com.fabianmarin.finanzas.domain.budget.BudgetSummary
 import com.fabianmarin.finanzas.domain.model.Category
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.EmptyState
 import com.fabianmarin.finanzas.ui.components.MonthSelector
@@ -85,7 +84,7 @@ private data class BudgetForm(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetsScreen(
-    viewModel: BudgetsViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    viewModel: BudgetsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()

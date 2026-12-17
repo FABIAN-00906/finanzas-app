@@ -8,7 +8,9 @@ import com.fabianmarin.finanzas.domain.model.CategoryTotal
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.domain.model.Transaction
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,7 +37,8 @@ data class HomeUiState(
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModel(
+@HiltViewModel
+class HomeViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {

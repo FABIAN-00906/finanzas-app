@@ -8,10 +8,13 @@ import com.fabianmarin.finanzas.domain.model.UndoAction
 import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.payments.ScheduledPayment
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class ScheduledPaymentRepository(
+@Singleton
+class ScheduledPaymentRepository @Inject constructor(
     private val database: FinanzasDatabase,
     private val transactionRepository: TransactionRepository,
     private val accountRepository: AccountRepository,

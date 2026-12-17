@@ -8,7 +8,9 @@ import com.fabianmarin.finanzas.domain.accounts.Transfer
 import com.fabianmarin.finanzas.domain.accounts.TransferError
 import com.fabianmarin.finanzas.domain.accounts.TransferValidator
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +28,8 @@ data class AccountsUiState(
     val activeAccounts: List<Account> get() = accounts.filter { !it.archived }
 }
 
-class AccountsViewModel(private val repository: AccountRepository) : ViewModel() {
+@HiltViewModel
+class AccountsViewModel @Inject constructor(private val repository: AccountRepository) : ViewModel() {
 
     val uiState: StateFlow<AccountsUiState> = combine(
         repository.observeAccounts(),

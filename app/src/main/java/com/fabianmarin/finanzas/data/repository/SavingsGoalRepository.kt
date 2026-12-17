@@ -6,10 +6,13 @@ import com.fabianmarin.finanzas.data.local.entity.SavingsGoalEntity
 import com.fabianmarin.finanzas.domain.goals.GoalContribution
 import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class SavingsGoalRepository(private val dao: SavingsGoalDao) {
+@Singleton
+class SavingsGoalRepository @Inject constructor(private val dao: SavingsGoalDao) {
 
     fun observeGoals(): Flow<List<SavingsGoal>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 

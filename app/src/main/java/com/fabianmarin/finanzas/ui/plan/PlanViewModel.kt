@@ -8,7 +8,9 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.plan.PlanCalculator
 import com.fabianmarin.finanzas.domain.plan.PlanProgress
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +40,8 @@ data class PlanUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class PlanViewModel(
+@HiltViewModel
+class PlanViewModel @Inject constructor(
     private val planRepository: SpendingPlanRepository,
     private val transactionRepository: TransactionRepository,
 ) : ViewModel() {

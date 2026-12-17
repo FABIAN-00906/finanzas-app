@@ -8,7 +8,9 @@ import com.fabianmarin.finanzas.domain.statistics.SpendingCalendar
 import com.fabianmarin.finanzas.domain.statistics.SpendingCalendarCalculator
 import com.fabianmarin.finanzas.domain.statistics.Statistics
 import com.fabianmarin.finanzas.domain.statistics.StatisticsCalculator
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,7 +28,8 @@ data class StatisticsUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StatisticsViewModel(
+@HiltViewModel
+class StatisticsViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
 ) : ViewModel() {
 

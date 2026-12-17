@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.backup.BackupRepository
 import com.fabianmarin.finanzas.data.backup.DocumentFiles
 import com.fabianmarin.finanzas.data.backup.RestoreResult
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +21,8 @@ data class BackupUiState(
     val message: String? = null,
 )
 
-class BackupViewModel(
+@HiltViewModel
+class BackupViewModel @Inject constructor(
     private val repository: BackupRepository,
     private val files: DocumentFiles,
 ) : ViewModel() {
