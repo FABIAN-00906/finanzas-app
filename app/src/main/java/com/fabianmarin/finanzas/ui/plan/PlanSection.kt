@@ -111,29 +111,29 @@ fun PlanSection(
 
 @Composable
 private fun CreatePlanCard(onClick: () -> Unit) {
-    val gradient = FinanzasTheme.colors.accentGradients[3]
+    val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .bouncyClickable(onClick = onClick)
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(gradient))
+            .background(colors.primaryContainer)
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)),
+            Modifier.size(48.dp).clip(CircleShape).background(colors.primary),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.Savings, contentDescription = null, tint = Color.White)
+            Icon(Icons.Filled.Savings, contentDescription = null, tint = colors.onPrimary)
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text("¿Tu plata tiene que rendir?", style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text("¿Tu plata tiene que rendir?", style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer)
             Text(
                 "Dinos cuánto tienes y hasta cuándo, y te decimos cuánto puedes gastar cada día.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.9f),
+                color = colors.onPrimaryContainer.copy(alpha = 0.8f),
             )
         }
     }
@@ -159,7 +159,7 @@ private fun ActivePlanCard(progress: PlanProgress, onClick: () -> Unit) {
             .fillMaxWidth()
             .bouncyClickable(onClick = onClick)
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.accentGradients[1]))
+            .background(Brush.linearGradient(FinanzasTheme.colors.brandGradients[1]))
             .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
