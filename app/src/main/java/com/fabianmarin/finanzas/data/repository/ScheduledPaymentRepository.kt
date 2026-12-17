@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 class ScheduledPaymentRepository(
     private val database: FinanzasDatabase,
     private val transactionRepository: TransactionRepository,
+    private val accountRepository: AccountRepository,
 ) {
     private val dao = database.scheduledPaymentDao()
 
@@ -59,6 +60,7 @@ class ScheduledPaymentRepository(
                 categoryId = payment.category.id,
                 note = payment.name,
                 date = today,
+                accountId = accountRepository.defaultAccountId(),
             )
         }
         // Se parte de la fecha guardada para no avanzar dos veces si la pantalla estaba desactualizada.

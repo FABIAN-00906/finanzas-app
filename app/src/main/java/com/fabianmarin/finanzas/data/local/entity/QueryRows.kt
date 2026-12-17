@@ -17,6 +17,7 @@ data class TransactionDetailRow(
     val note: String,
     @ColumnInfo(name = "epoch_day") val epochDay: Long,
     @ColumnInfo(name = "category_id") val categoryId: Long,
+    @ColumnInfo(name = "account_id") val accountId: Long,
     @ColumnInfo(name = "category_name") val categoryName: String,
     @ColumnInfo(name = "category_icon") val categoryIcon: String,
     @ColumnInfo(name = "category_color") val categoryColor: Long,
@@ -28,6 +29,7 @@ data class TransactionDetailRow(
         category = Category(categoryId, categoryName, categoryIcon, categoryColor, type),
         note = note,
         date = LocalDate.ofEpochDay(epochDay),
+        accountId = accountId,
     )
 }
 
