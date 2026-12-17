@@ -22,12 +22,7 @@ import com.fabianmarin.finanzas.util.friendlyName
 
 /** Fila de un movimiento: ícono de categoría, descripción y monto con color según el tipo. */
 @Composable
-fun TransactionRow(
-    transaction: Transaction,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    showDate: Boolean = false,
-) {
+fun TransactionRow(transaction: Transaction, onClick: () -> Unit, modifier: Modifier = Modifier, showDate: Boolean = false) {
     val isIncome = transaction.type == TransactionType.INCOME
     Row(
         modifier = modifier

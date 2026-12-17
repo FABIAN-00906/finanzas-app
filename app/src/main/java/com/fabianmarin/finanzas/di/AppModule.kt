@@ -75,8 +75,7 @@ object AppModule {
     fun provideBackupRepository(database: FinanzasDatabase): BackupRepository = BackupRepository(database)
 
     @Provides
-    fun provideUserPreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        context.userPreferencesDataStore
+    fun provideUserPreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> = context.userPreferencesDataStore
 
     @Provides
     @Singleton

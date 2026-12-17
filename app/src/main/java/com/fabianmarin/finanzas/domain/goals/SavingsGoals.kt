@@ -18,13 +18,7 @@ data class SavingsGoal(
 )
 
 /** Abono (positivo) o retiro (negativo) de una meta. */
-data class GoalContribution(
-    val id: Long,
-    val goalId: Long,
-    val amountCents: Long,
-    val date: LocalDate,
-    val note: String,
-)
+data class GoalContribution(val id: Long, val goalId: Long, val amountCents: Long, val date: LocalDate, val note: String)
 
 enum class GoalStatus {
     /** Ya se juntó todo. */

@@ -74,7 +74,13 @@ fun SpendingCalendarCard(calendar: SpendingCalendar, today: LocalDate = LocalDat
                             if (day != null) {
                                 DayCell(
                                     day = day,
-                                    color = if (day.expenseCents == 0L) empty else lerp(expense.copy(alpha = 0.25f), expense, day.intensity),
+                                    color = if (day.expenseCents ==
+                                        0L
+                                    ) {
+                                        empty
+                                    } else {
+                                        lerp(expense.copy(alpha = 0.25f), expense, day.intensity)
+                                    },
                                     isToday = day.date == today,
                                     isSelected = day == selected,
                                     onClick = { selected = if (selected == day) null else day },
@@ -92,7 +98,9 @@ fun SpendingCalendarCard(calendar: SpendingCalendar, today: LocalDate = LocalDat
                     if (detail.expenseCents == 0L) {
                         "Ese día no gastaste nada 🎉"
                     } else {
-                        "Gastaste ${MoneyFormatter.format(detail.expenseCents)} en ${detail.count} ${if (detail.count == 1) "movimiento" else "movimientos"}"
+                        "Gastaste ${MoneyFormatter.format(
+                            detail.expenseCents,
+                        )} en ${detail.count} ${if (detail.count == 1) "movimiento" else "movimientos"}"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -102,7 +110,9 @@ fun SpendingCalendarCard(calendar: SpendingCalendar, today: LocalDate = LocalDat
                 Text(
                     buildString {
                         append("${calendar.daysWithoutSpending} días sin gastos")
-                        maxDay?.let { append(" · el día más caro fue el ${it.date.dayOfMonth} (${MoneyFormatter.formatCompact(it.expenseCents)})") }
+                        maxDay?.let {
+                            append(" · el día más caro fue el ${it.date.dayOfMonth} (${MoneyFormatter.formatCompact(it.expenseCents)})")
+                        }
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -143,7 +153,13 @@ private fun DayCell(day: DaySpending, color: Color, isToday: Boolean, isSelected
             .background(color)
             .border(
                 width = if (isSelected || isToday) 2.dp else 0.dp,
-                color = if (isSelected) MaterialTheme.colorScheme.onSurface else if (isToday) MaterialTheme.colorScheme.primary else Color.Transparent,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.onSurface
+                } else if (isToday) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    Color.Transparent
+                },
                 shape = shape,
             )
             .clickable(onClick = onClick)

@@ -50,12 +50,24 @@ class RecurringTransactionRepositoryTest {
     fun registraLosMovimientosVencidosYProgramaElSiguiente() = runTest {
         val account = accounts.defaultAccountId()
         recurring.save(
-            null, "Salario", 2_000_000_00, TransactionType.INCOME, incomeCategory, account,
-            Recurrence.MONTHLY, LocalDate.of(2026, 10, 30),
+            null,
+            "Salario",
+            2_000_000_00,
+            TransactionType.INCOME,
+            incomeCategory,
+            account,
+            Recurrence.MONTHLY,
+            LocalDate.of(2026, 10, 30),
         )
         recurring.save(
-            null, "Gimnasio", 100_000_00, TransactionType.EXPENSE, expenseCategory, account,
-            Recurrence.MONTHLY, LocalDate.of(2026, 12, 20),
+            null,
+            "Gimnasio",
+            100_000_00,
+            TransactionType.EXPENSE,
+            expenseCategory,
+            account,
+            Recurrence.MONTHLY,
+            LocalDate.of(2026, 12, 20),
         )
 
         // El salario del 30 de octubre y el del 30 de noviembre; el de diciembre y el gimnasio aún no llegan.
@@ -69,8 +81,14 @@ class RecurringTransactionRepositoryTest {
     @Test
     fun aplicarDosVecesElMismoDiaNoDuplica() = runTest {
         recurring.save(
-            null, "Arriendo", 900_000_00, TransactionType.EXPENSE, expenseCategory, accounts.defaultAccountId(),
-            Recurrence.WEEKLY, LocalDate.of(2026, 12, 10),
+            null,
+            "Arriendo",
+            900_000_00,
+            TransactionType.EXPENSE,
+            expenseCategory,
+            accounts.defaultAccountId(),
+            Recurrence.WEEKLY,
+            LocalDate.of(2026, 12, 10),
         )
         val today = LocalDate.of(2026, 12, 17)
 
@@ -82,8 +100,14 @@ class RecurringTransactionRepositoryTest {
     @Test
     fun losPausadosNoSeRegistran() = runTest {
         recurring.save(
-            null, "Netflix", 40_000_00, TransactionType.EXPENSE, expenseCategory, accounts.defaultAccountId(),
-            Recurrence.MONTHLY, LocalDate.of(2026, 12, 1),
+            null,
+            "Netflix",
+            40_000_00,
+            TransactionType.EXPENSE,
+            expenseCategory,
+            accounts.defaultAccountId(),
+            Recurrence.MONTHLY,
+            LocalDate.of(2026, 12, 1),
         )
         val id = recurring.observeAll().first().single().id
         recurring.setActive(id, false)

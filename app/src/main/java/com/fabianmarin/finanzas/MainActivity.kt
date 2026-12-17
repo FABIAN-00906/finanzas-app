@@ -45,7 +45,6 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var appLock: AppLock
 
-
     /** Enlaces que llegan con la app ya abierta (singleTop): notificaciones y el botón del widget. */
     private val newIntents = MutableSharedFlow<Intent>(extraBufferCapacity = 1)
 

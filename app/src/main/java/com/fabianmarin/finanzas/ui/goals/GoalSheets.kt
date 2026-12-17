@@ -105,18 +105,33 @@ fun GoalSheet(
                 prefix = { Text("$ ") },
                 isError = error,
                 supportingText = {
-                    Text(if (error) "Revisa el nombre y el valor" else MoneyFormatter.parseToCents(target)?.let(MoneyFormatter::format).orEmpty())
+                    Text(
+                        if (error) {
+                            "Revisa el nombre y el valor"
+                        } else {
+                            MoneyFormatter.parseToCents(
+                                target,
+                            )?.let(MoneyFormatter::format).orEmpty()
+                        },
+                    )
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 shape = MaterialTheme.shapes.large,
             )
             OutlinedCard(onClick = { pickDate = true }, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                        Text("Fecha límite (opcional)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "Fecha límite (opcional)",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Text(
                             deadline?.friendlyName()?.replaceFirstChar { it.uppercase() } ?: "Sin fecha",
                             style = MaterialTheme.typography.bodyLarge,

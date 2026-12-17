@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.map
 @Singleton
 class BudgetRepository @Inject constructor(private val dao: BudgetDao) {
 
-    fun observeMonth(month: YearMonth): Flow<List<Budget>> =
-        dao.observeForMonth(month.toKey()).map { list -> list.map { it.toDomain() } }
+    fun observeMonth(month: YearMonth): Flow<List<Budget>> = dao.observeForMonth(month.toKey()).map { list -> list.map { it.toDomain() } }
 
     /** Crea o actualiza el presupuesto de una categoría para el mes indicado. */
     suspend fun setBudget(categoryId: Long, month: YearMonth, limitCents: Long) {

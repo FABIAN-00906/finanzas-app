@@ -29,9 +29,7 @@ data class StatisticsUiState(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class StatisticsViewModel @Inject constructor(
-    private val transactionRepository: TransactionRepository,
-) : ViewModel() {
+class StatisticsViewModel @Inject constructor(private val transactionRepository: TransactionRepository) : ViewModel() {
 
     private val month = MutableStateFlow(YearMonth.now())
     private val sliceType = MutableStateFlow(TransactionType.EXPENSE)

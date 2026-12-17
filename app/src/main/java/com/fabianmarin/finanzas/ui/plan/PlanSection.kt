@@ -64,10 +64,7 @@ import kotlin.math.abs
 
 /** Tarjeta del plan "que rinda la plata": invita a crearlo o muestra cómo va. */
 @Composable
-fun PlanSection(
-    modifier: Modifier = Modifier,
-    viewModel: PlanViewModel = hiltViewModel(),
-) {
+fun PlanSection(modifier: Modifier = Modifier, viewModel: PlanViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var editing by rememberSaveable { mutableStateOf(false) }
     if (state.isLoading) return
@@ -192,15 +189,21 @@ private fun ActivePlanCard(progress: PlanProgress, onClick: () -> Unit) {
             )
         }
         Spacer(Modifier.height(14.dp))
-        PlanBar("Plata usada", money, "${MoneyFormatter.formatCompact(progress.spentCents)} de ${MoneyFormatter.formatCompact(progress.plan.amountCents)}")
+        PlanBar(
+            "Plata usada",
+            money,
+            "${MoneyFormatter.formatCompact(progress.spentCents)} de ${MoneyFormatter.formatCompact(progress.plan.amountCents)}",
+        )
         Spacer(Modifier.height(8.dp))
         PlanBar("Tiempo", time, "Día ${progress.elapsedDays} de ${progress.totalDays}")
         Spacer(Modifier.height(12.dp))
         Text(
             text = when {
                 progress.status == PlanStatus.OVER -> "Gastaste todo el plan. Ajusta el monto o crea uno nuevo."
+
                 progress.runOutDate != null ->
                     "A este ritmo la plata te alcanza hasta el ${progress.runOutDate.friendlyName().replaceFirstChar { it.lowercase() }}."
+
                 else -> "Te quedan ${MoneyFormatter.format(progress.remainingCents)} para ${progress.remainingDays} días. ¡Te alcanza!"
             },
             style = MaterialTheme.typography.bodySmall,

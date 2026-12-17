@@ -45,11 +45,7 @@ interface TransactionDao {
         ORDER BY total_cents DESC
         """,
     )
-    fun observeTotalsByCategory(
-        type: TransactionType,
-        startEpochDay: Long,
-        endEpochDay: Long,
-    ): Flow<List<CategoryTotalRow>>
+    fun observeTotalsByCategory(type: TransactionType, startEpochDay: Long, endEpochDay: Long): Flow<List<CategoryTotalRow>>
 
     @Query(
         """
@@ -58,7 +54,6 @@ interface TransactionDao {
         """,
     )
     fun observeSum(type: TransactionType, startEpochDay: Long, endEpochDay: Long): Flow<Long>
-
 
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: Long): TransactionEntity?

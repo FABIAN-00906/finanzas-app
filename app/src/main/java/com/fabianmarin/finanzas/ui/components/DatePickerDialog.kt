@@ -14,11 +14,7 @@ import java.time.ZoneOffset
 /** Selector de fecha de Material 3 que trabaja con [LocalDate] en lugar de milisegundos. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LocalDatePickerDialog(
-    initialDate: LocalDate,
-    onDismiss: () -> Unit,
-    onDateSelected: (LocalDate) -> Unit,
-) {
+fun LocalDatePickerDialog(initialDate: LocalDate, onDismiss: () -> Unit, onDateSelected: (LocalDate) -> Unit) {
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialDate.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
     )

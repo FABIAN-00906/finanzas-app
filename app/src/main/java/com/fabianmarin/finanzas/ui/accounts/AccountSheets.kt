@@ -61,7 +61,12 @@ fun AccountAvatar(account: Account, modifier: Modifier = Modifier, size: Dp = 44
         modifier = modifier.size(size).clip(CircleShape).background(Color(account.color).copy(alpha = 0.16f)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(CategoryIcons.forKey(account.iconKey), contentDescription = null, tint = Color(account.color), modifier = Modifier.size(size * 0.5f))
+        Icon(
+            CategoryIcons.forKey(account.iconKey),
+            contentDescription = null,
+            tint = Color(account.color),
+            modifier = Modifier.size(size * 0.5f),
+        )
     }
 }
 

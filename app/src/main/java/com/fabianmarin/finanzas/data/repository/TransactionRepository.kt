@@ -24,8 +24,7 @@ class TransactionRepository @Inject constructor(private val dao: TransactionDao)
         dao.observeBetween(from.epochDayRange().first, to.epochDayRange().last)
             .map { rows -> rows.map { it.toDomain() } }
 
-    fun observeRecent(limit: Int = 5): Flow<List<Transaction>> =
-        dao.observeRecent(limit).map { rows -> rows.map { it.toDomain() } }
+    fun observeRecent(limit: Int = 5): Flow<List<Transaction>> = dao.observeRecent(limit).map { rows -> rows.map { it.toDomain() } }
 
     fun observeTotalsByCategory(type: TransactionType, month: YearMonth): Flow<List<CategoryTotal>> {
         val range = month.epochDayRange()

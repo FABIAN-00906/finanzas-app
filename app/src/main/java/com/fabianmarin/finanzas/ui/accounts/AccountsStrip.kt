@@ -25,11 +25,7 @@ import com.fabianmarin.finanzas.util.MoneyFormatter
 
 /** Saldos de las cuentas en el inicio, deslizables. */
 @Composable
-fun AccountsStrip(
-    onOpenAccounts: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: AccountsViewModel = hiltViewModel(),
-) {
+fun AccountsStrip(onOpenAccounts: () -> Unit, modifier: Modifier = Modifier, viewModel: AccountsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val accounts = state.activeAccounts
     if (accounts.isEmpty()) return

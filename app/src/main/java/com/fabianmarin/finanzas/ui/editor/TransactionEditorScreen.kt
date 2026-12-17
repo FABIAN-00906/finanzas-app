@@ -70,10 +70,7 @@ import com.fabianmarin.finanzas.util.friendlyName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TransactionEditorScreen(
-    onClose: () -> Unit,
-    viewModel: TransactionEditorViewModel = hiltViewModel(),
-) {
+fun TransactionEditorScreen(onClose: () -> Unit, viewModel: TransactionEditorViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
@@ -239,13 +236,7 @@ private fun TypeToggle(selected: TransactionType, onSelect: (TransactionType) ->
 }
 
 @Composable
-private fun AmountInput(
-    text: String,
-    onTextChange: (String) -> Unit,
-    accent: Color,
-    error: String?,
-    preview: String?,
-) {
+private fun AmountInput(text: String, onTextChange: (String) -> Unit, accent: Color, error: String?, preview: String?) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("Monto", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(
@@ -289,11 +280,7 @@ private fun AmountInput(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CategoryGrid(
-    categories: List<Category>,
-    selectedId: Long?,
-    onSelect: (Long) -> Unit,
-) {
+private fun CategoryGrid(categories: List<Category>, selectedId: Long?, onSelect: (Long) -> Unit) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

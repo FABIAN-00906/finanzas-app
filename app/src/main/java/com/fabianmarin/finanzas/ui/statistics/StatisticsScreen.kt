@@ -67,9 +67,7 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatisticsScreen(
-    viewModel: StatisticsViewModel = hiltViewModel(),
-) {
+fun StatisticsScreen(viewModel: StatisticsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -164,14 +162,7 @@ private fun KpiGrid(stats: Statistics) {
 }
 
 @Composable
-private fun KpiCard(
-    title: String,
-    value: String,
-    caption: String,
-    icon: ImageVector,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun KpiCard(title: String, value: String, caption: String, icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -239,7 +230,11 @@ private fun DistributionCard(slices: List<CategorySlice>, type: TransactionType)
                         style = MaterialTheme.typography.titleLarge,
                     )
                     selectedSlice?.let {
-                        Text("${(it.share * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = Color(it.category.color))
+                        Text(
+                            "${(it.share * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(it.category.color),
+                        )
                     }
                 }
             }
@@ -317,12 +312,24 @@ private fun HistoryCard(stats: Statistics) {
             val totalExpense = stats.history.sumOf { it.expenseCents }
             Row {
                 Column(Modifier.weight(1f)) {
-                    Text("Ingreso promedio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(MoneyFormatter.formatCompact(totalIncome / stats.history.size), style = MaterialTheme.typography.titleSmall, color = incomeColor)
+                    Text(
+                        "Ingreso promedio",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        MoneyFormatter.formatCompact(totalIncome / stats.history.size),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = incomeColor,
+                    )
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Gasto promedio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(MoneyFormatter.formatCompact(totalExpense / stats.history.size), style = MaterialTheme.typography.titleSmall, color = expenseColor)
+                    Text(
+                        MoneyFormatter.formatCompact(totalExpense / stats.history.size),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = expenseColor,
+                    )
                 }
             }
         }

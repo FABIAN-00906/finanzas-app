@@ -7,12 +7,7 @@ import com.fabianmarin.finanzas.domain.model.CategoryTotal
 enum class BudgetStatus { ON_TRACK, WARNING, EXCEEDED }
 
 /** Avance de un presupuesto: cuánto se ha gastado frente al límite definido. */
-data class BudgetProgress(
-    val budgetId: Long,
-    val category: Category,
-    val limitCents: Long,
-    val spentCents: Long,
-) {
+data class BudgetProgress(val budgetId: Long, val category: Category, val limitCents: Long, val spentCents: Long) {
     val remainingCents: Long get() = limitCents - spentCents
 
     /** Proporción gastada (0.0 = nada, 1.0 = límite alcanzado, puede superar 1.0). */
@@ -27,12 +22,7 @@ data class BudgetProgress(
 }
 
 /** Resumen mensual: ingresos, total presupuestado y total gastado. */
-data class BudgetSummary(
-    val incomeCents: Long,
-    val budgetedCents: Long,
-    val spentInBudgetsCents: Long,
-    val totalExpenseCents: Long,
-) {
+data class BudgetSummary(val incomeCents: Long, val budgetedCents: Long, val spentInBudgetsCents: Long, val totalExpenseCents: Long) {
     /** Ingresos que aún no se han asignado a ningún presupuesto. */
     val unassignedCents: Long get() = incomeCents - budgetedCents
 
@@ -49,11 +39,7 @@ object BudgetCalculator {
      * Cruza los presupuestos con los gastos por categoría. Los resultados se ordenan del más
      * comprometido al menos comprometido para mostrar primero lo que requiere atención.
      */
-    fun progress(
-        budgets: List<Budget>,
-        categories: List<Category>,
-        expenseTotals: List<CategoryTotal>,
-    ): List<BudgetProgress> {
+    fun progress(budgets: List<Budget>, categories: List<Category>, expenseTotals: List<CategoryTotal>): List<BudgetProgress> {
         val categoriesById = categories.associateBy { it.id }
         val spentByCategory = expenseTotals.associate { it.category.id to it.totalCents }
         return budgets
@@ -69,11 +55,7 @@ object BudgetCalculator {
             .sortedByDescending { it.ratio }
     }
 
-    fun summary(
-        progress: List<BudgetProgress>,
-        incomeCents: Long,
-        totalExpenseCents: Long,
-    ) = BudgetSummary(
+    fun summary(progress: List<BudgetProgress>, incomeCents: Long, totalExpenseCents: Long) = BudgetSummary(
         incomeCents = incomeCents,
         budgetedCents = progress.sumOf { it.limitCents },
         spentInBudgetsCents = progress.sumOf { it.spentCents },

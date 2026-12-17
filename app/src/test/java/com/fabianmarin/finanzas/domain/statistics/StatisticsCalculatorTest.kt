@@ -16,8 +16,7 @@ class StatisticsCalculatorTest {
     private val salary = Category(3, "Salario", "payments", 0, TransactionType.INCOME)
 
     private var nextId = 1L
-    private fun tx(cents: Long, category: Category, date: LocalDate) =
-        Transaction(nextId++, cents, category.type, category, "", date)
+    private fun tx(cents: Long, category: Category, date: LocalDate) = Transaction(nextId++, cents, category.type, category, "", date)
 
     private val december = YearMonth.of(2026, 12)
 

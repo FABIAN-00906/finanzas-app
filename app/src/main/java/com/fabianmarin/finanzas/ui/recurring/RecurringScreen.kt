@@ -74,10 +74,7 @@ import java.time.LocalDate
 /** Movimientos fijos: salario, arriendo o suscripciones que se registran solos. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecurringScreen(
-    onBack: () -> Unit,
-    viewModel: RecurringViewModel = hiltViewModel(),
-) {
+fun RecurringScreen(onBack: () -> Unit, viewModel: RecurringViewModel = hiltViewModel()) {
     val items by viewModel.items.collectAsStateWithLifecycle()
     val expenseCategories by viewModel.expenseCategories.collectAsStateWithLifecycle()
     val incomeCategories by viewModel.incomeCategories.collectAsStateWithLifecycle()
@@ -244,7 +241,10 @@ private fun RecurringSheet(
                 label = { Text("Valor") },
                 prefix = { Text("$ ") },
                 isError = error,
-                supportingText = { Text(if (error) "Ingresa un valor válido" else MoneyFormatter.parseToCents(amount)?.let(MoneyFormatter::format).orEmpty()) },
+                supportingText = {
+                    val preview = MoneyFormatter.parseToCents(amount)?.let(MoneyFormatter::format).orEmpty()
+                    Text(if (error) "Ingresa un valor válido" else preview)
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 shape = MaterialTheme.shapes.large,
@@ -260,7 +260,11 @@ private fun RecurringSheet(
                     Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Próxima vez", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "Próxima vez",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Text(startDate.friendlyName().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
@@ -272,7 +276,9 @@ private fun RecurringSheet(
                         selected = selectedCategory == category.id,
                         onClick = { categoryId = category.id },
                         label = { Text(category.name) },
-                        leadingIcon = { Icon(CategoryIcons.forKey(category.iconKey), contentDescription = null, modifier = Modifier.size(18.dp)) },
+                        leadingIcon = {
+                            Icon(CategoryIcons.forKey(category.iconKey), contentDescription = null, modifier = Modifier.size(18.dp))
+                        },
                     )
                 }
             }

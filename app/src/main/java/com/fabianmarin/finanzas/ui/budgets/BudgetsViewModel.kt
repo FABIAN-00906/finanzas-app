@@ -45,6 +45,7 @@ class BudgetsViewModel @Inject constructor(
     private val month = MutableStateFlow(YearMonth.now())
 
     private val _message = MutableStateFlow<String?>(null)
+
     /** Mensaje puntual para mostrar en un Snackbar. */
     val message: StateFlow<String?> = _message.asStateFlow()
 

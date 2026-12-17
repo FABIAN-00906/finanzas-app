@@ -8,11 +8,10 @@ import kotlin.math.abs
 /** Utilidades para mostrar y leer montos en pesos colombianos. Los montos se manejan en centavos. */
 object MoneyFormatter {
 
-    private fun currencyFormat(fractionDigits: Int): NumberFormat =
-        NumberFormat.getCurrencyInstance(SpanishLocale).apply {
-            minimumFractionDigits = fractionDigits
-            maximumFractionDigits = fractionDigits
-        }
+    private fun currencyFormat(fractionDigits: Int): NumberFormat = NumberFormat.getCurrencyInstance(SpanishLocale).apply {
+        minimumFractionDigits = fractionDigits
+        maximumFractionDigits = fractionDigits
+    }
 
     /** 1234500 centavos -> "$ 12.345". Se muestran decimales solo si el monto los tiene. */
     fun format(cents: Long): String {
@@ -55,8 +54,10 @@ object MoneyFormatter {
         val normalized = when {
             // "25.000,50" -> separador de miles "." y decimal ","
             clean.contains(',') -> clean.replace(".", "").replace(',', '.')
+
             // "25.000" (grupos de 3 dígitos) -> separador de miles
             THOUSANDS_PATTERN.matches(clean) -> clean.replace(".", "")
+
             else -> clean
         }
         val value = normalized.toBigDecimalOrNull() ?: return null

@@ -63,10 +63,7 @@ import kotlinx.coroutines.launch
 /** Metas de ahorro: cuánto llevas, cuánto falta y cuánto apartar cada mes. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GoalsScreen(
-    onBack: () -> Unit,
-    viewModel: GoalsViewModel = hiltViewModel(),
-) {
+fun GoalsScreen(onBack: () -> Unit, viewModel: GoalsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val contributions by viewModel.contributions.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<SavingsGoal?>(null) }

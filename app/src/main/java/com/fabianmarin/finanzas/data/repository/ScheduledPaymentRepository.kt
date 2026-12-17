@@ -21,20 +21,11 @@ class ScheduledPaymentRepository @Inject constructor(
 ) {
     private val dao = database.scheduledPaymentDao()
 
-    fun observePending(): Flow<List<ScheduledPayment>> =
-        dao.observePending().map { rows -> rows.map { it.toDomain() } }
+    fun observePending(): Flow<List<ScheduledPayment>> = dao.observePending().map { rows -> rows.map { it.toDomain() } }
 
-    suspend fun getPendingUntil(date: LocalDate): List<ScheduledPayment> =
-        dao.getPendingUntil(date.toEpochDay()).map { it.toDomain() }
+    suspend fun getPendingUntil(date: LocalDate): List<ScheduledPayment> = dao.getPendingUntil(date.toEpochDay()).map { it.toDomain() }
 
-    suspend fun save(
-        id: Long?,
-        name: String,
-        amountCents: Long,
-        categoryId: Long,
-        dueDate: LocalDate,
-        recurrence: Recurrence,
-    ) {
+    suspend fun save(id: Long?, name: String, amountCents: Long, categoryId: Long, dueDate: LocalDate, recurrence: Recurrence) {
         val existing = id?.let { dao.getById(it) }
         dao.upsert(
             ScheduledPaymentEntity(

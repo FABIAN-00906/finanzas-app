@@ -7,12 +7,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /** Gasto de un día del calendario. [intensity] va de 0 (nada) a 1 (el día de más gasto del mes). */
-data class DaySpending(
-    val date: LocalDate,
-    val expenseCents: Long,
-    val count: Int,
-    val intensity: Float,
-)
+data class DaySpending(val date: LocalDate, val expenseCents: Long, val count: Int, val intensity: Float)
 
 data class SpendingCalendar(
     val month: YearMonth,
