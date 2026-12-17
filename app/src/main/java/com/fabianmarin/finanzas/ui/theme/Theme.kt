@@ -17,54 +17,54 @@ import androidx.compose.ui.graphics.Color
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 
 private val LightColors = lightColorScheme(
-    primary = Violet40,
+    primary = Indigo50,
     onPrimary = Color.White,
-    primaryContainer = Violet90,
-    onPrimaryContainer = Violet10,
-    secondary = Fuchsia40,
+    primaryContainer = Indigo90,
+    onPrimaryContainer = Indigo10,
+    secondary = Emerald40,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFAE8FF),
-    onSecondaryContainer = Color(0xFF4A044E),
-    tertiary = Teal40,
-    background = Mist97,
-    onBackground = Ink10,
-    surface = Mist97,
-    onSurface = Ink10,
-    surfaceVariant = Mist95,
-    onSurfaceVariant = Ink50,
+    secondaryContainer = Emerald90,
+    onSecondaryContainer = Emerald30,
+    tertiary = Indigo30,
+    background = Slate98,
+    onBackground = Slate100,
+    surface = Slate98,
+    onSurface = Slate100,
+    surfaceVariant = Slate95,
+    onSurfaceVariant = Slate50,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFCFBFF),
+    surfaceContainerLow = Color.White,
     surfaceContainer = Color.White,
-    surfaceContainerHigh = Mist95,
-    surfaceContainerHighest = Color(0xFFE6E1F5),
-    outline = Ink80,
-    outlineVariant = Color(0xFFE4DFF2),
+    surfaceContainerHigh = Slate95,
+    surfaceContainerHighest = Slate90,
+    outline = Slate80,
+    outlineVariant = Slate90,
     error = ExpenseLight,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Violet80,
-    onPrimary = Violet20,
-    primaryContainer = Violet30,
-    onPrimaryContainer = Violet90,
-    secondary = Fuchsia80,
-    onSecondary = Color(0xFF4A044E),
-    secondaryContainer = Color(0xFF701A75),
-    onSecondaryContainer = Color(0xFFFAE8FF),
-    tertiary = Teal80,
-    background = Ink10,
-    onBackground = Mist95,
-    surface = Ink10,
-    onSurface = Mist95,
-    surfaceVariant = Ink25,
-    onSurfaceVariant = Ink80,
-    surfaceContainerLowest = Color(0xFF0A0712),
-    surfaceContainerLow = Ink15,
-    surfaceContainer = Ink20,
-    surfaceContainerHigh = Ink25,
-    surfaceContainerHighest = Ink30,
-    outline = Ink50,
-    outlineVariant = Ink30,
+    primary = Indigo80,
+    onPrimary = Indigo10,
+    primaryContainer = Indigo30,
+    onPrimaryContainer = Indigo90,
+    secondary = Emerald80,
+    onSecondary = Emerald30,
+    secondaryContainer = Emerald30,
+    onSecondaryContainer = Emerald90,
+    tertiary = Indigo80,
+    background = Slate10,
+    onBackground = Slate95,
+    surface = Slate10,
+    onSurface = Slate95,
+    surfaceVariant = Slate25,
+    onSurfaceVariant = Slate70,
+    surfaceContainerLowest = Slate5,
+    surfaceContainerLow = Slate15,
+    surfaceContainer = Slate15,
+    surfaceContainerHigh = Slate20,
+    surfaceContainerHighest = Slate30,
+    outline = Slate50,
+    outlineVariant = Slate25,
     error = ExpenseDark,
 )
 
@@ -74,23 +74,22 @@ data class FinanceColors(
     val income: Color,
     val expense: Color,
     val warning: Color,
+    /** Degradado de la tarjeta principal (balance). */
     val heroGradient: List<Color>,
-    /** Degradados para tarjetas destacadas (recap, plan, etc.). */
-    val accentGradients: List<List<Color>>,
+    /** Variantes del mismo tono de marca para tarjetas destacadas (plan, recap). Siempre llevan texto blanco. */
+    val brandGradients: List<List<Color>>,
 )
 
 private val LightFinanceColors = FinanceColors(
     income = IncomeLight,
     expense = ExpenseLight,
     warning = WarningLight,
-    heroGradient = listOf(Violet50, Fuchsia40, Orange40),
-    accentGradients = listOf(
-        listOf(Violet50, Fuchsia40),
-        listOf(Color(0xFF0EA5E9), Violet50),
-        listOf(Fuchsia40, Orange40),
-        listOf(Teal40, Color(0xFF0EA5E9)),
-        listOf(Orange40, Color(0xFFEAB308)),
-        listOf(Color(0xFFE11D48), Fuchsia40),
+    heroGradient = listOf(Indigo50, Indigo30),
+    brandGradients = listOf(
+        listOf(Indigo50, Indigo30),
+        listOf(Indigo40, Indigo20),
+        listOf(Indigo60, Indigo40),
+        listOf(Indigo30, Indigo10),
     ),
 )
 
@@ -98,14 +97,12 @@ private val DarkFinanceColors = FinanceColors(
     income = IncomeDark,
     expense = ExpenseDark,
     warning = WarningDark,
-    heroGradient = listOf(Color(0xFF5B21B6), Color(0xFF86198F), Color(0xFFC2410C)),
-    accentGradients = listOf(
-        listOf(Color(0xFF5B21B6), Color(0xFF86198F)),
-        listOf(Color(0xFF0369A1), Color(0xFF5B21B6)),
-        listOf(Color(0xFF86198F), Color(0xFFC2410C)),
-        listOf(Color(0xFF0F766E), Color(0xFF0369A1)),
-        listOf(Color(0xFFC2410C), Color(0xFFA16207)),
-        listOf(Color(0xFFBE123C), Color(0xFF86198F)),
+    heroGradient = listOf(Indigo40, Indigo20),
+    brandGradients = listOf(
+        listOf(Indigo40, Indigo20),
+        listOf(Indigo30, Indigo10),
+        listOf(Indigo50, Indigo30),
+        listOf(Indigo20, Slate10),
     ),
 )
 
@@ -153,6 +150,7 @@ private fun FinanceColors.animated(): FinanceColors = copy(
     expense = expense.animated("expense"),
     warning = warning.animated("warning"),
     heroGradient = heroGradient.mapIndexed { i, c -> c.animated("hero$i") },
+    brandGradients = brandGradients.mapIndexed { i, gradient -> gradient.mapIndexed { j, c -> c.animated("brand$i$j") } },
 )
 
 @Composable
@@ -160,11 +158,8 @@ fun FinanzasTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+    val darkTheme = themeMode.isDarkTheme()
+    SyncSystemBarsWithTheme(darkTheme)
     val colors = (if (darkTheme) DarkColors else LightColors).animated()
     val financeColors = (if (darkTheme) DarkFinanceColors else LightFinanceColors).animated()
 
@@ -176,6 +171,14 @@ fun FinanzasTheme(
             content = content,
         )
     }
+}
+
+/** Resuelve si el modo elegido se ve oscuro (en automático sigue al sistema). */
+@Composable
+fun ThemeMode.isDarkTheme(): Boolean = when (this) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
 }
 
 /** Indica si el tema activo es oscuro (útil para elegir íconos). */
