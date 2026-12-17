@@ -18,6 +18,7 @@ import androidx.navigation.navDeepLink
 import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.ui.accounts.AccountsScreen
 import com.fabianmarin.finanzas.ui.accounts.AccountsStrip
+import com.fabianmarin.finanzas.ui.backup.BackupScreen
 import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.categories.CategoriesScreen
@@ -86,6 +87,9 @@ fun FinanzasNavHost(
         composable(Routes.ACCOUNTS) {
             AccountsScreen(onBack = { navController.popBackStack() })
         }
+        composable(Routes.BACKUP) {
+            BackupScreen(onBack = { navController.popBackStack() })
+        }
         composable(Routes.GOALS) {
             GoalsScreen(onBack = { navController.popBackStack() })
         }
@@ -142,4 +146,5 @@ private val SettingsShortcut.route: String
         SettingsShortcut.GOALS -> Routes.GOALS
         SettingsShortcut.RECURRING -> Routes.RECURRING
         SettingsShortcut.CATEGORIES -> Routes.CATEGORIES
+        SettingsShortcut.BACKUP -> Routes.BACKUP
     }
