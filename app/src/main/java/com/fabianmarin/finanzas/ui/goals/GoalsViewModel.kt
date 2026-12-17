@@ -9,6 +9,7 @@ import com.fabianmarin.finanzas.domain.goals.GoalProgress
 import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,11 +35,11 @@ enum class MoveResult { SAVED, INVALID_AMOUNT, NOT_ENOUGH }
 @HiltViewModel
 class GoalsViewModel @Inject constructor(
     private val repository: SavingsGoalRepository,
-    private val today: () -> LocalDate = LocalDate::now,
+    private val clock: Clock,
 ) : ViewModel() {
 
     val uiState: StateFlow<GoalsUiState> = combine(repository.observeGoals(), repository.observeTotalSaved()) { goals, total ->
-        val date = today()
+        val date = LocalDate.now(clock)
         GoalsUiState(
             goals = goals.map { GoalItem(it, GoalCalculator.progress(it, date)) },
             totalSavedCents = total,
@@ -81,9 +82,9 @@ class GoalsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val ok = if (withdraw) {
-                repository.withdraw(goal.id, amount, today())
+                repository.withdraw(goal.id, amount, LocalDate.now(clock))
             } else {
-                repository.deposit(goal.id, amount, today())
+                repository.deposit(goal.id, amount, LocalDate.now(clock))
                 true
             }
             onResult(if (ok) MoveResult.SAVED else MoveResult.NOT_ENOUGH)
