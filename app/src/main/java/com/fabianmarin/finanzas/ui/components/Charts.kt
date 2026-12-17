@@ -40,26 +40,7 @@ fun ProgressRing(
     LaunchedEffect(progress) {
         animated.animateTo(progress.coerceIn(0f, 1f), animationSpec = tween(durationMillis = 900))
     }
-    val tapModifier = if (onSegmentClick == null) {
-        Modifier
-    } else {
-        Modifier.pointerInput(segments) {
-            detectTapGestures { offset ->
-                val stroke = strokeWidth.toPx()
-                val outer = this.size.width / 2f
-                onSegmentClick(
-                    DonutGeometry.segmentAt(
-                        values = segments.map { it.value },
-                        x = offset.x - outer,
-                        y = offset.y - this.size.height / 2f,
-                        innerRadius = outer - stroke * 1.6f,
-                        outerRadius = outer,
-                    ),
-                )
-            }
-        }
-    }
-    Box(modifier = modifier.size(size).then(tapModifier), contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             val stroke = strokeWidth.toPx()
             val diameter = this.size.minDimension - stroke
