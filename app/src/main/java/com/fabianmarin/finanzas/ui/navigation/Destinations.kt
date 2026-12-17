@@ -40,6 +40,11 @@ object Routes {
     const val TRANSACTION_EDITOR =
         "transaction/editor?$ARG_TRANSACTION_ID={$ARG_TRANSACTION_ID}&$ARG_TRANSACTION_TYPE={$ARG_TRANSACTION_TYPE}"
 
+    const val ARG_RECAP_PERIOD = "period"
+    const val RECAP = "recap/{$ARG_RECAP_PERIOD}"
+
+    fun recap(period: String): String = "recap/$period"
+
     fun transactionEditor(transactionId: Long? = null, type: String? = null): String =
         "transaction/editor?$ARG_TRANSACTION_ID=${transactionId ?: -1L}&$ARG_TRANSACTION_TYPE=${type.orEmpty()}"
 }
