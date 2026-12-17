@@ -84,6 +84,7 @@ class AppFlowTest {
     }
 
     private companion object {
-        const val TIMEOUT = 5_000L
+        // El emulador de CI corre sin aceleración gráfica: el primer arranque con la base de datos nueva puede tardar.
+        const val TIMEOUT = 15_000L
     }
 }
