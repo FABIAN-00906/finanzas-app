@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.statistics.SpendingCalendar
+import com.fabianmarin.finanzas.domain.statistics.SpendingCalendarCalculator
 import com.fabianmarin.finanzas.domain.statistics.Statistics
 import com.fabianmarin.finanzas.domain.statistics.StatisticsCalculator
 import java.time.YearMonth
@@ -20,6 +22,7 @@ data class StatisticsUiState(
     val month: YearMonth = YearMonth.now(),
     val sliceType: TransactionType = TransactionType.EXPENSE,
     val statistics: Statistics? = null,
+    val calendar: SpendingCalendar? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,6 +43,7 @@ class StatisticsViewModel(
                     month = selected,
                     sliceType = type,
                     statistics = StatisticsCalculator.compute(transactions, selected, type, HISTORY_MONTHS),
+                    calendar = SpendingCalendarCalculator.compute(transactions, selected),
                 )
             }
         }
