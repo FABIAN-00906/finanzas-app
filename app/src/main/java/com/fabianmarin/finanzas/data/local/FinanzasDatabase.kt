@@ -10,6 +10,7 @@ import com.fabianmarin.finanzas.data.local.dao.AccountDao
 import com.fabianmarin.finanzas.data.local.dao.BudgetDao
 import com.fabianmarin.finanzas.data.local.dao.CategoryDao
 import com.fabianmarin.finanzas.data.local.dao.RecurringTransactionDao
+import com.fabianmarin.finanzas.data.local.dao.SavingsGoalDao
 import com.fabianmarin.finanzas.data.local.dao.ScheduledPaymentDao
 import com.fabianmarin.finanzas.data.local.dao.SpendingPlanDao
 import com.fabianmarin.finanzas.data.local.dao.TransactionDao
@@ -17,6 +18,8 @@ import com.fabianmarin.finanzas.data.local.entity.AccountEntity
 import com.fabianmarin.finanzas.data.local.entity.BudgetEntity
 import com.fabianmarin.finanzas.data.local.entity.CategoryEntity
 import com.fabianmarin.finanzas.data.local.entity.RecurringTransactionEntity
+import com.fabianmarin.finanzas.data.local.entity.SavingsGoalEntity
+import com.fabianmarin.finanzas.data.local.entity.GoalContributionEntity
 import com.fabianmarin.finanzas.data.local.entity.ScheduledPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.SpendingPlanEntity
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
@@ -32,6 +35,8 @@ import com.fabianmarin.finanzas.data.local.entity.TransferEntity
         AccountEntity::class,
         TransferEntity::class,
         RecurringTransactionEntity::class,
+        SavingsGoalEntity::class,
+        GoalContributionEntity::class,
     ],
     version = FinanzasDatabase.VERSION,
     exportSchema = true,
@@ -44,9 +49,10 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun scheduledPaymentDao(): ScheduledPaymentDao
     abstract fun accountDao(): AccountDao
     abstract fun recurringTransactionDao(): RecurringTransactionDao
+    abstract fun savingsGoalDao(): SavingsGoalDao
 
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -183,8 +189,35 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /** v6 -> v7: metas de ahorro y sus abonos. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `savings_goals` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, " +
+                        "`icon_key` TEXT NOT NULL, " +
+                        "`color` INTEGER NOT NULL, " +
+                        "`target_cents` INTEGER NOT NULL, " +
+                        "`deadline_epoch_day` INTEGER, " +
+                        "`created_at` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `goal_contributions` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`goal_id` INTEGER NOT NULL, " +
+                        "`amount_cents` INTEGER NOT NULL, " +
+                        "`epoch_day` INTEGER NOT NULL, " +
+                        "`note` TEXT NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`goal_id`) REFERENCES `savings_goals`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_goal_contributions_goal_id` ON `goal_contributions` (`goal_id`)")
+            }
+        }
+
         /** Todas las migraciones en orden, para la app y para las pruebas. */
-        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
 
         fun build(context: Context): FinanzasDatabase =
             Room.databaseBuilder(context.applicationContext, FinanzasDatabase::class.java, DATABASE_NAME)

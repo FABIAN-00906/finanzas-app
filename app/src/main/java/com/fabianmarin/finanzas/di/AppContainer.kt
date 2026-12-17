@@ -7,6 +7,7 @@ import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.BudgetRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.RecurringTransactionRepository
+import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
 import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
@@ -28,5 +29,6 @@ class AppContainer(context: Context) {
         ScheduledPaymentRepository(database, transactionRepository, accountRepository)
     }
     val recurringTransactionRepository by lazy { RecurringTransactionRepository(database) }
+    val savingsGoalRepository by lazy { SavingsGoalRepository(database.savingsGoalDao()) }
     val userPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
 }
