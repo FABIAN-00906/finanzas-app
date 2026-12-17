@@ -79,7 +79,6 @@ import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.ui.theme.isDark
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import java.time.LocalTime
-import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,7 +87,9 @@ fun HomeScreen(
     onOpenTransaction: (Long) -> Unit,
     onSeeAllTransactions: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenAccounts: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    accountsStrip: @Composable () -> Unit = {},
     planSection: @Composable () -> Unit = {},
     recapEntry: @Composable () -> Unit = {},
     upcomingPayments: @Composable () -> Unit = {},
@@ -166,6 +167,7 @@ fun HomeScreen(
                     )
                 }
             }
+            item { Box(Modifier.enterAnimation(2)) { accountsStrip() } }
             item { Box(Modifier.enterAnimation(2)) { planSection() } }
             item { Box(Modifier.enterAnimation(3)) { upcomingPayments() } }
             item { Box(Modifier.enterAnimation(3)) { recapEntry() } }
@@ -222,6 +224,10 @@ fun HomeScreen(
             onOpenCategories = {
                 showSettings = false
                 onOpenCategories()
+            },
+            onOpenAccounts = {
+                showSettings = false
+                onOpenAccounts()
             },
             onDismiss = { showSettings = false },
         )
@@ -288,7 +294,7 @@ private fun BalanceCard(
             Spacer(Modifier.height(4.dp))
             AnimatedMoneyText(
                 cents = balanceCents,
-                format = { (if (it < 0) "-" else "") + MoneyFormatter.format(abs(it)) },
+                format = MoneyFormatter::formatSignedIfNegative,
                 style = MaterialTheme.typography.displaySmall,
                 color = Color.White,
             )

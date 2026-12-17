@@ -38,6 +38,7 @@ object Routes {
     const val BUDGETS = "budgets"
     const val PAYMENTS = "payments"
     const val CATEGORIES = "categories"
+    const val ACCOUNTS = "accounts"
     const val STATISTICS = "statistics"
 
     const val ARG_TRANSACTION_ID = "transactionId"

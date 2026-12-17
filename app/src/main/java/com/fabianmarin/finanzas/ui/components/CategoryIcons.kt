@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Build
@@ -59,6 +60,7 @@ object CategoryIcons {
         "trending" to Icons.AutoMirrored.Filled.TrendingUp,
         "gift" to Icons.Filled.CardGiftcard,
         "money" to Icons.Filled.AttachMoney,
+        "wallet" to Icons.Filled.AccountBalanceWallet,
         "phone" to Icons.Filled.Smartphone,
         "wifi" to Icons.Filled.Wifi,
         "fitness" to Icons.Filled.FitnessCenter,

@@ -63,7 +63,6 @@ import com.fabianmarin.finanzas.ui.components.enterAnimation
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
-import kotlin.math.abs
 
 /** Agenda de pagos: qué hay que pagar, cuándo y si la plata disponible alcanza. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -186,7 +185,7 @@ fun ScheduleSummaryCard(summary: ScheduleSummary, modifier: Modifier = Modifier)
         Text("Plata disponible", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
         AnimatedMoneyText(
             cents = summary.availableCents,
-            format = { (if (it < 0) "-" else "") + MoneyFormatter.format(abs(it)) },
+            format = MoneyFormatter::formatSignedIfNegative,
             style = MaterialTheme.typography.headlineLarge,
             color = Color.White,
         )

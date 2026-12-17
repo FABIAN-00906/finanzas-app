@@ -20,6 +20,7 @@ data class Transaction(
     val category: Category,
     val note: String,
     val date: LocalDate,
+    val accountId: Long = 0,
 )
 
 /** Límite de gasto mensual asignado a una categoría. */
