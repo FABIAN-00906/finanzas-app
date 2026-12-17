@@ -26,7 +26,9 @@ fun YearMonth.shortName(): String =
 /** "Hoy", "Ayer" o "Lunes, 14 de diciembre". */
 fun LocalDate.friendlyName(today: LocalDate = LocalDate.now()): String = when (this) {
     today -> "Hoy"
+
     today.minusDays(1) -> "Ayer"
+
     else -> {
         val dayName = dayOfWeek.getDisplayName(TextStyle.FULL, SpanishLocale)
             .replaceFirstChar { it.titlecase(SpanishLocale) }

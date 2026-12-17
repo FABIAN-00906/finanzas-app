@@ -12,7 +12,8 @@ La aplicación usa **Room** sobre SQLite. El archivo se llama `finanzas.db` y el
 │ name        TEXT      │   ├───│ category_id   INTEGER FK  │
 │ icon_key    TEXT      │   │   │ amount_cents  INTEGER     │
 │ color       INTEGER   │   │   │ type          TEXT        │
-│ type        TEXT      │   │   │ note          TEXT        │
+│ type        TEXT      │   │   │ account_id    INTEGER FK  │──▶ accounts
+│ hidden      INTEGER   │   │   │ note          TEXT        │
 └──────────────────────┘   │   │ epoch_day     INTEGER     │
                            │   │ created_at    INTEGER     │
                            │   └───────────────────────────┘
@@ -49,12 +50,52 @@ La aplicación usa **Room** sobre SQLite. El archivo se llama `finanzas.db` y el
 │ paid            INTEGER   │
 │ created_at      INTEGER   │
 └───────────────────────────┘
+
+┌───────────────────────────┐        ┌───────────────────────────┐
+│         accounts          │        │         transfers         │
+├───────────────────────────┤        ├───────────────────────────┤
+│ id              INTEGER PK│◀───────│ from_account_id INTEGER FK│
+│ name            TEXT      │◀───────│ to_account_id   INTEGER FK│
+│ icon_key        TEXT      │        │ amount_cents    INTEGER   │
+│ color           INTEGER   │        │ epoch_day       INTEGER   │
+│ initial_balance_cents INT │        │ note            TEXT      │
+│ archived        INTEGER   │        │ created_at      INTEGER   │
+│ created_at      INTEGER   │        └───────────────────────────┘
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│  recurring_transactions   │
+├───────────────────────────┤
+│ id              INTEGER PK│
+│ name            TEXT      │
+│ amount_cents    INTEGER   │
+│ type            TEXT      │
+│ category_id     INTEGER FK│──▶ categories
+│ account_id      INTEGER FK│──▶ accounts
+│ recurrence      TEXT      │
+│ anchor_day      INTEGER   │
+│ next_epoch_day  INTEGER   │
+│ active          INTEGER   │
+│ created_at      INTEGER   │
+└───────────────────────────┘
+
+┌───────────────────────────┐        ┌───────────────────────────┐
+│       savings_goals       │        │    goal_contributions     │
+├───────────────────────────┤        ├───────────────────────────┤
+│ id              INTEGER PK│◀───────│ goal_id         INTEGER FK│
+│ name            TEXT      │        │ amount_cents    INTEGER   │
+│ icon_key        TEXT      │        │ epoch_day       INTEGER   │
+│ color           INTEGER   │        │ note            TEXT      │
+│ target_cents    INTEGER   │        │ created_at      INTEGER   │
+│ deadline_epoch_day INTEGER│        └───────────────────────────┘
+│ created_at      INTEGER   │
+└───────────────────────────┘
 ```
 
 ## Tablas
 
 ### `categories`
-Agrupa los movimientos. `type` es `INCOME` o `EXPENSE`. Se crean 18 categorías predeterminadas la primera vez que se abre la app (`DefaultCategories`).
+Agrupa los movimientos. `type` es `INCOME` o `EXPENSE`. Se crean 18 categorías predeterminadas la primera vez que se abre la app (`DefaultCategories`) y el usuario puede crear las suyas. Una categoría con movimientos no se borra: se oculta con `hidden = 1` y deja de aparecer al registrar.
 
 ### `transactions`
 | Columna | Descripción |
@@ -64,7 +105,7 @@ Agrupa los movimientos. `type` es `INCOME` o `EXPENSE`. Se crean 18 categorías 
 | `epoch_day` | Fecha como días desde 1970-01-01 (`LocalDate.toEpochDay()`). Indexada. |
 | `created_at` | Marca de tiempo para ordenar movimientos del mismo día. |
 
-Llave foránea a `categories` con `ON DELETE RESTRICT`: no se puede borrar una categoría con movimientos.
+Llaves foráneas a `categories` y `accounts` con `ON DELETE RESTRICT`: no se puede borrar una categoría o una cuenta con movimientos.
 
 ### `budgets`
 Límite de gasto mensual por categoría. `year_month` usa el formato `yyyyMM` (por ejemplo `202612`). El índice único `(category_id, year_month)` garantiza un solo presupuesto por categoría y mes. Al borrar una categoría se borran sus presupuestos (`ON DELETE CASCADE`).
@@ -74,6 +115,18 @@ Planes "que rinda la plata": un monto que debe alcanzar entre `start_epoch_day` 
 
 ### `scheduled_payments`
 Agenda de pagos. `recurrence` es `NONE`, `WEEKLY` o `MONTHLY`; `due_epoch_day` es la próxima fecha pendiente. Al marcar un pago recurrente como pagado avanza a su siguiente fecha; `anchor_day` guarda el día del mes elegido para que un pago del 31 vuelva al 31 después de un mes corto. Los pagos de una vez quedan con `paid = 1`. Al borrar una categoría se borran sus pagos (`ON DELETE CASCADE`).
+
+### `accounts` y `transfers`
+Cuentas o bolsillos (efectivo, banco, Nequi...). El saldo de una cuenta es `initial_balance_cents` más sus ingresos, menos sus gastos, más lo que recibe y menos lo que envía por transferencias. La cuenta **Principal** (`id = 1`) se crea sola y recibe los movimientos de versiones anteriores. Las cuentas que ya tienen movimientos se archivan (`archived = 1`) en vez de borrarse.
+
+### `recurring_transactions`
+Ingresos y gastos fijos. `next_epoch_day` es la próxima fecha a registrar; al abrir la app o en el trabajo diario se registran todas las fechas vencidas (máximo 24 de una vez) y se avanza con la misma regla de `anchor_day` de la agenda de pagos.
+
+### `savings_goals` y `goal_contributions`
+Metas de ahorro con valor objetivo y fecha límite opcional. Lo ahorrado es la suma de `goal_contributions` (los retiros se guardan como montos negativos), así no se duplica información. Al borrar una meta se borra su historial (`ON DELETE CASCADE`).
+
+## Copia de seguridad
+`BackupRepository` exporta todas las tablas a un JSON con `schemaVersion`. Al restaurar valida el archivo y las referencias entre tablas, y reemplaza todo dentro de una transacción: si algo falla, los datos anteriores quedan intactos. Un respaldo de una versión más nueva de la app se rechaza.
 
 ## Consultas principales (`TransactionDao`)
 - `observeBetween(inicio, fin)`: movimientos de un rango con los datos de su categoría (JOIN).
@@ -89,6 +142,12 @@ Agenda de pagos. `recurrence` es `NONE`, `WEEKLY` o `MONTHLY`; `due_epoch_day` e
 | 1 | Esquema inicial: categorías, movimientos y presupuestos. |
 | 2 | Nueva tabla `spending_plans` (`MIGRATION_1_2`), sin tocar los datos existentes. |
 | 3 | Nueva tabla `scheduled_payments` con sus índices (`MIGRATION_2_3`). |
+| 4 | Columna `hidden` en `categories` para ocultar categorías (`MIGRATION_3_4`). |
+| 5 | Tablas `accounts` y `transfers`; `transactions` gana `account_id` y los movimientos existentes pasan a la cuenta Principal (`MIGRATION_4_5`). |
+| 6 | Nueva tabla `recurring_transactions` (`MIGRATION_5_6`). |
+| 7 | Tablas `savings_goals` y `goal_contributions` (`MIGRATION_6_7`). |
+
+Cada migración tiene su prueba en `app/src/androidTest/.../MigrationTest.kt`, que corre en el emulador del CI desde la versión 1 hasta la actual.
 
 Al cambiar el esquema:
 1. Incrementa `version` en `FinanzasDatabase`.

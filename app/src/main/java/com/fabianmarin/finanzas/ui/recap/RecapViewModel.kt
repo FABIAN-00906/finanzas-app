@@ -8,18 +8,19 @@ import com.fabianmarin.finanzas.domain.recap.RecapCalculator
 import com.fabianmarin.finanzas.domain.recap.RecapPeriod
 import com.fabianmarin.finanzas.domain.recap.RecapReport
 import com.fabianmarin.finanzas.ui.navigation.Routes
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class RecapViewModel(
-    savedStateHandle: SavedStateHandle,
-    private val transactionRepository: TransactionRepository,
-) : ViewModel() {
+@HiltViewModel
+class RecapViewModel @Inject constructor(savedStateHandle: SavedStateHandle, private val transactionRepository: TransactionRepository) :
+    ViewModel() {
 
     val period: RecapPeriod = savedStateHandle.get<String>(Routes.ARG_RECAP_PERIOD)
         ?.let { raw -> RecapPeriod.entries.firstOrNull { it.name == raw } }
@@ -38,6 +39,7 @@ class RecapViewModel(
                     transactionRepository.observeRange(month.minusMonths(1), month).first().let { all ->
                         all.filter { it.date == today } to all.filter { it.date == today.minusDays(1) }
                     }
+
                 RecapPeriod.MONTH ->
                     transactionRepository.observeMonth(month).first() to
                         transactionRepository.observeMonth(month.minusMonths(1)).first()

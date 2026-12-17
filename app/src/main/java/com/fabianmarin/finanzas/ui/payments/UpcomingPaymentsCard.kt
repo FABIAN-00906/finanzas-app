@@ -20,9 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -30,11 +29,7 @@ import com.fabianmarin.finanzas.util.friendlyName
 
 /** Resumen de los próximos pagos para el inicio. No se muestra si no hay pagos agendados. */
 @Composable
-fun UpcomingPaymentsCard(
-    onOpenPayments: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: PaymentsViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun UpcomingPaymentsCard(onOpenPayments: () -> Unit, modifier: Modifier = Modifier, viewModel: PaymentsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val summary = state.summary ?: return
     val upcoming = summary.occurrences.take(MAX_ITEMS)
@@ -50,7 +45,12 @@ fun UpcomingPaymentsCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Event, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
-                Text("Próximos pagos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(
+                    "Próximos pagos",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
                 Text(
                     if (summary.shortfallCents > 0) "Te faltan ${MoneyFormatter.formatCompact(summary.shortfallCents)}" else "Te alcanza ✓",
                     style = MaterialTheme.typography.labelMedium,

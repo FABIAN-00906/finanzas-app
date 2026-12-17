@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -46,12 +46,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.recap.Advice
 import com.fabianmarin.finanzas.domain.recap.RecapPeriod
 import com.fabianmarin.finanzas.domain.recap.RecapReport
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.enterAnimation
@@ -70,10 +69,7 @@ private val OnCard = Color.White
 
 /** Recap tipo "historias": una cartita por gasto y al final el informe con consejos. */
 @Composable
-fun RecapScreen(
-    onClose: () -> Unit,
-    viewModel: RecapViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun RecapScreen(onClose: () -> Unit, viewModel: RecapViewModel = hiltViewModel()) {
     val report by viewModel.report.collectAsStateWithLifecycle()
     DarkSystemBarsWhileVisible()
     val gradients = FinanzasTheme.colors.brandGradients

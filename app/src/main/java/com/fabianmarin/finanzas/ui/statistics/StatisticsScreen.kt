@@ -1,6 +1,7 @@
 package com.fabianmarin.finanzas.ui.statistics
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,19 +34,23 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.statistics.CategorySlice
 import com.fabianmarin.finanzas.domain.statistics.Statistics
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.BarGroup
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.DonutChart
@@ -56,14 +61,13 @@ import com.fabianmarin.finanzas.ui.components.MonthSelector
 import com.fabianmarin.finanzas.ui.components.SectionHeader
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import com.fabianmarin.finanzas.util.displayName
 import com.fabianmarin.finanzas.util.shortName
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatisticsScreen(
-    viewModel: StatisticsViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun StatisticsScreen(viewModel: StatisticsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -105,6 +109,10 @@ fun StatisticsScreen(
                 }
             }
             item { DistributionCard(stats.slices, state.sliceType) }
+            state.calendar?.let { calendar ->
+                item { SectionHeader("Calendario de gastos", modifier = Modifier.padding(top = 8.dp)) }
+                item { SpendingCalendarCard(calendar) }
+            }
             item { SectionHeader("Últimos 6 meses", modifier = Modifier.padding(top = 8.dp)) }
             item { HistoryCard(stats) }
         }
@@ -154,14 +162,7 @@ private fun KpiGrid(stats: Statistics) {
 }
 
 @Composable
-private fun KpiCard(
-    title: String,
-    value: String,
-    caption: String,
-    icon: ImageVector,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun KpiCard(title: String, value: String, caption: String, icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -205,21 +206,54 @@ private fun DistributionCard(slices: List<CategorySlice>, type: TransactionType)
             )
             return@Card
         }
+        // Al cambiar de mes o de tipo se quita la selección.
+        var selected by remember(slices) { mutableStateOf<Int?>(null) }
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val total = slices.sumOf { it.totalCents }
+            val selectedSlice = selected?.let(slices::getOrNull)
             DonutChart(
                 segments = slices.map { DonutSegment(it.totalCents.toFloat(), Color(it.category.color)) },
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                selectedIndex = selected,
+                onSegmentClick = { index -> selected = if (index == selected) null else index },
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(MoneyFormatter.formatCompact(total), style = MaterialTheme.typography.titleLarge)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(110.dp)) {
+                    Text(
+                        selectedSlice?.category?.name ?: "Total",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        MoneyFormatter.formatCompact(selectedSlice?.totalCents ?: total),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    selectedSlice?.let {
+                        Text(
+                            "${(it.share * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(it.category.color),
+                        )
+                    }
                 }
             }
+            Text(
+                "Toca el gráfico o una categoría para ver el detalle",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
             Spacer(Modifier.height(20.dp))
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                slices.forEach { slice ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                slices.forEachIndexed { index, slice ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable { selected = if (index == selected) null else index }
+                            .alpha(if (selected == null || selected == index) 1f else 0.45f),
+                    ) {
                         CategoryAvatar(slice.category, size = 32.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(slice.category.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -241,6 +275,8 @@ private fun DistributionCard(slices: List<CategorySlice>, type: TransactionType)
 private fun HistoryCard(stats: Statistics) {
     val incomeColor = FinanzasTheme.colors.income
     val expenseColor = FinanzasTheme.colors.expense
+    var selected by remember(stats.history) { mutableIntStateOf(stats.history.lastIndex) }
+    val month = stats.history.getOrNull(selected)
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -250,6 +286,15 @@ private fun HistoryCard(stats: Statistics) {
                 LegendDot("Ingresos", incomeColor)
                 LegendDot("Gastos", expenseColor)
             }
+            month?.let {
+                Spacer(Modifier.height(12.dp))
+                Text(it.month.displayName(), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Entró ${MoneyFormatter.format(it.incomeCents)} · salió ${MoneyFormatter.format(it.expenseCents)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(16.dp))
             GroupedBarChart(
                 groups = stats.history.map {
@@ -258,7 +303,8 @@ private fun HistoryCard(stats: Statistics) {
                 colors = listOf(incomeColor, expenseColor),
                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 gridColor = MaterialTheme.colorScheme.outlineVariant,
-                highlightIndex = stats.history.lastIndex,
+                highlightIndex = selected,
+                onGroupClick = { selected = it },
                 modifier = Modifier.fillMaxWidth().height(180.dp),
             )
             Spacer(Modifier.height(16.dp))
@@ -266,12 +312,24 @@ private fun HistoryCard(stats: Statistics) {
             val totalExpense = stats.history.sumOf { it.expenseCents }
             Row {
                 Column(Modifier.weight(1f)) {
-                    Text("Ingreso promedio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(MoneyFormatter.formatCompact(totalIncome / stats.history.size), style = MaterialTheme.typography.titleSmall, color = incomeColor)
+                    Text(
+                        "Ingreso promedio",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        MoneyFormatter.formatCompact(totalIncome / stats.history.size),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = incomeColor,
+                    )
                 }
                 Column(Modifier.weight(1f)) {
                     Text("Gasto promedio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(MoneyFormatter.formatCompact(totalExpense / stats.history.size), style = MaterialTheme.typography.titleSmall, color = expenseColor)
+                    Text(
+                        MoneyFormatter.formatCompact(totalExpense / stats.history.size),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = expenseColor,
+                    )
                 }
             }
         }

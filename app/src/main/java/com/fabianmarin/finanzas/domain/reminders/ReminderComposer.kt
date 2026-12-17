@@ -27,12 +27,7 @@ object ReminderComposer {
      * Arma los avisos del día: pagos vencidos, de hoy y de mañana (indicando si la plata alcanza)
      * y una alerta si el plan "que rinda" va rápido o se acabó.
      */
-    fun compose(
-        payments: List<ScheduledPayment>,
-        availableCents: Long,
-        plan: PlanProgress?,
-        today: LocalDate,
-    ): List<Reminder> {
+    fun compose(payments: List<ScheduledPayment>, availableCents: Long, plan: PlanProgress?, today: LocalDate): List<Reminder> {
         val tomorrow = today.plusDays(1)
         val summary = PaymentScheduleCalculator.compute(payments, availableCents, today)
         val paymentReminders = summary.occurrences
@@ -62,12 +57,16 @@ object ReminderComposer {
 
     private fun planReminder(progress: PlanProgress): Reminder? = when (progress.status) {
         PlanStatus.ON_TRACK -> null
+
         PlanStatus.CAREFUL -> Reminder(
             id = PLAN_REMINDER_ID,
             kind = ReminderKind.PLAN,
             title = "Vas un poco rápido con ${progress.plan.name}",
-            text = "Hoy puedes gastar ${MoneyFormatter.format(progress.dailyAllowanceCents.coerceAtLeast(0))} para que la plata te alcance.",
+            text = "Hoy puedes gastar ${MoneyFormatter.format(
+                progress.dailyAllowanceCents.coerceAtLeast(0),
+            )} para que la plata te alcance.",
         )
+
         PlanStatus.OVER -> Reminder(
             id = PLAN_REMINDER_ID,
             kind = ReminderKind.PLAN,

@@ -18,19 +18,32 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Finanzas.Splash"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Enlaces internos que usan las notificaciones (rendi://pagos). -->
+            <!-- Enlaces internos de las notificaciones (rendi://pagos) y del widget (rendi://gasto-rapido). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="rendi" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".widget.RendiWidgetReceiver"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/rendi_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

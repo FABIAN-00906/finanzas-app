@@ -1,5 +1,6 @@
 package com.fabianmarin.finanzas.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,8 +16,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,24 +30,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.isQuickAdd
 import com.fabianmarin.finanzas.ui.navigation.FinanzasNavHost
 import com.fabianmarin.finanzas.ui.navigation.TopLevelDestination
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddButton
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddSheet
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddViewModel
-import com.fabianmarin.finanzas.util.MoneyFormatter
+import com.fabianmarin.finanzas.ui.undo.UndoManager
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 
 /** Contenedor principal: barra inferior, botón de gasto rápido y grafo de navegación. */
 @Composable
 fun FinanzasAppUi(
-    quickAddViewModel: QuickAddViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    undoManager: UndoManager,
+    newIntents: Flow<Intent>,
+    openQuickAddOnStart: Boolean,
+    quickAddViewModel: QuickAddViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -54,17 +62,32 @@ fun FinanzasAppUi(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    var showQuickAdd by rememberSaveable { mutableStateOf(false) }
+    var showQuickAdd by rememberSaveable { mutableStateOf(openQuickAddOnStart) }
     val quickAddState by quickAddViewModel.uiState.collectAsStateWithLifecycle()
     val quickAddCategories by quickAddViewModel.categories.collectAsStateWithLifecycle()
-    val quickAddResult by quickAddViewModel.result.collectAsStateWithLifecycle()
+    val quickAddAccounts by quickAddViewModel.accounts.collectAsStateWithLifecycle()
 
-    LaunchedEffect(quickAddResult) {
-        quickAddResult?.let { result ->
-            showQuickAdd = false
-            val kind = if (result.type == TransactionType.EXPENSE) "Gasto" else "Ingreso"
-            snackbarHostState.showSnackbar("✅ $kind de ${MoneyFormatter.format(result.amountCents)} en ${result.categoryName}")
-            quickAddViewModel.resultShown()
+    // Con la app ya abierta, el widget abre el gasto rápido y las notificaciones navegan a su pantalla.
+    LaunchedEffect(newIntents) {
+        newIntents.collect { intent ->
+            if (intent.isQuickAdd()) showQuickAdd = true else navController.handleDeepLink(intent)
+        }
+    }
+
+    LaunchedEffect(quickAddViewModel) {
+        quickAddViewModel.saved.collect { showQuickAdd = false }
+    }
+
+    // Un aviso nuevo reemplaza al anterior; si el usuario toca "Deshacer" se revierte el cambio.
+    LaunchedEffect(undoManager) {
+        undoManager.events.collectLatest { event ->
+            val result = snackbarHostState.showSnackbar(
+                message = event.message,
+                actionLabel = "Deshacer",
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) undoManager.undo(event)
         }
     }
 
@@ -126,9 +149,11 @@ fun FinanzasAppUi(
         QuickAddSheet(
             state = quickAddState,
             categories = quickAddCategories,
+            accounts = quickAddAccounts,
             onTypeChange = quickAddViewModel::setType,
-            onAmountChange = quickAddViewModel::setAmount,
+            onKey = quickAddViewModel::pressKey,
             onCategorySelect = quickAddViewModel::setCategory,
+            onAccountSelect = quickAddViewModel::setAccount,
             onNoteChange = quickAddViewModel::setNote,
             onSave = quickAddViewModel::save,
             onDismiss = { showQuickAdd = false },

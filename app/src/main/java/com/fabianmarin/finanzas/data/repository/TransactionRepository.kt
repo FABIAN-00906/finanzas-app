@@ -5,13 +5,17 @@ import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
 import com.fabianmarin.finanzas.domain.model.CategoryTotal
 import com.fabianmarin.finanzas.domain.model.Transaction
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.model.UndoAction
 import com.fabianmarin.finanzas.util.epochDayRange
 import java.time.LocalDate
 import java.time.YearMonth
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class TransactionRepository(private val dao: TransactionDao) {
+@Singleton
+class TransactionRepository @Inject constructor(private val dao: TransactionDao) {
 
     fun observeMonth(month: YearMonth): Flow<List<Transaction>> = observeRange(month, month)
 
@@ -20,8 +24,7 @@ class TransactionRepository(private val dao: TransactionDao) {
         dao.observeBetween(from.epochDayRange().first, to.epochDayRange().last)
             .map { rows -> rows.map { it.toDomain() } }
 
-    fun observeRecent(limit: Int = 5): Flow<List<Transaction>> =
-        dao.observeRecent(limit).map { rows -> rows.map { it.toDomain() } }
+    fun observeRecent(limit: Int = 5): Flow<List<Transaction>> = dao.observeRecent(limit).map { rows -> rows.map { it.toDomain() } }
 
     fun observeTotalsByCategory(type: TransactionType, month: YearMonth): Flow<List<CategoryTotal>> {
         val range = month.epochDayRange()
@@ -32,11 +35,9 @@ class TransactionRepository(private val dao: TransactionDao) {
     fun observeSum(type: TransactionType, from: LocalDate, to: LocalDate): Flow<Long> =
         dao.observeSum(type, from.toEpochDay(), to.toEpochDay())
 
-    /** Plata disponible acumulada (ingresos menos gastos de todos los tiempos). */
-    fun observeBalance(): Flow<Long> = dao.observeBalance()
-
     suspend fun getById(id: Long): TransactionEntity? = dao.getById(id)
 
+    /** Crea o actualiza un movimiento y devuelve su id. */
     suspend fun save(
         id: Long?,
         amountCents: Long,
@@ -44,20 +45,29 @@ class TransactionRepository(private val dao: TransactionDao) {
         categoryId: Long,
         note: String,
         date: LocalDate,
-    ) {
+        accountId: Long,
+    ): Long {
         val existing = id?.let { dao.getById(it) }
-        dao.upsert(
+        val rowId = dao.upsert(
             TransactionEntity(
                 id = existing?.id ?: 0,
                 amountCents = amountCents,
                 type = type,
                 categoryId = categoryId,
+                accountId = accountId,
                 note = note.trim(),
                 epochDay = date.toEpochDay(),
                 createdAt = existing?.createdAt ?: System.currentTimeMillis(),
             ),
         )
+        // @Upsert devuelve -1 cuando actualiza, así que se usa el id que ya existía.
+        return existing?.id ?: rowId
     }
 
-    suspend fun delete(id: Long) = dao.deleteById(id)
+    /** Borra el movimiento y devuelve cómo restaurarlo tal cual estaba, o null si no existía. */
+    suspend fun delete(id: Long): UndoAction? {
+        val deleted = dao.getById(id) ?: return null
+        dao.deleteById(id)
+        return UndoAction { dao.upsert(deleted) }
+    }
 }

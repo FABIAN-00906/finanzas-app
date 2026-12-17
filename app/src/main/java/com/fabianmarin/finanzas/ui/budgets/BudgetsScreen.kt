@@ -44,7 +44,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,17 +57,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.budget.BudgetProgress
 import com.fabianmarin.finanzas.domain.budget.BudgetStatus
 import com.fabianmarin.finanzas.domain.budget.BudgetSummary
 import com.fabianmarin.finanzas.domain.model.Category
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.EmptyState
 import com.fabianmarin.finanzas.ui.components.MonthSelector
 import com.fabianmarin.finanzas.ui.components.ProgressRing
+import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.plan.PlanSection
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -76,17 +75,11 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Estado del formulario de presupuesto: nuevo (budgetId = null) o edición. */
-private data class BudgetForm(
-    val budgetId: Long? = null,
-    val category: Category? = null,
-    val amountText: String = "",
-)
+private data class BudgetForm(val budgetId: Long? = null, val category: Category? = null, val amountText: String = "")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BudgetsScreen(
-    viewModel: BudgetsViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun BudgetsScreen(viewModel: BudgetsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -327,7 +320,7 @@ private fun BudgetFormSheet(
     onSave: (Category, String) -> Boolean,
     onDelete: (Long) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberFullSheetState()
     var category by remember(form) { mutableStateOf(form.category) }
     var amount by remember(form) { mutableStateOf(form.amountText) }
     var error by remember(form) { mutableStateOf<String?>(null) }

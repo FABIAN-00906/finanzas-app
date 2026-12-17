@@ -8,11 +8,10 @@ import kotlin.math.abs
 /** Utilidades para mostrar y leer montos en pesos colombianos. Los montos se manejan en centavos. */
 object MoneyFormatter {
 
-    private fun currencyFormat(fractionDigits: Int): NumberFormat =
-        NumberFormat.getCurrencyInstance(SpanishLocale).apply {
-            minimumFractionDigits = fractionDigits
-            maximumFractionDigits = fractionDigits
-        }
+    private fun currencyFormat(fractionDigits: Int): NumberFormat = NumberFormat.getCurrencyInstance(SpanishLocale).apply {
+        minimumFractionDigits = fractionDigits
+        maximumFractionDigits = fractionDigits
+    }
 
     /** 1234500 centavos -> "$ 12.345". Se muestran decimales solo si el monto los tiene. */
     fun format(cents: Long): String {
@@ -23,6 +22,9 @@ object MoneyFormatter {
 
     /** Monto con signo explícito: "+$ 50.000" o "-$ 20.000". */
     fun formatSigned(cents: Long, positive: Boolean): String = (if (positive) "+" else "-") + format(abs(cents))
+
+    /** Monto con "-" solo cuando es negativo: "$ 50.000" o "-$ 20.000". */
+    fun formatSignedIfNegative(cents: Long): String = (if (cents < 0) "-" else "") + format(abs(cents))
 
     /** Formato abreviado para gráficos: "$ 1,2 M", "$ 850 mil". */
     fun formatCompact(cents: Long): String {
@@ -52,8 +54,10 @@ object MoneyFormatter {
         val normalized = when {
             // "25.000,50" -> separador de miles "." y decimal ","
             clean.contains(',') -> clean.replace(".", "").replace(',', '.')
+
             // "25.000" (grupos de 3 dígitos) -> separador de miles
             THOUSANDS_PATTERN.matches(clean) -> clean.replace(".", "")
+
             else -> clean
         }
         val value = normalized.toBigDecimalOrNull() ?: return null

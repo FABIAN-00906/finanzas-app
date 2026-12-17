@@ -3,18 +3,25 @@ package com.fabianmarin.finanzas.ui.editor
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.ui.navigation.Routes
+import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -26,6 +33,7 @@ data class TransactionEditorUiState(
     val type: TransactionType = TransactionType.EXPENSE,
     val amountText: String = "",
     val categoryId: Long? = null,
+    val accountId: Long? = null,
     val date: LocalDate = LocalDate.now(),
     val note: String = "",
     val amountError: String? = null,
@@ -37,10 +45,13 @@ data class TransactionEditorUiState(
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class TransactionEditorViewModel(
+@HiltViewModel
+class TransactionEditorViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val transactionRepository: TransactionRepository,
     categoryRepository: CategoryRepository,
+    private val accountRepository: AccountRepository,
+    private val undoManager: UndoManager,
 ) : ViewModel() {
 
     private val transactionId: Long? =
@@ -56,21 +67,34 @@ class TransactionEditorViewModel(
     )
     val uiState: StateFlow<TransactionEditorUiState> = _uiState.asStateFlow()
 
+    /** Categoría original del movimiento que se edita: se muestra aunque esté oculta. */
+    private val originalCategoryId = MutableStateFlow<Long?>(null)
+
     /** Categorías disponibles para el tipo seleccionado (ingreso o gasto). */
-    val categories: StateFlow<List<Category>> = _uiState
-        .map { it.type }
-        .flatMapLatest { type -> categoryRepository.observeByType(type) }
+    val categories: StateFlow<List<Category>> = combine(
+        _uiState.map { it.type }.distinctUntilChanged(),
+        originalCategoryId,
+    ) { type, original -> type to original }
+        .flatMapLatest { (type, original) -> categoryRepository.observeByType(type, alwaysInclude = original) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Cuentas activas; la del movimiento que se edita se muestra aunque esté archivada. */
+    val accounts: StateFlow<List<Account>> = combine(accountRepository.observeAccounts(), _uiState) { accounts, state ->
+        accounts.filter { !it.archived || it.id == state.accountId }
+    }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         transactionId?.let { id ->
             viewModelScope.launch {
                 val entity = transactionRepository.getById(id) ?: return@launch
+                originalCategoryId.value = entity.categoryId
                 _uiState.update {
                     it.copy(
                         type = entity.type,
                         amountText = MoneyFormatter.toEditableText(entity.amountCents),
                         categoryId = entity.categoryId,
+                        accountId = entity.accountId,
                         date = LocalDate.ofEpochDay(entity.epochDay),
                         note = entity.note,
                     )
@@ -90,6 +114,8 @@ class TransactionEditorViewModel(
     }
 
     fun setCategory(categoryId: Long) = _uiState.update { it.copy(categoryId = categoryId, categoryError = null) }
+
+    fun setAccount(accountId: Long) = _uiState.update { it.copy(accountId = accountId) }
 
     fun setDate(date: LocalDate) = _uiState.update { it.copy(date = date) }
 
@@ -113,6 +139,7 @@ class TransactionEditorViewModel(
                 categoryId = state.categoryId,
                 note = state.note,
                 date = state.date,
+                accountId = state.accountId ?: accountRepository.defaultAccountId(),
             )
             _uiState.update { it.copy(isSaving = false, finished = true) }
         }
@@ -121,7 +148,7 @@ class TransactionEditorViewModel(
     fun delete() {
         val id = transactionId ?: return
         viewModelScope.launch {
-            transactionRepository.delete(id)
+            transactionRepository.delete(id)?.let { undo -> undoManager.offer("Movimiento eliminado", undo) }
             _uiState.update { it.copy(finished = true) }
         }
     }

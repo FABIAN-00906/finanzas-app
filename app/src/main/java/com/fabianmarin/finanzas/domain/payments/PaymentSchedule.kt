@@ -10,6 +10,14 @@ enum class Recurrence(val label: String) {
     NONE("Una vez"),
     WEEKLY("Cada semana"),
     MONTHLY("Cada mes"),
+    ;
+
+    /** Fecha siguiente a [date], o null si no se repite. [anchorDay] es el día del mes elegido originalmente. */
+    fun next(date: LocalDate, anchorDay: Int): LocalDate? = when (this) {
+        NONE -> null
+        WEEKLY -> date.plusWeeks(1)
+        MONTHLY -> YearMonth.from(date).plusMonths(1).atAnchorDay(anchorDay)
+    }
 }
 
 /**
@@ -26,11 +34,7 @@ data class ScheduledPayment(
     val anchorDay: Int,
 ) {
     /** Fecha en la que vence el pago siguiente al actual, o null si no se repite. */
-    fun nextDueDate(): LocalDate? = when (recurrence) {
-        Recurrence.NONE -> null
-        Recurrence.WEEKLY -> dueDate.plusWeeks(1)
-        Recurrence.MONTHLY -> YearMonth.from(dueDate).plusMonths(1).atAnchorDay(anchorDay)
-    }
+    fun nextDueDate(): LocalDate? = recurrence.next(dueDate, anchorDay)
 }
 
 /** Día [anchorDay] del mes, ajustado al último día si el mes es más corto. */

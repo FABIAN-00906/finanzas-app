@@ -14,12 +14,7 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Pantallas principales accesibles desde la barra de navegación inferior. */
-enum class TopLevelDestination(
-    val route: String,
-    val label: String,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
-) {
+enum class TopLevelDestination(val route: String, val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector) {
     HOME(Routes.HOME, "Inicio", Icons.Filled.Home, Icons.Outlined.Home),
     TRANSACTIONS(
         Routes.TRANSACTIONS,
@@ -37,6 +32,11 @@ object Routes {
     const val TRANSACTIONS = "transactions"
     const val BUDGETS = "budgets"
     const val PAYMENTS = "payments"
+    const val CATEGORIES = "categories"
+    const val ACCOUNTS = "accounts"
+    const val RECURRING = "recurring"
+    const val GOALS = "goals"
+    const val BACKUP = "backup"
     const val STATISTICS = "statistics"
 
     const val ARG_TRANSACTION_ID = "transactionId"

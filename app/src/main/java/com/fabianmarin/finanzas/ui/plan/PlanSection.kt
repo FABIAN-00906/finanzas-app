@@ -35,7 +35,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,14 +48,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.plan.PlanProgress
 import com.fabianmarin.finanzas.domain.plan.PlanStatus
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
@@ -65,10 +64,7 @@ import kotlin.math.abs
 
 /** Tarjeta del plan "que rinda la plata": invita a crearlo o muestra cómo va. */
 @Composable
-fun PlanSection(
-    modifier: Modifier = Modifier,
-    viewModel: PlanViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun PlanSection(modifier: Modifier = Modifier, viewModel: PlanViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var editing by rememberSaveable { mutableStateOf(false) }
     if (state.isLoading) return
@@ -193,15 +189,21 @@ private fun ActivePlanCard(progress: PlanProgress, onClick: () -> Unit) {
             )
         }
         Spacer(Modifier.height(14.dp))
-        PlanBar("Plata usada", money, "${MoneyFormatter.formatCompact(progress.spentCents)} de ${MoneyFormatter.formatCompact(progress.plan.amountCents)}")
+        PlanBar(
+            "Plata usada",
+            money,
+            "${MoneyFormatter.formatCompact(progress.spentCents)} de ${MoneyFormatter.formatCompact(progress.plan.amountCents)}",
+        )
         Spacer(Modifier.height(8.dp))
         PlanBar("Tiempo", time, "Día ${progress.elapsedDays} de ${progress.totalDays}")
         Spacer(Modifier.height(12.dp))
         Text(
             text = when {
                 progress.status == PlanStatus.OVER -> "Gastaste todo el plan. Ajusta el monto o crea uno nuevo."
+
                 progress.runOutDate != null ->
                     "A este ritmo la plata te alcanza hasta el ${progress.runOutDate.friendlyName().replaceFirstChar { it.lowercase() }}."
+
                 else -> "Te quedan ${MoneyFormatter.format(progress.remainingCents)} para ${progress.remainingDays} días. ¡Te alcanza!"
             },
             style = MaterialTheme.typography.bodySmall,
@@ -259,7 +261,7 @@ private fun PlanSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberFullSheetState(),
     ) {
         Column(
             modifier = Modifier

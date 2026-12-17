@@ -8,7 +8,9 @@ import com.fabianmarin.finanzas.domain.model.CategoryTotal
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.domain.model.Transaction
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val month: YearMonth = YearMonth.now(),
@@ -28,12 +31,14 @@ data class HomeUiState(
     val userName: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val notificationsEnabled: Boolean = true,
+    val appLockEnabled: Boolean = false,
 ) {
     val balanceCents: Long get() = incomeCents - expenseCents
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModel(
+@HiltViewModel
+class HomeViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
@@ -57,6 +62,7 @@ class HomeViewModel(
                 userName = preferences.userName.orEmpty(),
                 themeMode = preferences.themeMode,
                 notificationsEnabled = preferences.notificationsEnabled,
+                appLockEnabled = preferences.appLockEnabled,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
@@ -67,9 +73,19 @@ class HomeViewModel(
 
     fun setMonth(value: YearMonth) = month.update { value }
 
-    fun setThemeMode(mode: ThemeMode) = preferencesRepository.setThemeMode(mode)
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { preferencesRepository.setThemeMode(mode) }
+    }
 
-    fun setUserName(name: String) = preferencesRepository.setUserName(name)
+    fun setUserName(name: String) {
+        viewModelScope.launch { preferencesRepository.setUserName(name) }
+    }
 
-    fun setNotificationsEnabled(enabled: Boolean) = preferencesRepository.setNotificationsEnabled(enabled)
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setNotificationsEnabled(enabled) }
+    }
+
+    fun setAppLockEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setAppLockEnabled(enabled) }
+    }
 }

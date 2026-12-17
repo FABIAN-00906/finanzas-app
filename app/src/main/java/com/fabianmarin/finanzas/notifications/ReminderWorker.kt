@@ -3,25 +3,27 @@ package com.fabianmarin.finanzas.notifications
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.fabianmarin.finanzas.FinanzasApp
+import com.fabianmarin.finanzas.di.AppEntryPoint
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.plan.PlanCalculator
 import com.fabianmarin.finanzas.domain.reminders.ReminderComposer
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 
-/** Revisa una vez al día los pagos por vencer y el plan, y publica los avisos que correspondan. */
+/** Una vez al día: registra los movimientos fijos y avisa de pagos por vencer y del plan. */
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val container = (applicationContext as FinanzasApp).container
-        if (!container.userPreferencesRepository.preferences.value.notificationsEnabled) return Result.success()
-
+        val dependencies = AppEntryPoint.from(applicationContext)
         val today = LocalDate.now()
-        val transactions = container.transactionRepository
-        val payments = container.scheduledPaymentRepository.getPendingUntil(today.plusDays(1))
-        val available = transactions.observeBalance().first()
-        val plan = container.spendingPlanRepository.observeActive(today).first()?.let { plan ->
+        // Los movimientos fijos se registran aunque la app no se abra ese día.
+        dependencies.recurringTransactionRepository().applyDue(today)
+        if (!dependencies.userPreferencesRepository().preferences.first().notificationsEnabled) return Result.success()
+
+        val transactions = dependencies.transactionRepository()
+        val payments = dependencies.scheduledPaymentRepository().getPendingUntil(today.plusDays(1))
+        val available = dependencies.accountRepository().observeTotalBalance().first()
+        val plan = dependencies.spendingPlanRepository().observeActive(today).first()?.let { plan ->
             PlanCalculator.progress(
                 plan = plan,
                 spentCents = transactions.observeSum(TransactionType.EXPENSE, plan.startDate, today).first(),

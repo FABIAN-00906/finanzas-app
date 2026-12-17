@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.fabianmarin.finanzas.domain.model.Budget
+import kotlinx.serialization.Serializable
 
 @Entity(
     tableName = "budgets",
@@ -19,6 +20,7 @@ import com.fabianmarin.finanzas.domain.model.Budget
     ],
     indices = [Index(value = ["category_id", "year_month"], unique = true)],
 )
+@Serializable
 data class BudgetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "category_id") val categoryId: Long,

@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 interface TransactionDao {
     @Query(
         """
-        SELECT t.id, t.amount_cents, t.type, t.note, t.epoch_day, t.category_id,
+        SELECT t.id, t.amount_cents, t.type, t.note, t.epoch_day, t.category_id, t.account_id,
                c.name AS category_name, c.icon_key AS category_icon, c.color AS category_color
         FROM transactions t
         INNER JOIN categories c ON c.id = t.category_id
@@ -25,7 +25,7 @@ interface TransactionDao {
 
     @Query(
         """
-        SELECT t.id, t.amount_cents, t.type, t.note, t.epoch_day, t.category_id,
+        SELECT t.id, t.amount_cents, t.type, t.note, t.epoch_day, t.category_id, t.account_id,
                c.name AS category_name, c.icon_key AS category_icon, c.color AS category_color
         FROM transactions t
         INNER JOIN categories c ON c.id = t.category_id
@@ -45,11 +45,7 @@ interface TransactionDao {
         ORDER BY total_cents DESC
         """,
     )
-    fun observeTotalsByCategory(
-        type: TransactionType,
-        startEpochDay: Long,
-        endEpochDay: Long,
-    ): Flow<List<CategoryTotalRow>>
+    fun observeTotalsByCategory(type: TransactionType, startEpochDay: Long, endEpochDay: Long): Flow<List<CategoryTotalRow>>
 
     @Query(
         """
@@ -58,15 +54,6 @@ interface TransactionDao {
         """,
     )
     fun observeSum(type: TransactionType, startEpochDay: Long, endEpochDay: Long): Flow<Long>
-
-    /** Plata disponible: todos los ingresos menos todos los gastos registrados. */
-    @Query(
-        """
-        SELECT COALESCE(SUM(CASE WHEN type = 'INCOME' THEN amount_cents ELSE -amount_cents END), 0)
-        FROM transactions
-        """,
-    )
-    fun observeBalance(): Flow<Long>
 
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: Long): TransactionEntity?

@@ -16,7 +16,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = Indigo50,
     onPrimary = Color.White,
     primaryContainer = Indigo90,
@@ -42,7 +42,7 @@ private val LightColors = lightColorScheme(
     error = ExpenseLight,
 )
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Indigo80,
     onPrimary = Indigo10,
     primaryContainer = Indigo30,
@@ -154,10 +154,7 @@ private fun FinanceColors.animated(): FinanceColors = copy(
 )
 
 @Composable
-fun FinanzasTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
-    content: @Composable () -> Unit,
-) {
+fun FinanzasTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
     val darkTheme = themeMode.isDarkTheme()
     SyncSystemBarsWithTheme(darkTheme)
     val colors = (if (darkTheme) DarkColors else LightColors).animated()

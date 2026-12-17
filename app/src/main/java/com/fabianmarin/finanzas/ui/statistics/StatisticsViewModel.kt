@@ -4,9 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.statistics.SpendingCalendar
+import com.fabianmarin.finanzas.domain.statistics.SpendingCalendarCalculator
 import com.fabianmarin.finanzas.domain.statistics.Statistics
 import com.fabianmarin.finanzas.domain.statistics.StatisticsCalculator
+import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.YearMonth
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,12 +24,12 @@ data class StatisticsUiState(
     val month: YearMonth = YearMonth.now(),
     val sliceType: TransactionType = TransactionType.EXPENSE,
     val statistics: Statistics? = null,
+    val calendar: SpendingCalendar? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StatisticsViewModel(
-    private val transactionRepository: TransactionRepository,
-) : ViewModel() {
+@HiltViewModel
+class StatisticsViewModel @Inject constructor(private val transactionRepository: TransactionRepository) : ViewModel() {
 
     private val month = MutableStateFlow(YearMonth.now())
     private val sliceType = MutableStateFlow(TransactionType.EXPENSE)
@@ -40,6 +44,7 @@ class StatisticsViewModel(
                     month = selected,
                     sliceType = type,
                     statistics = StatisticsCalculator.compute(transactions, selected, type, HISTORY_MONTHS),
+                    calendar = SpendingCalendarCalculator.compute(transactions, selected),
                 )
             }
         }

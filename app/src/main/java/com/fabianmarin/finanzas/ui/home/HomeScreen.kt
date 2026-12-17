@@ -60,12 +60,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.model.CategoryTotal
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.domain.model.TransactionType
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.EmptyState
@@ -75,11 +74,11 @@ import com.fabianmarin.finanzas.ui.components.TransactionRow
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.enterAnimation
 import com.fabianmarin.finanzas.ui.settings.SettingsSheet
+import com.fabianmarin.finanzas.ui.settings.SettingsShortcut
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.ui.theme.isDark
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import java.time.LocalTime
-import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,7 +86,9 @@ fun HomeScreen(
     onAddTransaction: (TransactionType) -> Unit,
     onOpenTransaction: (Long) -> Unit,
     onSeeAllTransactions: () -> Unit,
-    viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
+    onOpenShortcut: (SettingsShortcut) -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+    accountsStrip: @Composable () -> Unit = {},
     planSection: @Composable () -> Unit = {},
     recapEntry: @Composable () -> Unit = {},
     upcomingPayments: @Composable () -> Unit = {},
@@ -165,6 +166,7 @@ fun HomeScreen(
                     )
                 }
             }
+            item { Box(Modifier.enterAnimation(2)) { accountsStrip() } }
             item { Box(Modifier.enterAnimation(2)) { planSection() } }
             item { Box(Modifier.enterAnimation(3)) { upcomingPayments() } }
             item { Box(Modifier.enterAnimation(3)) { recapEntry() } }
@@ -218,6 +220,12 @@ fun HomeScreen(
             onNameChange = viewModel::setUserName,
             onThemeModeChange = viewModel::setThemeMode,
             onNotificationsChange = viewModel::setNotificationsEnabled,
+            appLockEnabled = state.appLockEnabled,
+            onAppLockChange = viewModel::setAppLockEnabled,
+            onOpenShortcut = { shortcut ->
+                showSettings = false
+                onOpenShortcut(shortcut)
+            },
             onDismiss = { showSettings = false },
         )
     }
@@ -249,12 +257,7 @@ private fun ThemeToggle(isDark: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun BalanceCard(
-    balanceCents: Long,
-    incomeCents: Long,
-    expenseCents: Long,
-    modifier: Modifier = Modifier,
-) {
+private fun BalanceCard(balanceCents: Long, incomeCents: Long, expenseCents: Long, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -283,7 +286,7 @@ private fun BalanceCard(
             Spacer(Modifier.height(4.dp))
             AnimatedMoneyText(
                 cents = balanceCents,
-                format = { (if (it < 0) "-" else "") + MoneyFormatter.format(abs(it)) },
+                format = MoneyFormatter::formatSignedIfNegative,
                 style = MaterialTheme.typography.displaySmall,
                 color = Color.White,
             )
@@ -325,13 +328,7 @@ private fun BalancePill(label: String, cents: Long, icon: ImageVector, modifier:
 }
 
 @Composable
-private fun QuickActionButton(
-    label: String,
-    icon: ImageVector,
-    color: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun QuickActionButton(label: String, icon: ImageVector, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .height(56.dp)
@@ -354,11 +351,7 @@ private fun QuickActionButton(
 }
 
 @Composable
-private fun TopExpensesCard(
-    totals: List<CategoryTotal>,
-    totalExpenseCents: Long,
-    modifier: Modifier = Modifier,
-) {
+private fun TopExpensesCard(totals: List<CategoryTotal>, totalExpenseCents: Long, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,

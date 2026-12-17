@@ -28,14 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,14 +44,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fabianmarin.finanzas.domain.payments.DueStatus
 import com.fabianmarin.finanzas.domain.payments.PaymentOccurrence
 import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.payments.ScheduleSummary
 import com.fabianmarin.finanzas.domain.payments.ScheduledPayment
-import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.EmptyState
@@ -63,31 +59,18 @@ import com.fabianmarin.finanzas.ui.components.enterAnimation
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
-import kotlin.math.abs
 
 /** Agenda de pagos: qué hay que pagar, cuándo y si la plata disponible alcanza. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaymentsScreen(
-    viewModel: PaymentsViewModel = viewModel(factory = AppViewModelProvider.Factory),
-) {
+fun PaymentsScreen(viewModel: PaymentsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
-    val message by viewModel.message.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
     var editing by remember { mutableStateOf<PaymentForm?>(null) }
     var paying by remember { mutableStateOf<ScheduledPayment?>(null) }
 
-    LaunchedEffect(message) {
-        message?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.messageShown()
-        }
-    }
-
     Scaffold(
         contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Agenda de pagos") },
@@ -186,7 +169,7 @@ fun ScheduleSummaryCard(summary: ScheduleSummary, modifier: Modifier = Modifier)
         Text("Plata disponible", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
         AnimatedMoneyText(
             cents = summary.availableCents,
-            format = { (if (it < 0) "-" else "") + MoneyFormatter.format(abs(it)) },
+            format = MoneyFormatter::formatSignedIfNegative,
             style = MaterialTheme.typography.headlineLarge,
             color = Color.White,
         )
@@ -222,12 +205,7 @@ private fun SummaryPill(label: String, value: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun PaymentRow(
-    occurrence: PaymentOccurrence,
-    onClick: () -> Unit,
-    onPay: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun PaymentRow(occurrence: PaymentOccurrence, onClick: () -> Unit, onPay: () -> Unit, modifier: Modifier = Modifier) {
     val payment = occurrence.payment
     val colors = FinanzasTheme.colors
     Row(
@@ -258,7 +236,11 @@ private fun PaymentRow(
         }
         if (occurrence.isNext) {
             IconButton(onClick = onPay) {
-                Icon(Icons.Outlined.Circle, contentDescription = "Marcar ${payment.name} como pagado", tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    Icons.Outlined.Circle,
+                    contentDescription = "Marcar ${payment.name} como pagado",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         } else {
             // Fechas futuras de un pago recurrente: se pagan cuando llegue su turno.
