@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.Button
@@ -60,6 +61,7 @@ fun SettingsSheet(
     onNotificationsChange: (Boolean) -> Unit,
     onOpenCategories: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenRecurring: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf(userName) }
@@ -141,6 +143,7 @@ fun SettingsSheet(
                 )
             }
             SettingsLink(Icons.Filled.AccountBalanceWallet, "Cuentas y bolsillos", "Efectivo, Nequi, banco y transferencias.", onOpenAccounts)
+            SettingsLink(Icons.Filled.EventRepeat, "Movimientos fijos", "Salario, arriendo y suscripciones automáticos.", onOpenRecurring)
             SettingsLink(Icons.Filled.Category, "Categorías", "Crea, edita u oculta tus categorías.", onOpenCategories)
             Spacer(Modifier.height(4.dp))
             Button(

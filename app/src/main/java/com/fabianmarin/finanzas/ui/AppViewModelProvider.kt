@@ -15,6 +15,7 @@ import com.fabianmarin.finanzas.ui.payments.PaymentsViewModel
 import com.fabianmarin.finanzas.ui.plan.PlanViewModel
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddViewModel
 import com.fabianmarin.finanzas.ui.recap.RecapViewModel
+import com.fabianmarin.finanzas.ui.recurring.RecurringViewModel
 import com.fabianmarin.finanzas.ui.statistics.StatisticsViewModel
 import com.fabianmarin.finanzas.ui.transactions.TransactionsViewModel
 
@@ -66,6 +67,10 @@ object AppViewModelProvider {
         }
         initializer {
             AccountsViewModel(finanzasApp().container.accountRepository)
+        }
+        initializer {
+            val container = finanzasApp().container
+            RecurringViewModel(container.recurringTransactionRepository, container.categoryRepository, container.accountRepository)
         }
         initializer {
             CategoriesViewModel(finanzasApp().container.categoryRepository)
