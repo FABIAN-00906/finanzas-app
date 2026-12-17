@@ -1,0 +1,20 @@
+package com.fabianmarin.finanzas.di
+
+import android.content.Context
+import com.fabianmarin.finanzas.data.local.FinanzasDatabase
+import com.fabianmarin.finanzas.data.repository.BudgetRepository
+import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.TransactionRepository
+
+/**
+ * Contenedor de dependencias manual. Mantiene una única instancia de la base de datos
+ * y de los repositorios durante toda la vida de la aplicación.
+ */
+class AppContainer(context: Context) {
+    private val appContext = context.applicationContext
+    private val database: FinanzasDatabase by lazy { FinanzasDatabase.build(appContext) }
+
+    val categoryRepository by lazy { CategoryRepository(database.categoryDao()) }
+    val transactionRepository by lazy { TransactionRepository(database.transactionDao()) }
+    val budgetRepository by lazy { BudgetRepository(database.budgetDao()) }
+}
