@@ -59,6 +59,15 @@ interface TransactionDao {
     )
     fun observeSum(type: TransactionType, startEpochDay: Long, endEpochDay: Long): Flow<Long>
 
+    /** Plata disponible: todos los ingresos menos todos los gastos registrados. */
+    @Query(
+        """
+        SELECT COALESCE(SUM(CASE WHEN type = 'INCOME' THEN amount_cents ELSE -amount_cents END), 0)
+        FROM transactions
+        """,
+    )
+    fun observeBalance(): Flow<Long>
+
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: Long): TransactionEntity?
 
