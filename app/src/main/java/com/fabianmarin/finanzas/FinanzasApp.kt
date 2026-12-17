@@ -4,6 +4,7 @@ import android.app.Application
 import com.fabianmarin.finanzas.di.AppContainer
 import com.fabianmarin.finanzas.notifications.ReminderScheduler
 import com.fabianmarin.finanzas.notifications.RendiNotifications
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,6 +24,7 @@ class FinanzasApp : Application() {
         applicationScope.launch {
             container.categoryRepository.ensureDefaults()
             container.accountRepository.ensureDefault()
+            container.recurringTransactionRepository.applyDue(LocalDate.now())
         }
         RendiNotifications.createChannels(this)
         ReminderScheduler.schedule(this)
