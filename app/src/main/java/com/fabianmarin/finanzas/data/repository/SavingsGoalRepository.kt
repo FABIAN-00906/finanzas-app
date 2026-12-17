@@ -51,5 +51,11 @@ class SavingsGoalRepository(private val dao: SavingsGoalDao) {
         return true
     }
 
-    suspend fun deleteContribution(id: Long) = dao.deleteContribution(id)
+    /** Borra un abono o retiro. No deja borrar un abono si con eso lo ahorrado quedaría negativo. */
+    suspend fun deleteContribution(id: Long): Boolean {
+        val contribution = dao.getContribution(id) ?: return false
+        if (dao.savedCents(contribution.goalId) - contribution.amountCents < 0) return false
+        dao.deleteContribution(id)
+        return true
+    }
 }

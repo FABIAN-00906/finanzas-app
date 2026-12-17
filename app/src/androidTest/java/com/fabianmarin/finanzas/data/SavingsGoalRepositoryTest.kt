@@ -62,6 +62,20 @@ class SavingsGoalRepositoryTest {
     }
 
     @Test
+    fun noSeBorraUnAbonoSiYaSeRetiroEsaPlata() = runTest {
+        goals.save(null, "Moto", "car", 0xFF6366F1, 5_000_000_00, null)
+        val id = goals.observeGoals().first().single().id
+        val deposit = goals.deposit(id, 300_000_00, today)
+        assertTrue(goals.withdraw(id, 200_000_00, today))
+
+        assertFalse(goals.deleteContribution(deposit))
+        val withdrawal = goals.observeContributions(id).first().first { it.amountCents < 0 }.id
+        assertTrue(goals.deleteContribution(withdrawal))
+        assertTrue(goals.deleteContribution(deposit))
+        assertEquals(0L, goals.observeGoals().first().single().savedCents)
+    }
+
+    @Test
     fun editarConservaLosAbonosYBorrarLosElimina() = runTest {
         goals.save(null, "Colchón", "savings", 0xFF10B981, 3_000_000_00, null)
         val id = goals.observeGoals().first().single().id

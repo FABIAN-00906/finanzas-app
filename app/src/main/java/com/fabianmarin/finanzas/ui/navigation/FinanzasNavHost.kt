@@ -22,6 +22,7 @@ import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.categories.CategoriesScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
+import com.fabianmarin.finanzas.ui.goals.GoalsScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
 import com.fabianmarin.finanzas.ui.payments.PaymentsScreen
 import com.fabianmarin.finanzas.ui.payments.UpcomingPaymentsCard
@@ -29,6 +30,7 @@ import com.fabianmarin.finanzas.ui.plan.PlanSection
 import com.fabianmarin.finanzas.ui.recap.RecapEntry
 import com.fabianmarin.finanzas.ui.recap.RecapScreen
 import com.fabianmarin.finanzas.ui.recurring.RecurringScreen
+import com.fabianmarin.finanzas.ui.settings.SettingsShortcut
 import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 
@@ -62,9 +64,7 @@ fun FinanzasNavHost(
                 onAddTransaction = { type -> openEditor(null, type.name) },
                 onOpenTransaction = { id -> openEditor(id, null) },
                 onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
-                onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
-                onOpenAccounts = { navController.navigate(Routes.ACCOUNTS) },
-                onOpenRecurring = { navController.navigate(Routes.RECURRING) },
+                onOpenShortcut = { shortcut -> navController.navigate(shortcut.route) },
                 accountsStrip = { AccountsStrip(onOpenAccounts = { navController.navigate(Routes.ACCOUNTS) }) },
                 planSection = { PlanSection() },
                 recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
@@ -85,6 +85,9 @@ fun FinanzasNavHost(
         composable(Routes.STATISTICS) { StatisticsScreen() }
         composable(Routes.ACCOUNTS) {
             AccountsScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.GOALS) {
+            GoalsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.RECURRING) {
             RecurringScreen(onBack = { navController.popBackStack() })
@@ -132,3 +135,11 @@ fun FinanzasNavHost(
         }
     }
 }
+
+private val SettingsShortcut.route: String
+    get() = when (this) {
+        SettingsShortcut.ACCOUNTS -> Routes.ACCOUNTS
+        SettingsShortcut.GOALS -> Routes.GOALS
+        SettingsShortcut.RECURRING -> Routes.RECURRING
+        SettingsShortcut.CATEGORIES -> Routes.CATEGORIES
+    }

@@ -43,6 +43,9 @@ interface SavingsGoalDao {
     @Insert
     suspend fun insertContribution(contribution: GoalContributionEntity): Long
 
+    @Query("SELECT * FROM goal_contributions WHERE id = :id")
+    suspend fun getContribution(id: Long): GoalContributionEntity?
+
     @Query("DELETE FROM goal_contributions WHERE id = :id")
     suspend fun deleteContribution(id: Long)
 }
