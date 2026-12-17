@@ -11,12 +11,11 @@ import com.fabianmarin.finanzas.domain.payments.PaymentScheduleCalculator
 import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.payments.ScheduleSummary
 import com.fabianmarin.finanzas.domain.payments.ScheduledPayment
+import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import java.time.LocalDate
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -30,6 +29,7 @@ class PaymentsViewModel(
     private val paymentRepository: ScheduledPaymentRepository,
     accountRepository: AccountRepository,
     categoryRepository: CategoryRepository,
+    private val undoManager: UndoManager,
 ) : ViewModel() {
 
     private val today: LocalDate = LocalDate.now()
@@ -43,9 +43,6 @@ class PaymentsViewModel(
 
     val categories: StateFlow<List<Category>> = categoryRepository.observeByUsage(TransactionType.EXPENSE)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    private val _message = MutableStateFlow<String?>(null)
-    val message: StateFlow<String?> = _message.asStateFlow()
 
     /** Guarda el pago. Devuelve false si el monto no es válido. */
     fun save(
@@ -65,19 +62,16 @@ class PaymentsViewModel(
 
     fun markPaid(payment: ScheduledPayment, registerExpense: Boolean) {
         viewModelScope.launch {
-            paymentRepository.markPaid(payment, registerExpense, LocalDate.now())
-            _message.value = buildString {
+            val undo = paymentRepository.markPaid(payment, registerExpense, LocalDate.now()) ?: return@launch
+            val message = buildString {
                 append("✅ ${payment.name} pagado")
                 if (registerExpense) append(" y registrado como gasto")
             }
+            undoManager.offer(message, undo)
         }
     }
 
     fun delete(id: Long) {
         viewModelScope.launch { paymentRepository.delete(id) }
-    }
-
-    fun messageShown() {
-        _message.value = null
     }
 }

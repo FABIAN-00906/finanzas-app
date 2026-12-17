@@ -26,7 +26,8 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val preferencesRepository = (application as FinanzasApp).container.userPreferencesRepository
+        val container = (application as FinanzasApp).container
+        val preferencesRepository = container.userPreferencesRepository
         setContent {
             val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle()
             FinanzasTheme(themeMode = preferences.themeMode) {
@@ -39,7 +40,7 @@ class MainActivity : ComponentActivity() {
                     ) { onboarded ->
                         if (onboarded) {
                             NotificationPermissionEffect(preferencesRepository)
-                            FinanzasAppUi()
+                            FinanzasAppUi(undoManager = container.undoManager)
                         } else {
                             OnboardingScreen(onFinish = preferencesRepository::setUserName)
                         }

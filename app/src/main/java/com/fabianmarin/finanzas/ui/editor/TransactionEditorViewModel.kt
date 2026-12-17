@@ -10,6 +10,7 @@ import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.ui.navigation.Routes
+import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,6 +48,7 @@ class TransactionEditorViewModel(
     private val transactionRepository: TransactionRepository,
     categoryRepository: CategoryRepository,
     private val accountRepository: AccountRepository,
+    private val undoManager: UndoManager,
 ) : ViewModel() {
 
     private val transactionId: Long? =
@@ -143,7 +145,7 @@ class TransactionEditorViewModel(
     fun delete() {
         val id = transactionId ?: return
         viewModelScope.launch {
-            transactionRepository.delete(id)
+            transactionRepository.delete(id)?.let { undo -> undoManager.offer("Movimiento eliminado", undo) }
             _uiState.update { it.copy(finished = true) }
         }
     }
