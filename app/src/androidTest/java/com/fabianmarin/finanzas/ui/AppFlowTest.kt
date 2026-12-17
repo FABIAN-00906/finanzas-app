@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -84,8 +85,9 @@ class AppFlowTest {
         completeOnboarding()
         composeRule.onNodeWithContentDescription("Gasto rápido").performClick()
         composeRule.onNodeWithText("Registro rápido").assertIsDisplayed()
-        composeRule.onNode(hasSetTextAction() and hasText("0")).performTextInput("25000")
-        composeRule.onAllNodesWithText("Guardar").onFirst().clickBehindKeyboard()
+        "25000".forEach { digit -> composeRule.onNodeWithContentDescription(digit.toString()).performClick() }
+        composeRule.onNodeWithContentDescription("Monto").assertTextEquals("$ 25.000")
+        composeRule.onAllNodesWithText("Guardar").onFirst().performClick()
 
         waitForText("25.000", substring = true)
     }
