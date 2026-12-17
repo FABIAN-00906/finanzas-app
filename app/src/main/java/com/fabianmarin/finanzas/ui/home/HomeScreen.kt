@@ -75,6 +75,7 @@ import com.fabianmarin.finanzas.ui.components.TransactionRow
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.enterAnimation
 import com.fabianmarin.finanzas.ui.settings.SettingsSheet
+import com.fabianmarin.finanzas.ui.settings.SettingsShortcut
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.ui.theme.isDark
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -86,9 +87,7 @@ fun HomeScreen(
     onAddTransaction: (TransactionType) -> Unit,
     onOpenTransaction: (Long) -> Unit,
     onSeeAllTransactions: () -> Unit,
-    onOpenCategories: () -> Unit,
-    onOpenAccounts: () -> Unit,
-    onOpenRecurring: () -> Unit,
+    onOpenShortcut: (SettingsShortcut) -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
     accountsStrip: @Composable () -> Unit = {},
     planSection: @Composable () -> Unit = {},
@@ -222,17 +221,9 @@ fun HomeScreen(
             onNameChange = viewModel::setUserName,
             onThemeModeChange = viewModel::setThemeMode,
             onNotificationsChange = viewModel::setNotificationsEnabled,
-            onOpenCategories = {
+            onOpenShortcut = { shortcut ->
                 showSettings = false
-                onOpenCategories()
-            },
-            onOpenAccounts = {
-                showSettings = false
-                onOpenAccounts()
-            },
-            onOpenRecurring = {
-                showSettings = false
-                onOpenRecurring()
+                onOpenShortcut(shortcut)
             },
             onDismiss = { showSettings = false },
         )

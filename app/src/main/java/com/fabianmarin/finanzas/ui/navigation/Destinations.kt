@@ -40,6 +40,7 @@ object Routes {
     const val CATEGORIES = "categories"
     const val ACCOUNTS = "accounts"
     const val RECURRING = "recurring"
+    const val GOALS = "goals"
     const val STATISTICS = "statistics"
 
     const val ARG_TRANSACTION_ID = "transactionId"
