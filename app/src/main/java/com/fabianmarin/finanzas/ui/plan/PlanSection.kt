@@ -26,8 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -37,8 +35,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,13 +55,12 @@ import com.fabianmarin.finanzas.domain.plan.PlanProgress
 import com.fabianmarin.finanzas.domain.plan.PlanStatus
 import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
+import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlin.math.abs
 
 /** Tarjeta del plan "que rinda la plata": invita a crearlo o muestra cómo va. */
@@ -346,22 +341,6 @@ private fun PlanSheet(
     }
 
     if (pickDate) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = start.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                    }
-                    pickDate = false
-                }) { Text("Aceptar") }
-            },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Cancelar") } },
-        ) {
-            DatePicker(state = pickerState)
-        }
+        LocalDatePickerDialog(initialDate = start, onDismiss = { pickDate = false }, onDateSelected = { start = it })
     }
 }
