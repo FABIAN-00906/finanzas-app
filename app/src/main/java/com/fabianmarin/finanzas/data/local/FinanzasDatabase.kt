@@ -9,12 +9,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.fabianmarin.finanzas.data.local.dao.AccountDao
 import com.fabianmarin.finanzas.data.local.dao.BudgetDao
 import com.fabianmarin.finanzas.data.local.dao.CategoryDao
+import com.fabianmarin.finanzas.data.local.dao.RecurringTransactionDao
 import com.fabianmarin.finanzas.data.local.dao.ScheduledPaymentDao
 import com.fabianmarin.finanzas.data.local.dao.SpendingPlanDao
 import com.fabianmarin.finanzas.data.local.dao.TransactionDao
 import com.fabianmarin.finanzas.data.local.entity.AccountEntity
 import com.fabianmarin.finanzas.data.local.entity.BudgetEntity
 import com.fabianmarin.finanzas.data.local.entity.CategoryEntity
+import com.fabianmarin.finanzas.data.local.entity.RecurringTransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.ScheduledPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.SpendingPlanEntity
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
@@ -29,6 +31,7 @@ import com.fabianmarin.finanzas.data.local.entity.TransferEntity
         ScheduledPaymentEntity::class,
         AccountEntity::class,
         TransferEntity::class,
+        RecurringTransactionEntity::class,
     ],
     version = FinanzasDatabase.VERSION,
     exportSchema = true,
@@ -40,9 +43,10 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun spendingPlanDao(): SpendingPlanDao
     abstract fun scheduledPaymentDao(): ScheduledPaymentDao
     abstract fun accountDao(): AccountDao
+    abstract fun recurringTransactionDao(): RecurringTransactionDao
 
     companion object {
-        const val VERSION = 5
+        const val VERSION = 6
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -154,8 +158,33 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /** v5 -> v6: movimientos fijos que se registran solos. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `recurring_transactions` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, " +
+                        "`amount_cents` INTEGER NOT NULL, " +
+                        "`type` TEXT NOT NULL, " +
+                        "`category_id` INTEGER NOT NULL, " +
+                        "`account_id` INTEGER NOT NULL, " +
+                        "`recurrence` TEXT NOT NULL, " +
+                        "`anchor_day` INTEGER NOT NULL, " +
+                        "`next_epoch_day` INTEGER NOT NULL, " +
+                        "`active` INTEGER NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`category_id`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                        "FOREIGN KEY(`account_id`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_category_id` ON `recurring_transactions` (`category_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_account_id` ON `recurring_transactions` (`account_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_next_epoch_day` ON `recurring_transactions` (`next_epoch_day`)")
+            }
+        }
+
         /** Todas las migraciones en orden, para la app y para las pruebas. */
-        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 
         fun build(context: Context): FinanzasDatabase =
             Room.databaseBuilder(context.applicationContext, FinanzasDatabase::class.java, DATABASE_NAME)

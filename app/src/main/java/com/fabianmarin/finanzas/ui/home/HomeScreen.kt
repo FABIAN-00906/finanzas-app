@@ -88,6 +88,7 @@ fun HomeScreen(
     onSeeAllTransactions: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenRecurring: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
     accountsStrip: @Composable () -> Unit = {},
     planSection: @Composable () -> Unit = {},
@@ -228,6 +229,10 @@ fun HomeScreen(
             onOpenAccounts = {
                 showSettings = false
                 onOpenAccounts()
+            },
+            onOpenRecurring = {
+                showSettings = false
+                onOpenRecurring()
             },
             onDismiss = { showSettings = false },
         )
