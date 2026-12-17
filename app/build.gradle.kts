@@ -17,6 +17,7 @@ val keystoreProperties = Properties().apply {
 android {
     namespace = "com.fabianmarin.finanzas"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.fabianmarin.finanzas"
