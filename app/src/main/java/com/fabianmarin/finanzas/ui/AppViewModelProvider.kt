@@ -11,6 +11,7 @@ import com.fabianmarin.finanzas.ui.editor.TransactionEditorViewModel
 import com.fabianmarin.finanzas.ui.home.HomeViewModel
 import com.fabianmarin.finanzas.ui.plan.PlanViewModel
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddViewModel
+import com.fabianmarin.finanzas.ui.payments.PaymentsViewModel
 import com.fabianmarin.finanzas.ui.recap.RecapViewModel
 import com.fabianmarin.finanzas.ui.statistics.StatisticsViewModel
 import com.fabianmarin.finanzas.ui.transactions.TransactionsViewModel
@@ -51,6 +52,14 @@ object AppViewModelProvider {
         initializer {
             val container = finanzasApp().container
             QuickAddViewModel(container.categoryRepository, container.transactionRepository)
+        }
+        initializer {
+            val container = finanzasApp().container
+            PaymentsViewModel(
+                paymentRepository = container.scheduledPaymentRepository,
+                transactionRepository = container.transactionRepository,
+                categoryRepository = container.categoryRepository,
+            )
         }
         initializer {
             RecapViewModel(createSavedStateHandle(), finanzasApp().container.transactionRepository)

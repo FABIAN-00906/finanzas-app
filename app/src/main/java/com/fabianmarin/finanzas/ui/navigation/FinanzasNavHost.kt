@@ -18,6 +18,8 @@ import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
+import com.fabianmarin.finanzas.ui.payments.PaymentsScreen
+import com.fabianmarin.finanzas.ui.payments.UpcomingPaymentsCard
 import com.fabianmarin.finanzas.ui.plan.PlanSection
 import com.fabianmarin.finanzas.ui.recap.RecapEntry
 import com.fabianmarin.finanzas.ui.recap.RecapScreen
@@ -56,6 +58,7 @@ fun FinanzasNavHost(
                 onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
                 planSection = { PlanSection() },
                 recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
+                upcomingPayments = { UpcomingPaymentsCard(onOpenPayments = { openTab(Routes.PAYMENTS) }) },
                 budgetSummary = { BudgetHomeSummary(onOpenBudgets = { openTab(Routes.BUDGETS) }) },
             )
         }
@@ -65,6 +68,7 @@ fun FinanzasNavHost(
                 onOpenTransaction = { id -> openEditor(id, null) },
             )
         }
+        composable(Routes.PAYMENTS) { PaymentsScreen() }
         composable(Routes.BUDGETS) { BudgetsScreen() }
         composable(Routes.STATISTICS) { StatisticsScreen() }
         composable(
