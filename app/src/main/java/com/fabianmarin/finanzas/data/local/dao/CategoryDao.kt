@@ -15,6 +15,18 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE type = :type ORDER BY name COLLATE NOCASE")
     fun observeByType(type: TransactionType): Flow<List<CategoryEntity>>
 
+    /** Categorías de un tipo ordenadas por cuántas veces se han usado (las favoritas primero). */
+    @Query(
+        """
+        SELECT c.* FROM categories c
+        LEFT JOIN transactions t ON t.category_id = c.id
+        WHERE c.type = :type
+        GROUP BY c.id
+        ORDER BY COUNT(t.id) DESC, c.name COLLATE NOCASE
+        """,
+    )
+    fun observeByUsage(type: TransactionType): Flow<List<CategoryEntity>>
+
     @Insert
     suspend fun insertAll(categories: List<CategoryEntity>)
 

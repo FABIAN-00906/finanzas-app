@@ -1,0 +1,93 @@
+package com.fabianmarin.finanzas.ui.quickadd
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.domain.model.Category
+import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.util.MoneyFormatter
+import java.time.LocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class QuickAddUiState(
+    val type: TransactionType = TransactionType.EXPENSE,
+    val amountText: String = "",
+    val categoryId: Long? = null,
+    val note: String = "",
+    val error: String? = null,
+)
+
+/** Resultado de un registro rápido, para mostrar la confirmación. */
+data class QuickAddResult(val amountCents: Long, val categoryName: String, val type: TransactionType)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class QuickAddViewModel(
+    categoryRepository: CategoryRepository,
+    private val transactionRepository: TransactionRepository,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(QuickAddUiState())
+    val uiState: StateFlow<QuickAddUiState> = _uiState.asStateFlow()
+
+    /** Categorías más usadas primero, para registrar con el menor número de toques. */
+    val categories: StateFlow<List<Category>> = _uiState
+        .distinctUntilChangedBy { it.type }
+        .flatMapLatest { categoryRepository.observeByUsage(it.type) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _result = MutableStateFlow<QuickAddResult?>(null)
+    val result: StateFlow<QuickAddResult?> = _result.asStateFlow()
+
+    fun setType(type: TransactionType) = _uiState.update {
+        if (it.type == type) it else it.copy(type = type, categoryId = null, error = null)
+    }
+
+    fun setAmount(text: String) = _uiState.update {
+        it.copy(amountText = text.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(15), error = null)
+    }
+
+    fun setCategory(id: Long) = _uiState.update { it.copy(categoryId = id, error = null) }
+
+    fun setNote(note: String) = _uiState.update { it.copy(note = note.take(60)) }
+
+    /** Guarda con la fecha de hoy. Si no se eligió categoría usa la más usada. */
+    fun save() {
+        val state = _uiState.value
+        val amount = MoneyFormatter.parseToCents(state.amountText)
+        if (amount == null) {
+            _uiState.update { it.copy(error = "Escribe cuánto fue") }
+            return
+        }
+        val category = categories.value.firstOrNull { it.id == state.categoryId } ?: categories.value.firstOrNull()
+        if (category == null) {
+            _uiState.update { it.copy(error = "Elige una categoría") }
+            return
+        }
+        viewModelScope.launch {
+            transactionRepository.save(
+                id = null,
+                amountCents = amount,
+                type = state.type,
+                categoryId = category.id,
+                note = state.note,
+                date = LocalDate.now(),
+            )
+            _result.value = QuickAddResult(amount, category.name, state.type)
+            _uiState.value = QuickAddUiState(type = state.type)
+        }
+    }
+
+    fun resultShown() {
+        _result.value = null
+    }
+}

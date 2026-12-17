@@ -30,7 +30,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +69,7 @@ import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.EmptyState
 import com.fabianmarin.finanzas.ui.components.MonthSelector
 import com.fabianmarin.finanzas.ui.components.ProgressRing
+import com.fabianmarin.finanzas.ui.plan.PlanSection
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import kotlin.math.abs
@@ -113,15 +113,6 @@ fun BudgetsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
-        floatingActionButton = {
-            if (state.availableCategories.isNotEmpty()) {
-                ExtendedFloatingActionButton(
-                    onClick = { form = BudgetForm() },
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text("Agregar") },
-                )
-            }
-        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -133,7 +124,21 @@ fun BudgetsScreen(
                     MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth, viewModel::setMonth)
                 }
             }
+            item { PlanSection() }
             item { BudgetSummaryCard(state.summary, Modifier.padding(horizontal = 16.dp)) }
+            if (state.availableCategories.isNotEmpty()) {
+                item {
+                    OutlinedButton(
+                        onClick = { form = BudgetForm() },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(52.dp),
+                        shape = MaterialTheme.shapes.large,
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Agregar presupuesto por categoría")
+                    }
+                }
+            }
             if (state.items.isEmpty() && !state.isLoading) {
                 item {
                     EmptyState(

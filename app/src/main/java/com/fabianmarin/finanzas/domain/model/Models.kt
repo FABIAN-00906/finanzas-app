@@ -34,3 +34,12 @@ data class CategoryTotal(
     val category: Category,
     val totalCents: Long,
 )
+
+/** Monto que debe alcanzar desde [startDate] hasta [endDate] (ambas incluidas). */
+data class SpendingPlan(
+    val id: Long,
+    val name: String,
+    val amountCents: Long,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
+)
