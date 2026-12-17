@@ -11,7 +11,7 @@
 ## Probar en el celular
 
 1. Entra a **Releases** del repositorio desde el navegador del celular con tu cuenta de GitHub.
-2. Descarga `Finanzas-vista-previa.apk`.
+2. Descarga `Rendi-vista-previa.apk`.
 3. Ábrelo y acepta instalar aplicaciones de esta fuente.
 
 Todas las vistas previas se firman con la misma llave (`keystore/preview.jks`), así que cada nueva versión se instala encima de la anterior y **conserva los datos**. El `versionCode` aumenta automáticamente con el número de ejecución del flujo.
@@ -19,7 +19,7 @@ Todas las vistas previas se firman con la misma llave (`keystore/preview.jks`), 
 ## Publicar una versión estable
 
 1. En `develop`, actualiza `versionName` en `app/build.gradle.kts` y agrega la sección nueva en `CHANGELOG.md`.
-2. Abre un *pull request* de `develop` hacia `main` titulado `release: Finanzas vX.Y.Z`.
+2. Abre un *pull request* de `develop` hacia `main` titulado `release: Rendi vX.Y.Z`.
 3. Al unirlo, el flujo **Release** crea la etiqueta `vX.Y.Z` y publica el APK automáticamente.
 
 ## Firma para Google Play

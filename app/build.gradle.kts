@@ -25,7 +25,7 @@ android {
         targetSdk = 36
         // En CI se usa el número de ejecución para que cada vista previa sea una versión mayor.
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
-        versionName = "1.0.0"
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

@@ -1,6 +1,6 @@
 # Arquitectura
 
-Finanzas sigue el patrón **MVVM** (Model–View–ViewModel) con **flujo de datos unidireccional**, la arquitectura recomendada por Google para aplicaciones Android modernas.
+Rendi sigue el patrón **MVVM** (Model–View–ViewModel) con **flujo de datos unidireccional**, la arquitectura recomendada por Google para aplicaciones Android modernas.
 
 ```
 ┌──────────────┐   eventos    ┌──────────────┐   llamadas   ┌──────────────┐   SQL    ┌──────────┐
@@ -12,18 +12,22 @@ Finanzas sigue el patrón **MVVM** (Model–View–ViewModel) con **flujo de dat
 ## Capas
 
 ### 1. Datos (`data`)
-- **`data/local`**: base de datos Room (`FinanzasDatabase`), entidades (`CategoryEntity`, `TransactionEntity`, `BudgetEntity`) y DAOs. Las consultas devuelven `Flow`, así la interfaz se actualiza sola cuando cambian los datos.
+- **`data/local`**: base de datos Room (`FinanzasDatabase`), entidades (`CategoryEntity`, `TransactionEntity`, `BudgetEntity`, `SpendingPlanEntity`) y DAOs. Las consultas devuelven `Flow`, así la interfaz se actualiza sola cuando cambian los datos.
+- **`data/preferences`**: `UserPreferencesRepository` guarda el nombre y el tema (claro, oscuro o automático) en `SharedPreferences` y los expone como `StateFlow`.
 - **`data/repository`**: repositorios que convierten entidades en modelos de dominio y ofrecen operaciones de alto nivel (por ejemplo, *copiar presupuestos del mes anterior*).
 
 ### 2. Dominio (`domain`)
 Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que se prueba con pruebas unitarias rápidas:
 - `BudgetCalculator`: cruza presupuestos con gastos y calcula avance, estado y resumen mensual.
+- `PlanCalculator`: avance del plan "que rinda la plata": días restantes, cuánto puedes gastar hoy, fecha en que se acabaría la plata al ritmo actual y estado.
+- `RecapCalculator`: arma el informe del recap (totales, categoría estrella, comparación con el periodo anterior, gastos hormiga) y elige hasta tres consejos con reglas simples.
 - `StatisticsCalculator`: totales, tasa de ahorro, distribución por categoría, historial de 6 meses, promedio diario y mayor gasto.
 
 ### 3. Presentación (`ui`)
 - Cada pantalla tiene un **ViewModel** que expone un único `StateFlow<UiState>` y funciones para los eventos del usuario.
 - Las pantallas son funciones `@Composable` sin estado de negocio: solo dibujan el estado y envían eventos.
 - `AppViewModelProvider` crea los ViewModels inyectando los repositorios.
+- El tema anima los colores (`animateColorAsState`) al cambiar entre claro y oscuro, y `components/Animations.kt` reúne las animaciones reutilizables (entrada escalonada, botones con rebote y montos que cuentan).
 - `components/Charts.kt` contiene los gráficos (anillo de progreso, dona y barras agrupadas) dibujados con `Canvas`, sin librerías externas.
 
 ### Inyección de dependencias
