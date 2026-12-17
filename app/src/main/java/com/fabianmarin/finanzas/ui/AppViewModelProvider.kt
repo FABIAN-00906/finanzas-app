@@ -17,7 +17,7 @@ object AppViewModelProvider {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             val container = finanzasApp().container
-            HomeViewModel(container.transactionRepository)
+            HomeViewModel(container.transactionRepository, container.userPreferencesRepository)
         }
         initializer {
             TransactionsViewModel(finanzasApp().container.transactionRepository)

@@ -1,0 +1,40 @@
+package com.fabianmarin.finanzas.ui.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.fabianmarin.finanzas.R
+
+val RendiBrandGradient = listOf(Color(0xFF7C3AED), Color(0xFFC026D3), Color(0xFFF97316))
+
+/** Logo de Rendi: el mismo diseño del ícono de la app. */
+@Composable
+fun RendiLogo(modifier: Modifier = Modifier, size: Dp = 72.dp) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.3f))
+            .background(Brush.linearGradient(RendiBrandGradient)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = "Logo de Rendi",
+            // El vector tiene márgenes de ícono adaptativo; se amplía para llenar la tarjeta.
+            modifier = Modifier.fillMaxSize().scale(1.45f),
+        )
+    }
+}

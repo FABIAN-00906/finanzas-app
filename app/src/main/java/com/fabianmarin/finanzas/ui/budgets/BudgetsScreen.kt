@@ -130,7 +130,7 @@ fun BudgetsScreen(
         ) {
             item {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth)
+                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth, viewModel::setMonth)
                 }
             }
             item { BudgetSummaryCard(state.summary, Modifier.padding(horizontal = 16.dp)) }

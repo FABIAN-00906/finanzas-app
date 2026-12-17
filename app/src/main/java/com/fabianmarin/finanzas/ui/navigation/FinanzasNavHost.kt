@@ -1,5 +1,11 @@
 package com.fabianmarin.finanzas.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -34,6 +40,10 @@ fun FinanzasNavHost(
         navController = navController,
         startDestination = Routes.HOME,
         modifier = modifier,
+        enterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
+        exitTransition = { fadeOut(tween(200)) },
+        popEnterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
+        popExitTransition = { fadeOut(tween(200)) },
     ) {
         composable(Routes.HOME) {
             HomeScreen(
@@ -63,6 +73,8 @@ fun FinanzasNavHost(
                     defaultValue = ""
                 },
             ),
+            enterTransition = { slideInVertically(tween(380)) { it / 3 } + fadeIn(tween(380)) },
+            popExitTransition = { slideOutVertically(tween(300)) { it / 3 } + fadeOut(tween(300)) },
         ) {
             TransactionEditorScreen(
                 onClose = {
