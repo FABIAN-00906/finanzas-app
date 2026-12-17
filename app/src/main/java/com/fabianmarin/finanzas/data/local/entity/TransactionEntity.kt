@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import kotlinx.serialization.Serializable
 
 @Entity(
     tableName = "transactions",
@@ -25,6 +26,7 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
     ],
     indices = [Index("category_id"), Index("epoch_day"), Index("account_id")],
 )
+@Serializable
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "amount_cents") val amountCents: Long,

@@ -1,6 +1,8 @@
 package com.fabianmarin.finanzas.di
 
 import android.content.Context
+import com.fabianmarin.finanzas.data.backup.BackupRepository
+import com.fabianmarin.finanzas.data.backup.DocumentFiles
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
 import com.fabianmarin.finanzas.data.repository.AccountRepository
@@ -37,6 +39,8 @@ class AppContainer(context: Context) {
     }
     val recurringTransactionRepository by lazy { RecurringTransactionRepository(database) }
     val savingsGoalRepository by lazy { SavingsGoalRepository(database.savingsGoalDao()) }
+    val backupRepository by lazy { BackupRepository(database) }
+    val documentFiles by lazy { DocumentFiles(appContext.contentResolver) }
     val userPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
     val undoManager by lazy { UndoManager(applicationScope) }
 }

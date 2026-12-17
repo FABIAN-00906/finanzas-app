@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.fabianmarin.finanzas.FinanzasApp
 import com.fabianmarin.finanzas.ui.accounts.AccountsViewModel
+import com.fabianmarin.finanzas.ui.backup.BackupViewModel
 import com.fabianmarin.finanzas.ui.budgets.BudgetsViewModel
 import com.fabianmarin.finanzas.ui.categories.CategoriesViewModel
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorViewModel
@@ -74,6 +75,10 @@ object AppViewModelProvider {
         initializer {
             val container = finanzasApp().container
             RecurringViewModel(container.recurringTransactionRepository, container.categoryRepository, container.accountRepository)
+        }
+        initializer {
+            val container = finanzasApp().container
+            BackupViewModel(container.backupRepository, container.documentFiles)
         }
         initializer {
             GoalsViewModel(finanzasApp().container.savingsGoalRepository)

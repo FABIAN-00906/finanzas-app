@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.fabianmarin.finanzas.data.local.dao.AccountDao
+import com.fabianmarin.finanzas.data.local.dao.BackupDao
 import com.fabianmarin.finanzas.data.local.dao.BudgetDao
 import com.fabianmarin.finanzas.data.local.dao.CategoryDao
 import com.fabianmarin.finanzas.data.local.dao.RecurringTransactionDao
@@ -50,6 +51,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
     abstract fun recurringTransactionDao(): RecurringTransactionDao
     abstract fun savingsGoalDao(): SavingsGoalDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val VERSION = 7
