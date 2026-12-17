@@ -1,0 +1,21 @@
+package com.fabianmarin.finanzas.notifications
+
+import java.time.Duration
+import java.time.LocalDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ReminderSchedulerTest {
+
+    @Test
+    fun `antes de las 8 se programa para hoy`() {
+        val delay = ReminderScheduler.delayUntilNextRun(LocalDateTime.of(2026, 12, 17, 6, 30))
+        assertEquals(Duration.ofMinutes(90), delay)
+    }
+
+    @Test
+    fun `despues de las 8 se programa para manana`() {
+        val delay = ReminderScheduler.delayUntilNextRun(LocalDateTime.of(2026, 12, 17, 13, 0))
+        assertEquals(Duration.ofHours(19), delay)
+    }
+}
