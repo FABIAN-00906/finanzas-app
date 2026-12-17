@@ -6,7 +6,7 @@
 |-------|-------------------|----------|
 | `Android CI` | Cada *push* a `main`/`develop` y cada *pull request* | Pruebas unitarias, Android Lint y APK de depuración (artefacto descargable). |
 | `Vista previa` | Cada cambio que llega a `develop` | Compila el APK optimizado y lo publica en el pre-release **vista-previa**. |
-| `Release` | Al crear una etiqueta `vX.Y.Z` | Ejecuta pruebas, compila y publica la versión estable con el `CHANGELOG`. |
+| `Release` | Cada actualización de `main` | Si la versión de `versionName` no está publicada, ejecuta pruebas, crea la etiqueta `vX.Y.Z` y publica el APK con el `CHANGELOG`. |
 
 ## Probar en el celular
 
@@ -18,14 +18,9 @@ Todas las vistas previas se firman con la misma llave (`keystore/preview.jks`), 
 
 ## Publicar una versión estable
 
-```bash
-git checkout main
-git merge --no-ff develop
-git tag -a v1.1.0 -m "Finanzas 1.1.0"
-git push origin main --tags
-```
-
-Actualiza antes `versionName` en `app/build.gradle.kts` y el `CHANGELOG.md`.
+1. En `develop`, actualiza `versionName` en `app/build.gradle.kts` y agrega la sección nueva en `CHANGELOG.md`.
+2. Abre un *pull request* de `develop` hacia `main` titulado `release: Finanzas vX.Y.Z`.
+3. Al unirlo, el flujo **Release** crea la etiqueta `vX.Y.Z` y publica el APK automáticamente.
 
 ## Firma para Google Play
 

@@ -1,9 +1,11 @@
 name: Release
 
-# Publica una versión estable cuando se crea una etiqueta vX.Y.Z.
+# Cada vez que main se actualiza, publica la versión indicada en versionName
+# (app/build.gradle.kts) si su etiqueta vX.Y.Z todavía no existe.
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,26 +19,47 @@ jobs:
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Leer versión
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          if gh release view "v${VERSION}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "La versión v${VERSION} ya está publicada."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Configurar JDK 17
+        if: steps.version.outputs.exists == 'false'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Configurar Gradle
+        if: steps.version.outputs.exists == 'false'
         uses: gradle/actions/setup-gradle@v4
 
       - name: Pruebas y compilación
+        if: steps.version.outputs.exists == 'false'
         run: ./gradlew testDebugUnitTest assembleRelease -PversionCode=${{ github.run_number }}
 
-      - name: Preparar archivo
-        run: cp app/build/outputs/apk/release/app-release.apk "Finanzas-${GITHUB_REF_NAME}.apk"
-
       - name: Crear release
+        if: steps.version.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" "Finanzas-${GITHUB_REF_NAME}.apk" \
-            --title "Finanzas ${GITHUB_REF_NAME}" \
-            --notes-file CHANGELOG.md
+          cp app/build/outputs/apk/release/app-release.apk "Finanzas-${TAG}.apk"
+          gh release create "${TAG}" "Finanzas-${TAG}.apk" \
+            --target "${GITHUB_SHA}" \
+            --title "Finanzas ${TAG}" \
+            --notes-file CHANGELOG.md \
+            --latest
