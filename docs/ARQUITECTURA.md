@@ -12,8 +12,9 @@ Rendi sigue el patrón **MVVM** (Model–View–ViewModel) con **flujo de datos 
 ## Capas
 
 ### 1. Datos (`data`)
-- **`data/local`**: base de datos Room (`FinanzasDatabase`), entidades (`CategoryEntity`, `TransactionEntity`, `BudgetEntity`, `SpendingPlanEntity`) y DAOs. Las consultas devuelven `Flow`, así la interfaz se actualiza sola cuando cambian los datos.
-- **`data/preferences`**: `UserPreferencesRepository` guarda el nombre y el tema (claro, oscuro o automático) en `SharedPreferences` y los expone como `StateFlow`.
+- **`data/local`**: base de datos Room (`FinanzasDatabase`), entidades (categorías, movimientos, presupuestos, planes, pagos, cuentas, transferencias, movimientos fijos y metas) y DAOs. Las consultas devuelven `Flow`, así la interfaz se actualiza sola cuando cambian los datos.
+- **`data/preferences`**: `UserPreferencesRepository` guarda nombre, tema, recordatorios y bloqueo en **DataStore** y los expone como `Flow`/`StateFlow`. La primera vez copia lo que había en `SharedPreferences` (versiones 1.0 a 1.2).
+- **`data/backup`**: `BackupRepository` exporta y restaura todo en JSON (kotlinx-serialization) dentro de una transacción, y `TransactionsCsv` arma el CSV para Excel.
 - **`data/repository`**: repositorios que convierten entidades en modelos de dominio y ofrecen operaciones de alto nivel (por ejemplo, *copiar presupuestos del mes anterior*).
 
 ### 2. Dominio (`domain`)
@@ -23,14 +24,27 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - `RecapCalculator`: arma el informe del recap (totales, categoría estrella, comparación con el periodo anterior, gastos hormiga) y elige hasta tres consejos con reglas simples.
 - `PaymentScheduleCalculator`: ordena los pagos agendados, proyecta las repeticiones de los próximos 30 días y reparte la plata disponible entre ellos para decir cuáles se cubren y cuánto falta.
 - `ReminderComposer`: decide qué avisos enviar cada día y con qué texto.
-- `StatisticsCalculator`: totales, tasa de ahorro, distribución por categoría, historial de 6 meses, promedio diario y mayor gasto.
+- `StatisticsCalculator`: totales, tasa de ahorro, distribución por categoría, historial de 6 meses, promedio diario y mayor gasto. `SpendingCalendarCalculator` arma el calendario de gastos y `DonutGeometry` traduce un toque en la dona a su categoría.
+- `RecurringScheduler`: qué fechas de un movimiento fijo quedan pendientes y cuál es la siguiente.
+- `GoalCalculator`: avance de una meta, estado (a tiempo, atrasada, vencida) y cuánto ahorrar al mes.
+- `AppLock`: cuándo pedir la huella (al abrir y al volver tras 30 segundos en segundo plano).
+- `WidgetSummaryComposer`: el texto que muestra el widget.
 
 ### 3. Presentación (`ui`)
 - Cada pantalla tiene un **ViewModel** que expone un único `StateFlow<UiState>` y funciones para los eventos del usuario.
 - Las pantallas son funciones `@Composable` sin estado de negocio: solo dibujan el estado y envían eventos.
 - Los ViewModels llevan `@HiltViewModel` y las pantallas los obtienen con `hiltViewModel()`.
 - El tema anima los colores (`animateColorAsState`) al cambiar entre claro y oscuro, y `components/Animations.kt` reúne las animaciones reutilizables (entrada escalonada, botones con rebote y montos que cuentan).
-- `components/Charts.kt` contiene los gráficos (anillo de progreso, dona y barras agrupadas) dibujados con `Canvas`, sin librerías externas.
+- `components/Charts.kt` contiene los gráficos (anillo de progreso, dona y barras agrupadas) dibujados con `Canvas`, sin librerías externas; la dona y las barras responden al toque.
+- `undo/UndoManager` centraliza los avisos de **Deshacer**: la acción vive en el scope de la app, así funciona aunque la pantalla que la creó ya se haya cerrado.
+- `lock/LockScreen` tapa la app con el diálogo de huella de `biometric-compose` mientras `AppLock` diga que está bloqueada.
+
+### Widget (`widget`)
+- `RendiWidget` usa **Jetpack Glance** con los mismos colores de la app y abre el gasto rápido con el enlace `rendi://gasto-rapido`.
+- `WidgetUpdater` lo redibuja cada vez que cambian los datos.
+
+### Rendimiento
+- El módulo `baselineprofile` recorre las pantallas principales y genera el **Baseline Profile** con Macrobenchmark; el workflow `baseline-profile.yml` lo corre en un emulador. `profileinstaller` lo instala aunque el APK no venga de Google Play.
 
 ### Notificaciones (`notifications`)
 - `ReminderScheduler` programa con **WorkManager** un trabajo periódico diario a las 8 a. m. (`enqueueUniquePeriodicWork` con `KEEP`), que sobrevive a reinicios del celular.
@@ -54,3 +68,7 @@ Se usa **Hilt** (Dagger 2.61). Repositorios y loaders tienen `@Inject` en su con
 | Presupuesto **único por categoría y mes** | Índice único `(category_id, year_month)`; editar reemplaza el valor. |
 | Gráficos con **Canvas** | Control total del diseño, animaciones propias y cero dependencias extra. |
 | `minSdk 26` | Permite usar `java.time` sin *desugaring* y cubre la gran mayoría de dispositivos activos. |
+| **Hilt** en lugar del contenedor manual | Con 14 ViewModels y varios repositorios, Hilt valida el grafo al compilar y quita la fábrica de ViewModels escrita a mano. |
+| **DataStore** en lugar de `SharedPreferences` | Lecturas asíncronas sin bloquear el hilo principal y escrituras seguras ante cierres. |
+| Respaldo con **reemplazo total en una transacción** | Restaurar a medias dejaría saldos incoherentes; si algo falla, no cambia nada. |
+| Sin Detekt | Su versión estable (1.23.8) no soporta Kotlin 2.5 y la 2.0 sigue en alfa; ktlint y Android Lint cubren el análisis. |
