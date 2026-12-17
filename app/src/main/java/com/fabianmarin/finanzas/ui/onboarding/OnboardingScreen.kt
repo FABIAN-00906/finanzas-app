@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.ui.components.RendiLogo
 import com.fabianmarin.finanzas.ui.components.enterAnimation
+import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 
 /** Primera pantalla de la app: presenta Rendi y pregunta el nombre del usuario. */
 @Composable
@@ -121,9 +122,9 @@ fun OnboardingScreen(onFinish: (String) -> Unit) {
                 modifier = Modifier.enterAnimation(2),
             )
             Spacer(Modifier.height(28.dp))
-            Feature(Icons.Filled.Bolt, "Gastos en segundos", "Un toque y listo, sin complicarte.", Color(0xFFF97316), 3)
-            Feature(Icons.Filled.Savings, "Que la plata rinda", "Te decimos cuánto puedes gastar por día.", Color(0xFF7C3AED), 4)
-            Feature(Icons.Filled.AutoAwesome, "Recaps con consejos", "Repasa tus gastos en tarjetas.", Color(0xFFC026D3), 5)
+            Feature(Icons.Filled.Bolt, "Gastos en segundos", "Un toque y listo, sin complicarte.", MaterialTheme.colorScheme.primary, 3)
+            Feature(Icons.Filled.Savings, "Que la plata rinda", "Te decimos cuánto puedes gastar por día.", FinanzasTheme.colors.income, 4)
+            Feature(Icons.Filled.AutoAwesome, "Recaps con consejos", "Repasa tus gastos en tarjetas.", MaterialTheme.colorScheme.tertiary, 5)
             Spacer(Modifier.height(28.dp))
             OutlinedTextField(
                 value = name,

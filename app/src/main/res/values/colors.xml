@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand_primary">#6D28D9</color>
-    <color name="splash_background">#7C3AED</color>
-    <color name="window_background">#F7F5FF</color>
-    <color name="window_background_night">#0F0B1A</color>
+    <color name="brand_primary">#4F46E5</color>
+    <color name="splash_background">#4338CA</color>
+    <color name="window_background">#F8FAFC</color>
+    <color name="window_background_night">#0B1120</color>
 </resources>

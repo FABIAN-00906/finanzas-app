@@ -30,7 +30,7 @@ import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 /** Tarjeta del inicio que abre el recap del día o del mes. */
 @Composable
 fun RecapEntry(onOpenRecap: (RecapPeriod) -> Unit, modifier: Modifier = Modifier) {
-    val gradients = FinanzasTheme.colors.accentGradients
+    val gradients = FinanzasTheme.colors.brandGradients
     Column(
         modifier = modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)

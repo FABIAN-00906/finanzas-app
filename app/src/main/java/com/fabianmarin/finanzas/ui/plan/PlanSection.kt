@@ -26,8 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -37,8 +35,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,13 +55,12 @@ import com.fabianmarin.finanzas.domain.plan.PlanProgress
 import com.fabianmarin.finanzas.domain.plan.PlanStatus
 import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
+import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlin.math.abs
 
 /** Tarjeta del plan "que rinda la plata": invita a crearlo o muestra cómo va. */
@@ -111,29 +106,29 @@ fun PlanSection(
 
 @Composable
 private fun CreatePlanCard(onClick: () -> Unit) {
-    val gradient = FinanzasTheme.colors.accentGradients[3]
+    val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .bouncyClickable(onClick = onClick)
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(gradient))
+            .background(colors.primaryContainer)
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)),
+            Modifier.size(48.dp).clip(CircleShape).background(colors.primary),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.Savings, contentDescription = null, tint = Color.White)
+            Icon(Icons.Filled.Savings, contentDescription = null, tint = colors.onPrimary)
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text("¿Tu plata tiene que rendir?", style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text("¿Tu plata tiene que rendir?", style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer)
             Text(
                 "Dinos cuánto tienes y hasta cuándo, y te decimos cuánto puedes gastar cada día.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.9f),
+                color = colors.onPrimaryContainer.copy(alpha = 0.8f),
             )
         }
     }
@@ -159,7 +154,7 @@ private fun ActivePlanCard(progress: PlanProgress, onClick: () -> Unit) {
             .fillMaxWidth()
             .bouncyClickable(onClick = onClick)
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.accentGradients[1]))
+            .background(Brush.linearGradient(FinanzasTheme.colors.brandGradients[1]))
             .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -346,22 +341,6 @@ private fun PlanSheet(
     }
 
     if (pickDate) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = start.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                    }
-                    pickDate = false
-                }) { Text("Aceptar") }
-            },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Cancelar") } },
-        ) {
-            DatePicker(state = pickerState)
-        }
+        LocalDatePickerDialog(initialDate = start, onDismiss = { pickDate = false }, onDateSelected = { start = it })
     }
 }

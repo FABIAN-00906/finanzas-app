@@ -14,10 +14,14 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
+import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
+import com.fabianmarin.finanzas.ui.payments.PaymentsScreen
+import com.fabianmarin.finanzas.ui.payments.UpcomingPaymentsCard
 import com.fabianmarin.finanzas.ui.plan.PlanSection
 import com.fabianmarin.finanzas.ui.recap.RecapEntry
 import com.fabianmarin.finanzas.ui.recap.RecapScreen
@@ -49,13 +53,14 @@ fun FinanzasNavHost(
         popEnterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
         popExitTransition = { fadeOut(tween(200)) },
     ) {
-        composable(Routes.HOME) {
+        composable(Routes.HOME, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_HOME })) {
             HomeScreen(
                 onAddTransaction = { type -> openEditor(null, type.name) },
                 onOpenTransaction = { id -> openEditor(id, null) },
                 onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
                 planSection = { PlanSection() },
                 recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
+                upcomingPayments = { UpcomingPaymentsCard(onOpenPayments = { openTab(Routes.PAYMENTS) }) },
                 budgetSummary = { BudgetHomeSummary(onOpenBudgets = { openTab(Routes.BUDGETS) }) },
             )
         }
@@ -64,6 +69,9 @@ fun FinanzasNavHost(
                 onAddTransaction = { openEditor(null, null) },
                 onOpenTransaction = { id -> openEditor(id, null) },
             )
+        }
+        composable(Routes.PAYMENTS, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_PAYMENTS })) {
+            PaymentsScreen()
         }
         composable(Routes.BUDGETS) { BudgetsScreen() }
         composable(Routes.STATISTICS) { StatisticsScreen() }

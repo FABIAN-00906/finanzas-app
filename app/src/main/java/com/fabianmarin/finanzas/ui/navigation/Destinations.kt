@@ -4,9 +4,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -21,18 +23,20 @@ enum class TopLevelDestination(
     HOME(Routes.HOME, "Inicio", Icons.Filled.Home, Icons.Outlined.Home),
     TRANSACTIONS(
         Routes.TRANSACTIONS,
-        "Movimientos",
+        "Historial",
         Icons.AutoMirrored.Filled.ReceiptLong,
         Icons.AutoMirrored.Outlined.ReceiptLong,
     ),
-    BUDGETS(Routes.BUDGETS, "Presupuestos", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet),
-    STATISTICS(Routes.STATISTICS, "Estadísticas", Icons.Filled.Insights, Icons.Outlined.Insights),
+    PAYMENTS(Routes.PAYMENTS, "Pagos", Icons.Filled.Event, Icons.Outlined.Event),
+    BUDGETS(Routes.BUDGETS, "Presupuesto", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet),
+    STATISTICS(Routes.STATISTICS, "Análisis", Icons.Filled.Insights, Icons.Outlined.Insights),
 }
 
 object Routes {
     const val HOME = "home"
     const val TRANSACTIONS = "transactions"
     const val BUDGETS = "budgets"
+    const val PAYMENTS = "payments"
     const val STATISTICS = "statistics"
 
     const val ARG_TRANSACTION_ID = "transactionId"

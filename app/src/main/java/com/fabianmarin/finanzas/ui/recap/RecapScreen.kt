@@ -55,7 +55,10 @@ import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.enterAnimation
+import com.fabianmarin.finanzas.ui.theme.DarkSystemBarsWhileVisible
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
+import com.fabianmarin.finanzas.ui.theme.Slate100
+import com.fabianmarin.finanzas.ui.theme.Slate50
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
 import kotlin.math.abs
@@ -72,7 +75,8 @@ fun RecapScreen(
     viewModel: RecapViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val report by viewModel.report.collectAsStateWithLifecycle()
-    val gradients = FinanzasTheme.colors.accentGradients
+    DarkSystemBarsWhileVisible()
+    val gradients = FinanzasTheme.colors.brandGradients
 
     Box(
         modifier = Modifier
@@ -369,7 +373,7 @@ private fun FinalReportCard(report: RecapReport, onClose: () -> Unit) = CardColu
     Spacer(Modifier.height(4.dp))
     Button(
         onClick = onClose,
-        colors = ButtonDefaults.buttonColors(containerColor = OnCard, contentColor = Color(0xFF1F1235)),
+        colors = ButtonDefaults.buttonColors(containerColor = OnCard, contentColor = Slate100),
         modifier = Modifier.enterAnimation(report.advice.size + 2),
     ) {
         Text("¡Listo!", fontWeight = FontWeight.Bold)
@@ -398,8 +402,8 @@ private fun AdviceItem(advice: Advice, index: Int) {
         Text(advice.emoji, style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(advice.title, style = MaterialTheme.typography.titleSmall, color = Color(0xFF1F1235), fontWeight = FontWeight.Bold)
-            Text(advice.message, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4B4363))
+            Text(advice.title, style = MaterialTheme.typography.titleSmall, color = Slate100, fontWeight = FontWeight.Bold)
+            Text(advice.message, style = MaterialTheme.typography.bodyMedium, color = Slate50)
         }
     }
 }

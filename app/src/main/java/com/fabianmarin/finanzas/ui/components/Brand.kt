@@ -12,13 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.R
+import com.fabianmarin.finanzas.ui.theme.Indigo30
+import com.fabianmarin.finanzas.ui.theme.Indigo60
 
-val RendiBrandGradient = listOf(Color(0xFF7C3AED), Color(0xFFC026D3), Color(0xFFF97316))
+/** Degradado fijo de la marca (logo y botón de gasto rápido); no cambia con el tema. */
+val RendiBrandGradient = listOf(Indigo60, Indigo30)
 
 /** Logo de Rendi: el mismo diseño del ícono de la app. */
 @Composable

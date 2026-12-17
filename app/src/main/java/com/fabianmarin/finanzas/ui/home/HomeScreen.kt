@@ -90,6 +90,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
     planSection: @Composable () -> Unit = {},
     recapEntry: @Composable () -> Unit = {},
+    upcomingPayments: @Composable () -> Unit = {},
     budgetSummary: @Composable () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -165,6 +166,7 @@ fun HomeScreen(
                 }
             }
             item { Box(Modifier.enterAnimation(2)) { planSection() } }
+            item { Box(Modifier.enterAnimation(3)) { upcomingPayments() } }
             item { Box(Modifier.enterAnimation(3)) { recapEntry() } }
             item { Box(Modifier.enterAnimation(4)) { budgetSummary() } }
             if (state.topExpenses.isNotEmpty()) {
@@ -212,8 +214,10 @@ fun HomeScreen(
         SettingsSheet(
             userName = state.userName,
             themeMode = state.themeMode,
+            notificationsEnabled = state.notificationsEnabled,
             onNameChange = viewModel::setUserName,
             onThemeModeChange = viewModel::setThemeMode,
+            onNotificationsChange = viewModel::setNotificationsEnabled,
             onDismiss = { showSettings = false },
         )
     }
