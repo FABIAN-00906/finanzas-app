@@ -47,6 +47,18 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew :app:generateBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=BaselineProfile --stacktrace
 
+      - name: Mostrar el recorrido fallido
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob("baselineprofile/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for failure in list(case.findall("failure")) + list(case.findall("error")):
+                      print(f"PRUEBA FALLIDA: {case.get('classname')}.{case.get('name')}")
+                      print((failure.text or failure.get("message") or "")[:8000])
+          PY
+
       - name: Mostrar el perfil generado
         run: |
           for f in app/src/release/generated/baselineProfiles/*.txt; do
