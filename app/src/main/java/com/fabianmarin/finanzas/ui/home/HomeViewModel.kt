@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val month: YearMonth = YearMonth.now(),
@@ -67,9 +68,15 @@ class HomeViewModel(
 
     fun setMonth(value: YearMonth) = month.update { value }
 
-    fun setThemeMode(mode: ThemeMode) = preferencesRepository.setThemeMode(mode)
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { preferencesRepository.setThemeMode(mode) }
+    }
 
-    fun setUserName(name: String) = preferencesRepository.setUserName(name)
+    fun setUserName(name: String) {
+        viewModelScope.launch { preferencesRepository.setUserName(name) }
+    }
 
-    fun setNotificationsEnabled(enabled: Boolean) = preferencesRepository.setNotificationsEnabled(enabled)
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setNotificationsEnabled(enabled) }
+    }
 }

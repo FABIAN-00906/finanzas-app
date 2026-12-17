@@ -18,7 +18,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val today = LocalDate.now()
         // Los movimientos fijos se registran aunque la app no se abra ese día.
         container.recurringTransactionRepository.applyDue(today)
-        if (!container.userPreferencesRepository.preferences.value.notificationsEnabled) return Result.success()
+        if (!container.userPreferencesRepository.preferences.first().notificationsEnabled) return Result.success()
 
         val transactions = container.transactionRepository
         val payments = container.scheduledPaymentRepository.getPendingUntil(today.plusDays(1))

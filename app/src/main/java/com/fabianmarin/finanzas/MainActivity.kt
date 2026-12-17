@@ -13,16 +13,17 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.fabianmarin.finanzas.notifications.NotificationPermissionEffect
 import com.fabianmarin.finanzas.ui.FinanzasAppUi
 import com.fabianmarin.finanzas.ui.onboarding.OnboardingScreen
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.widget.RendiWidget
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -30,14 +31,16 @@ class MainActivity : ComponentActivity() {
     private val newIntents = MutableSharedFlow<Intent>(extraBufferCapacity = 1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as FinanzasApp).container
         val preferencesRepository = container.userPreferencesRepository
+        // El splash se queda hasta leer las preferencias, para no mostrar la bienvenida por un instante.
+        splash.setKeepOnScreenCondition { preferencesRepository.state.value == null }
         val openQuickAdd = savedInstanceState == null && intent.isQuickAdd()
         setContent {
-            val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle()
+            val preferences = preferencesRepository.state.collectAsStateWithLifecycle().value ?: return@setContent
             FinanzasTheme(themeMode = preferences.themeMode) {
                 // Surface fija el color de texto por defecto según el fondo, así nunca queda texto negro sobre fondo oscuro.
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -54,7 +57,7 @@ class MainActivity : ComponentActivity() {
                                 openQuickAddOnStart = openQuickAdd,
                             )
                         } else {
-                            OnboardingScreen(onFinish = preferencesRepository::setUserName)
+                            OnboardingScreen(onFinish = { name -> lifecycleScope.launch { preferencesRepository.setUserName(name) } })
                         }
                     }
                 }
