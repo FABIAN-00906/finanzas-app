@@ -58,12 +58,12 @@ class RecurringTransactionRepositoryTest {
             Recurrence.MONTHLY, LocalDate.of(2026, 12, 20),
         )
 
-        // Octubre, noviembre y diciembre del salario; el gimnasio aún no llega.
-        assertEquals(3, recurring.applyDue(LocalDate.of(2026, 12, 17)))
+        // El salario del 30 de octubre y el del 30 de noviembre; el de diciembre y el gimnasio aún no llegan.
+        assertEquals(2, recurring.applyDue(LocalDate.of(2026, 12, 17)))
 
-        assertEquals(6_000_000_00L, accounts.observeTotalBalance().first())
+        assertEquals(4_000_000_00L, accounts.observeTotalBalance().first())
         val salary = recurring.observeAll().first().single { it.name == "Salario" }
-        assertEquals(LocalDate.of(2027, 1, 30), salary.nextDate)
+        assertEquals(LocalDate.of(2026, 12, 30), salary.nextDate)
     }
 
     @Test
