@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-17
+
+### Añadido
+- **Agenda de pagos**: agenda pagos de una vez, semanales o mensuales y mira si tu plata disponible alcanza para cubrirlos y cuánto te falta.
+- Pestaña **Pagos** y tarjeta de próximos pagos en el inicio.
+- Al marcar un pago como pagado se puede registrar como gasto automáticamente.
+- **Notificaciones**: aviso diario a las 8 a. m. de pagos vencidos, de hoy y de mañana, y alerta si el plan va rápido o se acabó. Se pueden apagar en Ajustes.
+
+### Cambiado
+- Nueva paleta índigo y esmeralda en toda la app, el logo y el ícono: menos colores y un look más profesional.
+- La barra de estado (hora, batería) se adapta al modo claro u oscuro elegido en la app, así siempre se lee.
+- Base de datos versión 3 (tabla `scheduled_payments`) con migración que conserva tus datos.
+
 ## [1.1.0] - 2026-12-17
 
 ### Añadido

@@ -23,6 +23,8 @@
 | 🏠 **Inicio** | Saludo con tu nombre, balance del mes, plan activo, acceso al recap, mayores gastos, presupuestos y últimos movimientos. |
 | ⚡ **Gasto rápido** | Botón flotante para registrar un gasto o ingreso en segundos: monto, categoría y listo. |
 | 🎯 **Plan "que rinda"** | Me dieron $ 1.000.000 y me tienen que durar un mes: Rendi calcula cuánto puedes gastar hoy, cuántos días te quedan y si vas bien, con cuidado o pasado. |
+| 📅 **Agenda de pagos** | Agenda el arriendo, servicios o cuotas (una vez, cada semana o cada mes). Rendi compara con tu plata disponible y te dice qué alcanzas a cubrir y cuánto te falta. |
+| 🔔 **Recordatorios** | Cada día a las 8 a. m. te avisa los pagos vencidos, de hoy y de mañana, y si tu plan va rápido. |
 | ✨ **Recap** | Repasa los gastos del día o del mes en cartitas que se deslizan, con tu categoría estrella, comparación con el periodo anterior, informe final y consejos. |
 | 🧾 **Movimientos** | Consultar los movimientos del mes agrupados por día, buscar por nota o categoría y filtrar por ingresos o gastos. Crear, editar y eliminar movimientos. |
 | 👛 **Presupuestos** | Definir un límite mensual por categoría, ver cuánto llevas gastado, recibir alertas visuales (En orden / Cuidado / Excedido) y copiar los presupuestos del mes anterior. |
@@ -32,6 +34,7 @@ Además:
 
 - 👋 Bienvenida que te pregunta tu nombre la primera vez.
 - 📅 Selector de mes y año: toca el mes y elige cualquiera.
+- 🎨 Paleta índigo y esmeralda, sobria y consistente en toda la app.
 - 🌙 Modo claro, oscuro o automático, con cambio animado.
 - 🇨🇴 Montos en pesos colombianos y textos en español.
 - 🔒 Todos los datos se guardan **en el dispositivo** (sin cuentas ni servidores).
@@ -54,6 +57,7 @@ Más detalles en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 - **Base de datos:** Room (SQLite) con consultas reactivas `Flow`
 - **Navegación:** Navigation Compose
 - **Asincronía:** Kotlin Coroutines
+- **Tareas en segundo plano:** WorkManager (recordatorios diarios)
 - **Build:** Gradle 9 con catálogo de versiones, AGP 9, KSP
 - **Calidad:** pruebas unitarias JUnit, Android Lint y GitHub Actions
 
@@ -66,16 +70,19 @@ app/src/main/java/com/fabianmarin/finanzas
 │   ├── preferences    # Nombre y tema del usuario
 │   └── repository     # Repositorios que exponen Flows al resto de la app
 ├── di                 # Contenedor de dependencias
+├── notifications      # Canales, permiso y trabajo diario de recordatorios
 ├── domain
 │   ├── model          # Modelos de negocio
 │   ├── budget         # Cálculo del avance de presupuestos
+│   ├── payments       # Agenda de pagos y cobertura con la plata disponible
+│   ├── reminders      # Contenido de las notificaciones
 │   ├── plan           # Cálculo del plan "que rinda la plata"
 │   ├── recap          # Informe y consejos del recap
 │   └── statistics     # Cálculo de estadísticas
 ├── ui
 │   ├── components     # Componentes reutilizables y gráficos
 │   ├── onboarding | home | transactions | editor | budgets
-│   ├── statistics | plan | quickadd | recap | settings
+│   ├── statistics | plan | quickadd | recap | settings | payments
 │   ├── navigation     # Rutas y grafo de navegación
 │   └── theme          # Colores, tipografía y formas
 └── util               # Formato de moneda y fechas
