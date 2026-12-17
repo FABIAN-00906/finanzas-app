@@ -21,6 +21,8 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - `BudgetCalculator`: cruza presupuestos con gastos y calcula avance, estado y resumen mensual.
 - `PlanCalculator`: avance del plan "que rinda la plata": días restantes, cuánto puedes gastar hoy, fecha en que se acabaría la plata al ritmo actual y estado.
 - `RecapCalculator`: arma el informe del recap (totales, categoría estrella, comparación con el periodo anterior, gastos hormiga) y elige hasta tres consejos con reglas simples.
+- `PaymentScheduleCalculator`: ordena los pagos agendados, proyecta las repeticiones de los próximos 30 días y reparte la plata disponible entre ellos para decir cuáles se cubren y cuánto falta.
+- `ReminderComposer`: decide qué avisos enviar cada día y con qué texto.
 - `StatisticsCalculator`: totales, tasa de ahorro, distribución por categoría, historial de 6 meses, promedio diario y mayor gasto.
 
 ### 3. Presentación (`ui`)
@@ -29,6 +31,16 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - `AppViewModelProvider` crea los ViewModels inyectando los repositorios.
 - El tema anima los colores (`animateColorAsState`) al cambiar entre claro y oscuro, y `components/Animations.kt` reúne las animaciones reutilizables (entrada escalonada, botones con rebote y montos que cuentan).
 - `components/Charts.kt` contiene los gráficos (anillo de progreso, dona y barras agrupadas) dibujados con `Canvas`, sin librerías externas.
+
+### Notificaciones (`notifications`)
+- `ReminderScheduler` programa con **WorkManager** un trabajo periódico diario a las 8 a. m. (`enqueueUniquePeriodicWork` con `KEEP`), que sobrevive a reinicios del celular.
+- `ReminderWorker` lee pagos, saldo y plan, arma los avisos con `ReminderComposer` y los publica con `RendiNotifications`.
+- En Android 13+ se pide el permiso `POST_NOTIFICATIONS` una sola vez tras la bienvenida; se puede activar o apagar en Ajustes.
+- Las notificaciones abren la app con enlaces internos (`rendi://pagos`, `rendi://inicio`) que maneja Navigation Compose.
+
+### Tema
+- Paleta de marca: índigo (principal) y esmeralda (acento positivo) sobre neutros pizarra, definida en `ui/theme/Color.kt`.
+- `ui/theme/SystemBars.kt` ajusta los íconos de la barra de estado al modo de la app (no al del sistema).
 
 ### Inyección de dependencias
 Se usa un contenedor manual (`di/AppContainer`) creado en `FinanzasApp`. Para el tamaño actual del proyecto evita la complejidad de Hilt y mantiene una única instancia de la base de datos. Migrar a Hilt más adelante solo requiere cambiar `AppViewModelProvider`.
