@@ -10,8 +10,10 @@ import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.serialization.Serializable
 
 @Entity(tableName = "savings_goals")
+@Serializable
 data class SavingsGoalEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -34,6 +36,7 @@ data class SavingsGoalEntity(
     ],
     indices = [Index("goal_id")],
 )
+@Serializable
 data class GoalContributionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "goal_id") val goalId: Long,

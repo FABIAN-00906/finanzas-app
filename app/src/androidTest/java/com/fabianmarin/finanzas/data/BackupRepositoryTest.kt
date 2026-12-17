@@ -1,0 +1,108 @@
+package com.fabianmarin.finanzas.data
+
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.fabianmarin.finanzas.data.backup.BackupRepository
+import com.fabianmarin.finanzas.data.backup.RestoreResult
+import com.fabianmarin.finanzas.data.local.FinanzasDatabase
+import com.fabianmarin.finanzas.data.repository.AccountRepository
+import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
+import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.domain.model.TransactionType
+import java.time.LocalDate
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class BackupRepositoryTest {
+
+    private lateinit var database: FinanzasDatabase
+    private lateinit var backup: BackupRepository
+    private lateinit var transactions: TransactionRepository
+    private lateinit var accounts: AccountRepository
+    private lateinit var goals: SavingsGoalRepository
+    private val today = LocalDate.of(2026, 12, 17)
+
+    @Before
+    fun setUp() = runBlocking {
+        database = Room.inMemoryDatabaseBuilder(
+            InstrumentationRegistry.getInstrumentation().targetContext,
+            FinanzasDatabase::class.java,
+        ).build()
+        backup = BackupRepository(database) { 0L }
+        transactions = TransactionRepository(database.transactionDao())
+        accounts = AccountRepository(database.accountDao())
+        goals = SavingsGoalRepository(database.savingsGoalDao())
+        CategoryRepository(database.categoryDao()).ensureDefaults()
+        accounts.ensureDefault()
+    }
+
+    @After
+    fun tearDown() = database.close()
+
+    @Test
+    fun restaurarUnaCopiaDejaLosDatosIguales() = runTest {
+        val category = database.backupDao().categories().first { it.type == TransactionType.EXPENSE }.id
+        val account = accounts.defaultAccountId()
+        transactions.save(null, 80_000_00, TransactionType.EXPENSE, category, "Mercado; frutas", today, account)
+        goals.save(null, "Viaje", "travel", 0xFF0EA5E9, 1_000_000_00, today.plusMonths(3))
+        goals.deposit(goals.observeGoals().first().single().id, 100_000_00, today)
+        val json = backup.exportJson()
+
+        // Cambios después de la copia que la restauración debe borrar.
+        transactions.save(null, 5_000_00, TransactionType.EXPENSE, category, "Tinto", today, account)
+        goals.delete(goals.observeGoals().first().single().id)
+
+        assertEquals(RestoreResult.Restored(transactions = 1), backup.restoreJson(json))
+        assertEquals(json, backup.exportJson())
+        assertEquals(100_000_00L, goals.observeTotalSaved().first())
+    }
+
+    @Test
+    fun unArchivoQueNoEsCopiaNoBorraNada() = runTest {
+        val before = backup.exportJson()
+
+        assertEquals(RestoreResult.InvalidFile, backup.restoreJson("hola"))
+        assertEquals(RestoreResult.InvalidFile, backup.restoreJson("""{"app":"otra","schemaVersion":1,"exportedAt":0}"""))
+        assertEquals(before, backup.exportJson())
+    }
+
+    @Test
+    fun unaCopiaConDatosInconsistentesNoCambiaNada() = runTest {
+        val before = backup.exportJson()
+        // Un movimiento que apunta a una categoría que no existe en la copia.
+        val broken = """
+            {"app":"rendi","schemaVersion":${FinanzasDatabase.VERSION},"exportedAt":0,
+             "transactions":[{"id":1,"amountCents":100,"type":"EXPENSE","categoryId":99,"accountId":99,
+             "note":"","epochDay":0,"createdAt":0}]}
+        """.trimIndent()
+
+        assertEquals(RestoreResult.InvalidFile, backup.restoreJson(broken))
+        assertEquals(before, backup.exportJson())
+    }
+
+    @Test
+    fun unaCopiaDeUnaVersionMasNuevaSeRechaza() = runTest {
+        val json = """{"app":"rendi","schemaVersion":${FinanzasDatabase.VERSION + 1},"exportedAt":0}"""
+        assertEquals(RestoreResult.NewerVersion, backup.restoreJson(json))
+        assertTrue(database.backupDao().categories().isNotEmpty())
+    }
+
+    @Test
+    fun elCsvIncluyeLosMovimientosConNombres() = runTest {
+        val category = database.backupDao().categories().first { it.type == TransactionType.EXPENSE }
+        transactions.save(null, 12_500_00, TransactionType.EXPENSE, category.id, "", today, accounts.defaultAccountId())
+
+        val lines = backup.exportCsv().lines()
+        assertEquals("2026-12-17;Gasto;${category.name};Principal;-12500,00;", lines[1])
+    }
+}

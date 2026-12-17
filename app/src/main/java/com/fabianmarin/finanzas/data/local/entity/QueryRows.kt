@@ -52,3 +52,13 @@ data class CategoryUsageRow(
 ) {
     fun toDomain() = CategoryUsage(category.toDomain(), usageCount)
 }
+
+/** Movimiento con nombres de categoría y cuenta, para exportar a CSV. */
+data class CsvTransactionRow(
+    @ColumnInfo(name = "epoch_day") val epochDay: Long,
+    val type: TransactionType,
+    @ColumnInfo(name = "amount_cents") val amountCents: Long,
+    val note: String,
+    @ColumnInfo(name = "category_name") val categoryName: String,
+    @ColumnInfo(name = "account_name") val accountName: String,
+)

@@ -10,6 +10,7 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.payments.ScheduledPayment
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
 
 /** Pago agendado ("tengo que pagar tal día tal cantidad"). */
 @Entity(
@@ -24,6 +25,7 @@ import java.time.LocalDate
     ],
     indices = [Index("category_id"), Index("due_epoch_day")],
 )
+@Serializable
 data class ScheduledPaymentEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,

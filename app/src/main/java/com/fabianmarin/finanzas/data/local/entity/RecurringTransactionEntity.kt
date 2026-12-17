@@ -10,6 +10,7 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.recurring.RecurringTransaction
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
 
 @Entity(
     tableName = "recurring_transactions",
@@ -29,6 +30,7 @@ import java.time.LocalDate
     ],
     indices = [Index("category_id"), Index("account_id"), Index("next_epoch_day")],
 )
+@Serializable
 data class RecurringTransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,

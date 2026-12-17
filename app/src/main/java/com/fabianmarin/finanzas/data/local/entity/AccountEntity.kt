@@ -8,9 +8,11 @@ import androidx.room.PrimaryKey
 import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.accounts.Transfer
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
 
 /** Cuenta o bolsillo donde está la plata (efectivo, Nequi, banco...). */
 @Entity(tableName = "accounts")
+@Serializable
 data class AccountEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -41,6 +43,7 @@ data class AccountEntity(
     ],
     indices = [Index("from_account_id"), Index("to_account_id"), Index("epoch_day")],
 )
+@Serializable
 data class TransferEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "from_account_id") val fromAccountId: Long,
