@@ -1,0 +1,57 @@
+package com.fabianmarin.finanzas.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.domain.model.CategoryTotal
+import com.fabianmarin.finanzas.domain.model.Transaction
+import com.fabianmarin.finanzas.domain.model.TransactionType
+import java.time.YearMonth
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+
+data class HomeUiState(
+    val month: YearMonth = YearMonth.now(),
+    val incomeCents: Long = 0,
+    val expenseCents: Long = 0,
+    val topExpenses: List<CategoryTotal> = emptyList(),
+    val recent: List<Transaction> = emptyList(),
+    val isLoading: Boolean = true,
+) {
+    val balanceCents: Long get() = incomeCents - expenseCents
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModel(
+    private val transactionRepository: TransactionRepository,
+) : ViewModel() {
+
+    private val month = MutableStateFlow(YearMonth.now())
+
+    val uiState: StateFlow<HomeUiState> = month.flatMapLatest { selected ->
+        combine(
+            transactionRepository.observeMonth(selected),
+            transactionRepository.observeTotalsByCategory(TransactionType.EXPENSE, selected),
+            transactionRepository.observeRecent(limit = 5),
+        ) { monthTransactions, expenseTotals, recent ->
+            HomeUiState(
+                month = selected,
+                incomeCents = monthTransactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amountCents },
+                expenseCents = monthTransactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountCents },
+                topExpenses = expenseTotals.take(4),
+                recent = recent,
+                isLoading = false,
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    fun previousMonth() = month.update { it.minusMonths(1) }
+
+    fun nextMonth() = month.update { it.plusMonths(1) }
+}
