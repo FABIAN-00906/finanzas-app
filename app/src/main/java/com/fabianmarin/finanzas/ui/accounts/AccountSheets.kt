@@ -27,7 +27,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +46,7 @@ import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.ColorPicker
 import com.fabianmarin.finanzas.ui.components.IconPicker
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
@@ -82,7 +82,7 @@ fun AccountSheet(
     }
     var error by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -159,7 +159,7 @@ fun TransferSheet(
     var error by remember { mutableStateOf<TransferError?>(null) }
     var pickDate by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberFullSheetState()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
