@@ -1,8 +1,10 @@
 package com.fabianmarin.finanzas.data.local.entity
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.CategoryTotal
+import com.fabianmarin.finanzas.domain.model.CategoryUsage
 import com.fabianmarin.finanzas.domain.model.Transaction
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import java.time.LocalDate
@@ -39,4 +41,12 @@ data class CategoryTotalRow(
     @ColumnInfo(name = "total_cents") val totalCents: Long,
 ) {
     fun toDomain() = CategoryTotal(Category(id, name, iconKey, color, type), totalCents)
+}
+
+/** Categoría con la cantidad de movimientos que la usan. */
+data class CategoryUsageRow(
+    @Embedded val category: CategoryEntity,
+    @ColumnInfo(name = "usage_count") val usageCount: Int,
+) {
+    fun toDomain() = CategoryUsage(category.toDomain(), usageCount)
 }

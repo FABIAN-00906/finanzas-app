@@ -7,11 +7,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.fabianmarin.finanzas.FinanzasApp
 import com.fabianmarin.finanzas.ui.budgets.BudgetsViewModel
+import com.fabianmarin.finanzas.ui.categories.CategoriesViewModel
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorViewModel
 import com.fabianmarin.finanzas.ui.home.HomeViewModel
+import com.fabianmarin.finanzas.ui.payments.PaymentsViewModel
 import com.fabianmarin.finanzas.ui.plan.PlanViewModel
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddViewModel
-import com.fabianmarin.finanzas.ui.payments.PaymentsViewModel
 import com.fabianmarin.finanzas.ui.recap.RecapViewModel
 import com.fabianmarin.finanzas.ui.statistics.StatisticsViewModel
 import com.fabianmarin.finanzas.ui.transactions.TransactionsViewModel
@@ -60,6 +61,9 @@ object AppViewModelProvider {
                 transactionRepository = container.transactionRepository,
                 categoryRepository = container.categoryRepository,
             )
+        }
+        initializer {
+            CategoriesViewModel(finanzasApp().container.categoryRepository)
         }
         initializer {
             RecapViewModel(createSavedStateHandle(), finanzasApp().container.transactionRepository)
