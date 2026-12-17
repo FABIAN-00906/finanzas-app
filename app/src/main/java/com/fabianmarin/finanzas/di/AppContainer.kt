@@ -5,6 +5,7 @@ import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
 import com.fabianmarin.finanzas.data.repository.BudgetRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
 import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 
@@ -20,5 +21,8 @@ class AppContainer(context: Context) {
     val transactionRepository by lazy { TransactionRepository(database.transactionDao()) }
     val budgetRepository by lazy { BudgetRepository(database.budgetDao()) }
     val spendingPlanRepository by lazy { SpendingPlanRepository(database.spendingPlanDao()) }
+    val scheduledPaymentRepository by lazy {
+        ScheduledPaymentRepository(database, transactionRepository)
+    }
     val userPreferencesRepository by lazy { UserPreferencesRepository(appContext) }
 }

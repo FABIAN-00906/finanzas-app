@@ -32,6 +32,9 @@ class TransactionRepository(private val dao: TransactionDao) {
     fun observeSum(type: TransactionType, from: LocalDate, to: LocalDate): Flow<Long> =
         dao.observeSum(type, from.toEpochDay(), to.toEpochDay())
 
+    /** Plata disponible acumulada (ingresos menos gastos de todos los tiempos). */
+    fun observeBalance(): Flow<Long> = dao.observeBalance()
+
     suspend fun getById(id: Long): TransactionEntity? = dao.getById(id)
 
     suspend fun save(
