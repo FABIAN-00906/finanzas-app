@@ -7,6 +7,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
+import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.components.PlaceholderScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
@@ -17,6 +19,13 @@ fun FinanzasNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
 ) {
+    val openTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(Routes.HOME) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
     val openEditor: (Long?, String?) -> Unit = { id, type ->
         navController.navigate(Routes.transactionEditor(id, type))
     }
@@ -30,13 +39,8 @@ fun FinanzasNavHost(
             HomeScreen(
                 onAddTransaction = { type -> openEditor(null, type.name) },
                 onOpenTransaction = { id -> openEditor(id, null) },
-                onSeeAllTransactions = {
-                    navController.navigate(Routes.TRANSACTIONS) {
-                        popUpTo(Routes.HOME) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
+                budgetSummary = { BudgetHomeSummary(onOpenBudgets = { openTab(Routes.BUDGETS) }) },
             )
         }
         composable(Routes.TRANSACTIONS) {
@@ -45,7 +49,7 @@ fun FinanzasNavHost(
                 onOpenTransaction = { id -> openEditor(id, null) },
             )
         }
-        composable(Routes.BUDGETS) { PlaceholderScreen("Presupuestos") }
+        composable(Routes.BUDGETS) { BudgetsScreen() }
         composable(Routes.STATISTICS) { PlaceholderScreen("Estadísticas") }
         composable(
             route = Routes.TRANSACTION_EDITOR,
