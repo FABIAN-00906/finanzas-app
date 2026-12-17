@@ -1,13 +1,8 @@
 package com.fabianmarin.finanzas.ui.categories
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,17 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
@@ -56,8 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -67,6 +57,8 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.ui.AppViewModelProvider
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.CategoryIcons
+import com.fabianmarin.finanzas.ui.components.ColorPicker
+import com.fabianmarin.finanzas.ui.components.IconPicker
 import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 
 /** Administración de categorías: crear, editar, ocultar y borrar las que no se usan. */
@@ -193,7 +185,7 @@ private fun CategoryRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CategorySheet(
     initial: CategoryUsage?,
@@ -235,42 +227,9 @@ private fun CategorySheet(
                 shape = MaterialTheme.shapes.large,
             )
             Text("Ícono", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CategoryIcons.keys.forEach { key ->
-                    val selected = key == iconKey
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(if (selected) Color(color).copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .border(2.dp, if (selected) Color(color) else Color.Transparent, CircleShape)
-                            .clickable { iconKey = key },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            CategoryIcons.forKey(key),
-                            contentDescription = key,
-                            tint = if (selected) Color(color) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                }
-            }
+            IconPicker(keys = CategoryIcons.keys, selected = iconKey, color = color, onSelect = { iconKey = it })
             Text("Color", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CategoryPalette.forEach { option ->
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(Color(option))
-                            .clickable { color = option },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (option == color) Icon(Icons.Filled.Check, contentDescription = "Color elegido", tint = Color.White)
-                    }
-                }
-            }
+            ColorPicker(selected = color, onSelect = { color = it })
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (initial != null && initial.canDelete) {

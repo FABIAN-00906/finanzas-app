@@ -1,13 +1,9 @@
 package com.fabianmarin.finanzas.ui.accounts
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,6 +44,8 @@ import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.accounts.TransferError
 import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryIcons
+import com.fabianmarin.finanzas.ui.components.ColorPicker
+import com.fabianmarin.finanzas.ui.components.IconPicker
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
 import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -68,7 +65,7 @@ fun AccountAvatar(account: Account, modifier: Modifier = Modifier, size: Dp = 44
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSheet(
     initial: Account?,
@@ -125,38 +122,9 @@ fun AccountSheet(
                 shape = MaterialTheme.shapes.large,
             )
             Text("Ícono", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccountIcons.forEach { key ->
-                    val selected = key == iconKey
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(if (selected) Color(color).copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .border(2.dp, if (selected) Color(color) else Color.Transparent, CircleShape)
-                            .clickable { iconKey = key },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            CategoryIcons.forKey(key),
-                            contentDescription = key,
-                            tint = if (selected) Color(color) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                }
-            }
+            IconPicker(keys = AccountIcons, selected = iconKey, color = color, onSelect = { iconKey = it })
             Text("Color", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CategoryPalette.forEach { option ->
-                    Box(
-                        modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(option)).clickable { color = option },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (option == color) Icon(Icons.Filled.Check, contentDescription = "Color elegido", tint = Color.White)
-                    }
-                }
-            }
+            ColorPicker(selected = color, onSelect = { color = it })
             Spacer(Modifier.height(4.dp))
             if (initial != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
