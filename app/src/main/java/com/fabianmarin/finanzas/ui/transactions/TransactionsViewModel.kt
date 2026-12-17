@@ -83,6 +83,8 @@ class TransactionsViewModel(
 
     fun nextMonth() = month.update { it.plusMonths(1) }
 
+    fun setMonth(value: YearMonth) = month.update { value }
+
     fun setFilter(value: TransactionFilter) = filter.update { value }
 
     fun setQuery(value: String) = query.update { value }

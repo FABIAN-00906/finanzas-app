@@ -1,5 +1,12 @@
 package com.fabianmarin.finanzas.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -11,6 +18,9 @@ import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
+import com.fabianmarin.finanzas.ui.plan.PlanSection
+import com.fabianmarin.finanzas.ui.recap.RecapEntry
+import com.fabianmarin.finanzas.ui.recap.RecapScreen
 import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 
@@ -34,12 +44,18 @@ fun FinanzasNavHost(
         navController = navController,
         startDestination = Routes.HOME,
         modifier = modifier,
+        enterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
+        exitTransition = { fadeOut(tween(200)) },
+        popEnterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
+        popExitTransition = { fadeOut(tween(200)) },
     ) {
         composable(Routes.HOME) {
             HomeScreen(
                 onAddTransaction = { type -> openEditor(null, type.name) },
                 onOpenTransaction = { id -> openEditor(id, null) },
                 onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
+                planSection = { PlanSection() },
+                recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
                 budgetSummary = { BudgetHomeSummary(onOpenBudgets = { openTab(Routes.BUDGETS) }) },
             )
         }
@@ -52,6 +68,20 @@ fun FinanzasNavHost(
         composable(Routes.BUDGETS) { BudgetsScreen() }
         composable(Routes.STATISTICS) { StatisticsScreen() }
         composable(
+            route = Routes.RECAP,
+            arguments = listOf(navArgument(Routes.ARG_RECAP_PERIOD) { type = NavType.StringType }),
+            enterTransition = { scaleIn(tween(380), initialScale = 0.85f) + fadeIn(tween(380)) },
+            popExitTransition = { scaleOut(tween(280), targetScale = 0.85f) + fadeOut(tween(280)) },
+        ) {
+            RecapScreen(
+                onClose = {
+                    if (navController.currentBackStackEntry?.destination?.route == Routes.RECAP) {
+                        navController.popBackStack()
+                    }
+                },
+            )
+        }
+        composable(
             route = Routes.TRANSACTION_EDITOR,
             arguments = listOf(
                 navArgument(Routes.ARG_TRANSACTION_ID) {
@@ -63,6 +93,8 @@ fun FinanzasNavHost(
                     defaultValue = ""
                 },
             ),
+            enterTransition = { slideInVertically(tween(380)) { it / 3 } + fadeIn(tween(380)) },
+            popExitTransition = { slideOutVertically(tween(300)) { it / 3 } + fadeOut(tween(300)) },
         ) {
             TransactionEditorScreen(
                 onClose = {

@@ -9,6 +9,9 @@ import com.fabianmarin.finanzas.FinanzasApp
 import com.fabianmarin.finanzas.ui.budgets.BudgetsViewModel
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorViewModel
 import com.fabianmarin.finanzas.ui.home.HomeViewModel
+import com.fabianmarin.finanzas.ui.plan.PlanViewModel
+import com.fabianmarin.finanzas.ui.quickadd.QuickAddViewModel
+import com.fabianmarin.finanzas.ui.recap.RecapViewModel
 import com.fabianmarin.finanzas.ui.statistics.StatisticsViewModel
 import com.fabianmarin.finanzas.ui.transactions.TransactionsViewModel
 
@@ -17,7 +20,7 @@ object AppViewModelProvider {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             val container = finanzasApp().container
-            HomeViewModel(container.transactionRepository)
+            HomeViewModel(container.transactionRepository, container.userPreferencesRepository)
         }
         initializer {
             TransactionsViewModel(finanzasApp().container.transactionRepository)
@@ -40,6 +43,17 @@ object AppViewModelProvider {
         }
         initializer {
             StatisticsViewModel(finanzasApp().container.transactionRepository)
+        }
+        initializer {
+            val container = finanzasApp().container
+            PlanViewModel(container.spendingPlanRepository, container.transactionRepository)
+        }
+        initializer {
+            val container = finanzasApp().container
+            QuickAddViewModel(container.categoryRepository, container.transactionRepository)
+        }
+        initializer {
+            RecapViewModel(createSavedStateHandle(), finanzasApp().container.transactionRepository)
         }
     }
 }

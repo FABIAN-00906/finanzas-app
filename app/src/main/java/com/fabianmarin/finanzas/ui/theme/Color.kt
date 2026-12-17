@@ -2,45 +2,38 @@ package com.fabianmarin.finanzas.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Paleta de marca
-val Teal10 = Color(0xFF00201D)
-val Teal20 = Color(0xFF003733)
-val Teal30 = Color(0xFF0B4F4A)
-val Teal40 = Color(0xFF0F766E)
+// Paleta de marca Rendi: violeta como color principal, fucsia y naranja como acentos.
+val Violet10 = Color(0xFF1E0B4B)
+val Violet20 = Color(0xFF2E1065)
+val Violet30 = Color(0xFF4C1D95)
+val Violet40 = Color(0xFF6D28D9)
+val Violet50 = Color(0xFF7C3AED)
+val Violet80 = Color(0xFFC4B5FD)
+val Violet90 = Color(0xFFEDE9FE)
+val Violet95 = Color(0xFFF5F3FF)
+
+val Fuchsia40 = Color(0xFFC026D3)
+val Fuchsia80 = Color(0xFFF0ABFC)
+val Orange40 = Color(0xFFF97316)
+val Orange80 = Color(0xFFFDBA74)
+val Teal40 = Color(0xFF0D9488)
 val Teal80 = Color(0xFF5EEAD4)
-val Teal90 = Color(0xFFCCFBF1)
 
-val Slate10 = Color(0xFF0E1514)
-val Slate20 = Color(0xFF172120)
-val Slate30 = Color(0xFF23302E)
-val Slate50 = Color(0xFF5B6B68)
-val Slate80 = Color(0xFFBFCBC8)
-val Slate95 = Color(0xFFEEF3F1)
-val Slate98 = Color(0xFFF6F8F7)
-
-val Amber40 = Color(0xFFB45309)
-val Amber80 = Color(0xFFFCD34D)
+// Neutros con un toque violeta para que la interfaz se sienta cálida.
+val Ink10 = Color(0xFF0F0B1A)
+val Ink15 = Color(0xFF151024)
+val Ink20 = Color(0xFF1C162E)
+val Ink25 = Color(0xFF241C3A)
+val Ink30 = Color(0xFF2E2547)
+val Ink50 = Color(0xFF6B6385)
+val Ink80 = Color(0xFFC9C3DC)
+val Mist95 = Color(0xFFF1EEFA)
+val Mist97 = Color(0xFFF7F5FF)
 
 // Colores semánticos para finanzas
-val IncomeLight = Color(0xFF15803D)
-val IncomeDark = Color(0xFF4ADE80)
-val ExpenseLight = Color(0xFFBE123C)
+val IncomeLight = Color(0xFF059669)
+val IncomeDark = Color(0xFF34D399)
+val ExpenseLight = Color(0xFFE11D48)
 val ExpenseDark = Color(0xFFFB7185)
 val WarningLight = Color(0xFFD97706)
 val WarningDark = Color(0xFFFBBF24)
-
-// Paleta usada para las categorías y los gráficos
-val ChartPalette = listOf(
-    Color(0xFF0F766E),
-    Color(0xFF6366F1),
-    Color(0xFFF59E0B),
-    Color(0xFFEC4899),
-    Color(0xFF0EA5E9),
-    Color(0xFF84CC16),
-    Color(0xFFEF4444),
-    Color(0xFF8B5CF6),
-    Color(0xFF14B8A6),
-    Color(0xFFF97316),
-    Color(0xFF64748B),
-    Color(0xFF22C55E),
-)

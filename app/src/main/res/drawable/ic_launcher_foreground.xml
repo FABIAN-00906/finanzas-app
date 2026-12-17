@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de Rendi: una moneda de la que sale una flecha hacia arriba (la plata que rinde). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Barras ascendentes -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M36,62h7a2,2 0,0 1,2 2v10a2,2 0,0 1,-2 2h-7a2,2 0,0 1,-2 -2v-10a2,2 0,0 1,2 -2z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M50.5,54h7a2,2 0,0 1,2 2v18a2,2 0,0 1,-2 2h-7a2,2 0,0 1,-2 -2v-18a2,2 0,0 1,2 -2z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M65,44h7a2,2 0,0 1,2 2v28a2,2 0,0 1,-2 2h-7a2,2 0,0 1,-2 -2v-28a2,2 0,0 1,2 -2z" />
-    <!-- Línea de tendencia con flecha -->
+    <!-- Moneda abierta -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M34,52L48,40L56,46L70,33"
-        android:strokeWidth="3.5"
-        android:strokeColor="#FFA7F3D0"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:pathData="M69.85,49.5A19,19 0,1 1,58.5 38.15"
+        android:strokeWidth="7"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Punto central -->
     <path
-        android:fillColor="#FFA7F3D0"
-        android:pathData="M74,29L74,39L64,29Z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M52,56m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+    <!-- Flecha de crecimiento -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M55,53L72,36"
+        android:strokeWidth="6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M79,29L77.2,42.4L65.6,30.8Z" />
 </vector>

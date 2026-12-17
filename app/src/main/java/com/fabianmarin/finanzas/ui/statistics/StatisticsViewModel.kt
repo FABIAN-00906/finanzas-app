@@ -49,6 +49,8 @@ class StatisticsViewModel(
 
     fun nextMonth() = month.update { it.plusMonths(1) }
 
+    fun setMonth(value: YearMonth) = month.update { value }
+
     fun setSliceType(type: TransactionType) = sliceType.update { type }
 
     private companion object {

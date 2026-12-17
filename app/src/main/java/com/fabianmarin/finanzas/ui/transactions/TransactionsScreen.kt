@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,14 +58,12 @@ fun TransactionsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Movimientos") },
+                actions = {
+                    IconButton(onClick = onAddTransaction) {
+                        Icon(Icons.Filled.Add, contentDescription = "Nuevo movimiento")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAddTransaction,
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Nuevo") },
             )
         },
     ) { padding ->
@@ -76,7 +73,7 @@ fun TransactionsScreen(
         ) {
             item {
                 Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth)
+                    MonthSelector(state.month, viewModel::previousMonth, viewModel::nextMonth, viewModel::setMonth)
                 }
             }
             item {

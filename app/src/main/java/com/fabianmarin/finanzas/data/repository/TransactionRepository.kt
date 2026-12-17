@@ -28,6 +28,10 @@ class TransactionRepository(private val dao: TransactionDao) {
         return dao.observeTotalsByCategory(type, range.first, range.last).map { rows -> rows.map { it.toDomain() } }
     }
 
+    /** Suma de los movimientos de un tipo entre dos fechas (ambas incluidas). */
+    fun observeSum(type: TransactionType, from: LocalDate, to: LocalDate): Flow<Long> =
+        dao.observeSum(type, from.toEpochDay(), to.toEpochDay())
+
     suspend fun getById(id: Long): TransactionEntity? = dao.getById(id)
 
     suspend fun save(

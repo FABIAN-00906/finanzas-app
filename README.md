@@ -1,8 +1,10 @@
 <div align="center">
 
-# 💰 Finanzas
+<img src="docs/logo.svg" width="96" alt="Logo de Rendi"/>
 
-**Aplicación Android para controlar tus gastos e ingresos, planear presupuestos mensuales y entender tus finanzas con estadísticas claras.**
+# Rendi
+
+**Haz que tu plata rinda.** Aplicación Android para controlar tus gastos e ingresos, planear presupuestos mensuales, hacer que un monto te dure lo que necesitas y entender tus finanzas con estadísticas y recaps.
 
 ![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
@@ -18,14 +20,19 @@
 
 | Sección | Qué puedes hacer |
 |---------|------------------|
-| 🏠 **Inicio** | Ver el balance del mes, ingresos y gastos, tus mayores gastos, el estado de tus presupuestos y los últimos movimientos. Registrar un ingreso o un gasto con un toque. |
+| 🏠 **Inicio** | Saludo con tu nombre, balance del mes, plan activo, acceso al recap, mayores gastos, presupuestos y últimos movimientos. |
+| ⚡ **Gasto rápido** | Botón flotante para registrar un gasto o ingreso en segundos: monto, categoría y listo. |
+| 🎯 **Plan "que rinda"** | Me dieron $ 1.000.000 y me tienen que durar un mes: Rendi calcula cuánto puedes gastar hoy, cuántos días te quedan y si vas bien, con cuidado o pasado. |
+| ✨ **Recap** | Repasa los gastos del día o del mes en cartitas que se deslizan, con tu categoría estrella, comparación con el periodo anterior, informe final y consejos. |
 | 🧾 **Movimientos** | Consultar los movimientos del mes agrupados por día, buscar por nota o categoría y filtrar por ingresos o gastos. Crear, editar y eliminar movimientos. |
 | 👛 **Presupuestos** | Definir un límite mensual por categoría, ver cuánto llevas gastado, recibir alertas visuales (En orden / Cuidado / Excedido) y copiar los presupuestos del mes anterior. |
 | 📊 **Estadísticas** | Ahorro y tasa de ahorro, promedio diario de gasto, mayor gasto, distribución por categoría (gráfico de dona) y evolución de ingresos y gastos de los últimos 6 meses. |
 
 Además:
 
-- 🌙 Modo claro y oscuro automático.
+- 👋 Bienvenida que te pregunta tu nombre la primera vez.
+- 📅 Selector de mes y año: toca el mes y elige cualquiera.
+- 🌙 Modo claro, oscuro o automático, con cambio animado.
 - 🇨🇴 Montos en pesos colombianos y textos en español.
 - 🔒 Todos los datos se guardan **en el dispositivo** (sin cuentas ni servidores).
 - 🏷️ 18 categorías predeterminadas de ingresos y gastos.
@@ -33,7 +40,7 @@ Además:
 ## 📲 Instalar en el celular
 
 1. Abre la sección [**Releases**](../../releases) del repositorio desde el navegador del celular (con tu sesión de GitHub iniciada).
-2. Descarga `Finanzas-vista-previa.apk` (última versión de desarrollo) o el APK de la última versión estable.
+2. Descarga `Rendi-vista-previa.apk` (última versión de desarrollo) o el APK de la última versión estable.
 3. Ábrelo y, si Android lo pide, permite **instalar apps de fuentes desconocidas** para el navegador.
 4. Las siguientes versiones se instalan encima de la anterior **sin perder los datos**.
 
@@ -56,15 +63,19 @@ Más detalles en [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 app/src/main/java/com/fabianmarin/finanzas
 ├── data
 │   ├── local          # Room: base de datos, entidades y DAOs
+│   ├── preferences    # Nombre y tema del usuario
 │   └── repository     # Repositorios que exponen Flows al resto de la app
 ├── di                 # Contenedor de dependencias
 ├── domain
 │   ├── model          # Modelos de negocio
 │   ├── budget         # Cálculo del avance de presupuestos
+│   ├── plan           # Cálculo del plan "que rinda la plata"
+│   ├── recap          # Informe y consejos del recap
 │   └── statistics     # Cálculo de estadísticas
 ├── ui
 │   ├── components     # Componentes reutilizables y gráficos
-│   ├── home | transactions | editor | budgets | statistics
+│   ├── onboarding | home | transactions | editor | budgets
+│   ├── statistics | plan | quickadd | recap | settings
 │   ├── navigation     # Rutas y grafo de navegación
 │   └── theme          # Colores, tipografía y formas
 └── util               # Formato de moneda y fechas
