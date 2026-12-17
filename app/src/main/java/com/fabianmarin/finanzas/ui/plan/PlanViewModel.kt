@@ -30,14 +30,10 @@ enum class PlanDuration(val label: String, val days: Long?) {
     END_OF_MONTH("Hasta fin de mes", null),
     ;
 
-    fun endDate(start: LocalDate): LocalDate =
-        days?.let { start.plusDays(it - 1) } ?: start.withDayOfMonth(start.lengthOfMonth())
+    fun endDate(start: LocalDate): LocalDate = days?.let { start.plusDays(it - 1) } ?: start.withDayOfMonth(start.lengthOfMonth())
 }
 
-data class PlanUiState(
-    val progress: PlanProgress? = null,
-    val isLoading: Boolean = true,
-)
+data class PlanUiState(val progress: PlanProgress? = null, val isLoading: Boolean = true)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

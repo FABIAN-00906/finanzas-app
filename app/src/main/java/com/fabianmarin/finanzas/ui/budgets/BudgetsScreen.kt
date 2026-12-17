@@ -75,17 +75,11 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Estado del formulario de presupuesto: nuevo (budgetId = null) o edición. */
-private data class BudgetForm(
-    val budgetId: Long? = null,
-    val category: Category? = null,
-    val amountText: String = "",
-)
+private data class BudgetForm(val budgetId: Long? = null, val category: Category? = null, val amountText: String = "")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BudgetsScreen(
-    viewModel: BudgetsViewModel = hiltViewModel(),
-) {
+fun BudgetsScreen(viewModel: BudgetsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

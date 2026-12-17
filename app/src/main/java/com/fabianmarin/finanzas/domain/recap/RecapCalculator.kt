@@ -34,11 +34,7 @@ object RecapCalculator {
     /** Gastos por debajo de este valor ($ 20.000) se consideran "hormiga". */
     const val SMALL_EXPENSE_CENTS = 20_000_00L
 
-    fun compute(
-        current: List<Transaction>,
-        previous: List<Transaction>,
-        period: RecapPeriod,
-    ): RecapReport {
+    fun compute(current: List<Transaction>, previous: List<Transaction>, period: RecapPeriod): RecapReport {
         val expenses = current.filter { it.type == TransactionType.EXPENSE }.sortedBy { it.date }
         val totalExpense = expenses.sumOf { it.amountCents }
         val totalIncome = current.filter { it.type == TransactionType.INCOME }.sumOf { it.amountCents }
@@ -124,7 +120,9 @@ object RecapCalculator {
             advice += Advice(
                 "🐜",
                 "Ojo con los gastos hormiga",
-                "Los gastos pequeños suman el ${percent(report.smallExpensesCents.toFloat() / report.totalExpenseCents)} del total. Juntos pesan.",
+                "Los gastos pequeños suman el ${percent(
+                    report.smallExpensesCents.toFloat() / report.totalExpenseCents,
+                )} del total. Juntos pesan.",
                 2,
             )
         }

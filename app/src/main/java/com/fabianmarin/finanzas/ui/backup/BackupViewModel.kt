@@ -16,16 +16,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class BackupUiState(
-    val isWorking: Boolean = false,
-    val message: String? = null,
-)
+data class BackupUiState(val isWorking: Boolean = false, val message: String? = null)
 
 @HiltViewModel
-class BackupViewModel @Inject constructor(
-    private val repository: BackupRepository,
-    private val files: DocumentFiles,
-) : ViewModel() {
+class BackupViewModel @Inject constructor(private val repository: BackupRepository, private val files: DocumentFiles) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()

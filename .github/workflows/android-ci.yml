@@ -30,6 +30,9 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Estilo de código (ktlint)
+        run: ./gradlew ktlintCheck
+
       - name: Pruebas unitarias
         run: ./gradlew testDebugUnitTest --stacktrace
 

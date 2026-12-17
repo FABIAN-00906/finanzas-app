@@ -26,12 +26,15 @@ object AmountInput {
 
     fun apply(current: String, key: AmountKey): String = when (key) {
         AmountKey.Clear -> ""
+
         AmountKey.Delete -> current.dropLast(1)
+
         AmountKey.Decimal -> when {
             ',' in current -> current
             current.isEmpty() -> "0,"
             else -> "$current,"
         }
+
         is AmountKey.Digit -> appendDigit(current, key.value)
     }
 

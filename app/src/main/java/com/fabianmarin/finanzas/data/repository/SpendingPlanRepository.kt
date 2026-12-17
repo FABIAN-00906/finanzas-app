@@ -13,8 +13,7 @@ import kotlinx.coroutines.flow.map
 @Singleton
 class SpendingPlanRepository @Inject constructor(private val dao: SpendingPlanDao) {
 
-    fun observeActive(today: LocalDate): Flow<SpendingPlan?> =
-        dao.observeActive(today.toEpochDay()).map { it?.toDomain() }
+    fun observeActive(today: LocalDate): Flow<SpendingPlan?> = dao.observeActive(today.toEpochDay()).map { it?.toDomain() }
 
     suspend fun save(id: Long?, name: String, amountCents: Long, startDate: LocalDate, endDate: LocalDate) {
         val existing = id?.let { dao.getById(it) }

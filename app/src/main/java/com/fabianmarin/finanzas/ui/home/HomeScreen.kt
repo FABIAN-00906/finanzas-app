@@ -257,12 +257,7 @@ private fun ThemeToggle(isDark: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun BalanceCard(
-    balanceCents: Long,
-    incomeCents: Long,
-    expenseCents: Long,
-    modifier: Modifier = Modifier,
-) {
+private fun BalanceCard(balanceCents: Long, incomeCents: Long, expenseCents: Long, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -333,13 +328,7 @@ private fun BalancePill(label: String, cents: Long, icon: ImageVector, modifier:
 }
 
 @Composable
-private fun QuickActionButton(
-    label: String,
-    icon: ImageVector,
-    color: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun QuickActionButton(label: String, icon: ImageVector, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .height(56.dp)
@@ -362,11 +351,7 @@ private fun QuickActionButton(
 }
 
 @Composable
-private fun TopExpensesCard(
-    totals: List<CategoryTotal>,
-    totalExpenseCents: Long,
-    modifier: Modifier = Modifier,
-) {
+private fun TopExpensesCard(totals: List<CategoryTotal>, totalExpenseCents: Long, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,

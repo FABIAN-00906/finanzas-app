@@ -52,10 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 /** Copia de seguridad: guardar, restaurar y exportar a Excel con el selector de archivos del sistema. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BackupScreen(
-    onBack: () -> Unit,
-    viewModel: BackupViewModel = hiltViewModel(),
-) {
+fun BackupScreen(onBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirmRestore by remember { mutableStateOf(false) }
@@ -147,14 +144,7 @@ fun BackupScreen(
 }
 
 @Composable
-private fun BackupAction(
-    icon: ImageVector,
-    title: String,
-    description: String,
-    action: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
+private fun BackupAction(icon: ImageVector, title: String, description: String, action: String, enabled: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()

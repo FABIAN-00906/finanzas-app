@@ -128,7 +128,11 @@ fun PaymentSheet(
                     Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Fecha de pago", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "Fecha de pago",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Text(dueDate.friendlyName().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyLarge)
                     }
                 }

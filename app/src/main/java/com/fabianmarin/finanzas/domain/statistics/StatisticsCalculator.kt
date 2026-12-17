@@ -7,18 +7,10 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /** Totales de un mes para el gráfico de evolución. */
-data class MonthTotals(
-    val month: YearMonth,
-    val incomeCents: Long,
-    val expenseCents: Long,
-)
+data class MonthTotals(val month: YearMonth, val incomeCents: Long, val expenseCents: Long)
 
 /** Porción de un gráfico circular. */
-data class CategorySlice(
-    val category: Category,
-    val totalCents: Long,
-    val share: Float,
-)
+data class CategorySlice(val category: Category, val totalCents: Long, val share: Float)
 
 data class Statistics(
     val incomeCents: Long,

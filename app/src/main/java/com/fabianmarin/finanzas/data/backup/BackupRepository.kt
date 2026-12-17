@@ -7,10 +7,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /** Exporta e importa todos los datos como JSON, y los movimientos como CSV para Excel. */
-class BackupRepository(
-    private val database: FinanzasDatabase,
-    private val clock: () -> Long = System::currentTimeMillis,
-) {
+class BackupRepository(private val database: FinanzasDatabase, private val clock: () -> Long = System::currentTimeMillis) {
     private val dao = database.backupDao()
 
     suspend fun exportJson(): String = database.withTransaction {

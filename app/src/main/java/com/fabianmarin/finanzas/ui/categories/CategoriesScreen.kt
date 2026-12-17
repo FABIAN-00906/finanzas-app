@@ -63,10 +63,7 @@ import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 /** Administración de categorías: crear, editar, ocultar y borrar las que no se usan. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CategoriesScreen(
-    onBack: () -> Unit,
-    viewModel: CategoriesViewModel = hiltViewModel(),
-) {
+fun CategoriesScreen(onBack: () -> Unit, viewModel: CategoriesViewModel = hiltViewModel()) {
     val type by viewModel.type.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -102,7 +99,10 @@ fun CategoriesScreen(
         ) {
             item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp)) {
-                    listOf(TransactionType.EXPENSE to "Gastos", TransactionType.INCOME to "Ingresos").forEachIndexed { index, (option, label) ->
+                    listOf(TransactionType.EXPENSE to "Gastos", TransactionType.INCOME to "Ingresos").forEachIndexed {
+                            index,
+                            (option, label),
+                        ->
                         SegmentedButton(
                             selected = type == option,
                             onClick = { viewModel.setType(option) },
@@ -146,12 +146,7 @@ fun CategoriesScreen(
 }
 
 @Composable
-private fun CategoryRow(
-    usage: CategoryUsage,
-    onClick: () -> Unit,
-    onToggleHidden: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun CategoryRow(usage: CategoryUsage, onClick: () -> Unit, onToggleHidden: () -> Unit, modifier: Modifier = Modifier) {
     val hidden = usage.category.hidden
     Row(
         modifier = modifier

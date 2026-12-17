@@ -63,9 +63,7 @@ import com.fabianmarin.finanzas.util.friendlyName
 /** Agenda de pagos: qué hay que pagar, cuándo y si la plata disponible alcanza. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaymentsScreen(
-    viewModel: PaymentsViewModel = hiltViewModel(),
-) {
+fun PaymentsScreen(viewModel: PaymentsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<PaymentForm?>(null) }
@@ -207,12 +205,7 @@ private fun SummaryPill(label: String, value: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun PaymentRow(
-    occurrence: PaymentOccurrence,
-    onClick: () -> Unit,
-    onPay: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun PaymentRow(occurrence: PaymentOccurrence, onClick: () -> Unit, onPay: () -> Unit, modifier: Modifier = Modifier) {
     val payment = occurrence.payment
     val colors = FinanzasTheme.colors
     Row(
@@ -243,7 +236,11 @@ private fun PaymentRow(
         }
         if (occurrence.isNext) {
             IconButton(onClick = onPay) {
-                Icon(Icons.Outlined.Circle, contentDescription = "Marcar ${payment.name} como pagado", tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    Icons.Outlined.Circle,
+                    contentDescription = "Marcar ${payment.name} como pagado",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         } else {
             // Fechas futuras de un pago recurrente: se pagan cuando llegue su turno.

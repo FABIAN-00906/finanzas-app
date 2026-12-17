@@ -21,8 +21,7 @@ class CategoryRepository @Inject constructor(private val dao: CategoryDao) {
     fun observeByType(type: TransactionType, alwaysInclude: Long? = null): Flow<List<Category>> =
         dao.observeByType(type, alwaysInclude ?: NO_ID).map { list -> list.map { it.toDomain() } }
 
-    fun observeByUsage(type: TransactionType): Flow<List<Category>> =
-        dao.observeByUsage(type).map { list -> list.map { it.toDomain() } }
+    fun observeByUsage(type: TransactionType): Flow<List<Category>> = dao.observeByUsage(type).map { list -> list.map { it.toDomain() } }
 
     fun observeForManagement(type: TransactionType): Flow<List<CategoryUsage>> =
         dao.observeForManagement(type).map { rows -> rows.map { it.toDomain() } }

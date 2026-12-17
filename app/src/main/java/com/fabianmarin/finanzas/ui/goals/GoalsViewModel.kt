@@ -24,19 +24,12 @@ import kotlinx.coroutines.launch
 
 data class GoalItem(val goal: SavingsGoal, val progress: GoalProgress)
 
-data class GoalsUiState(
-    val goals: List<GoalItem> = emptyList(),
-    val totalSavedCents: Long = 0,
-    val totalTargetCents: Long = 0,
-)
+data class GoalsUiState(val goals: List<GoalItem> = emptyList(), val totalSavedCents: Long = 0, val totalTargetCents: Long = 0)
 
 enum class MoveResult { SAVED, INVALID_AMOUNT, NOT_ENOUGH }
 
 @HiltViewModel
-class GoalsViewModel @Inject constructor(
-    private val repository: SavingsGoalRepository,
-    private val clock: Clock,
-) : ViewModel() {
+class GoalsViewModel @Inject constructor(private val repository: SavingsGoalRepository, private val clock: Clock) : ViewModel() {
 
     val uiState: StateFlow<GoalsUiState> = combine(repository.observeGoals(), repository.observeTotalSaved()) { goals, total ->
         val date = LocalDate.now(clock)

@@ -155,7 +155,8 @@ abstract class FinanzasDatabase : RoomDatabase() {
                         "FOREIGN KEY(`account_id`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
                 )
                 db.execSQL(
-                    "INSERT INTO `transactions_new` (`id`, `amount_cents`, `type`, `category_id`, `account_id`, `note`, `epoch_day`, `created_at`) " +
+                    "INSERT INTO `transactions_new` " +
+                        "(`id`, `amount_cents`, `type`, `category_id`, `account_id`, `note`, `epoch_day`, `created_at`) " +
                         "SELECT `id`, `amount_cents`, `type`, `category_id`, 1, `note`, `epoch_day`, `created_at` FROM `transactions`",
                 )
                 db.execSQL("DROP TABLE `transactions`")
@@ -185,9 +186,15 @@ abstract class FinanzasDatabase : RoomDatabase() {
                         "FOREIGN KEY(`category_id`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
                         "FOREIGN KEY(`account_id`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_category_id` ON `recurring_transactions` (`category_id`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_account_id` ON `recurring_transactions` (`account_id`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_recurring_transactions_next_epoch_day` ON `recurring_transactions` (`next_epoch_day`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_recurring_transactions_category_id` ON `recurring_transactions` (`category_id`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_recurring_transactions_account_id` ON `recurring_transactions` (`account_id`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_recurring_transactions_next_epoch_day` ON `recurring_transactions` (`next_epoch_day`)",
+                )
             }
         }
 
@@ -219,7 +226,14 @@ abstract class FinanzasDatabase : RoomDatabase() {
         }
 
         /** Todas las migraciones en orden, para la app y para las pruebas. */
-        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+        val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(
+            MIGRATION_1_2,
+            MIGRATION_2_3,
+            MIGRATION_3_4,
+            MIGRATION_4_5,
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+        )
 
         fun build(context: Context): FinanzasDatabase =
             Room.databaseBuilder(context.applicationContext, FinanzasDatabase::class.java, DATABASE_NAME)

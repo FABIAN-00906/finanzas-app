@@ -46,10 +46,7 @@ data class CategoryTotalRow(
 }
 
 /** Categoría con la cantidad de movimientos que la usan. */
-data class CategoryUsageRow(
-    @Embedded val category: CategoryEntity,
-    @ColumnInfo(name = "usage_count") val usageCount: Int,
-) {
+data class CategoryUsageRow(@Embedded val category: CategoryEntity, @ColumnInfo(name = "usage_count") val usageCount: Int) {
     fun toDomain() = CategoryUsage(category.toDomain(), usageCount)
 }
 

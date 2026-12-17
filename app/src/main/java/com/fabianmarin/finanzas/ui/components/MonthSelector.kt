@@ -113,11 +113,7 @@ fun MonthSelector(
 
 /** Diálogo con el año y los 12 meses en cuadrícula. */
 @Composable
-fun MonthPickerDialog(
-    initial: YearMonth,
-    onDismiss: () -> Unit,
-    onSelect: (YearMonth) -> Unit,
-) {
+fun MonthPickerDialog(initial: YearMonth, onDismiss: () -> Unit, onSelect: (YearMonth) -> Unit) {
     var year by remember { mutableIntStateOf(initial.year) }
     val current = YearMonth.now()
 

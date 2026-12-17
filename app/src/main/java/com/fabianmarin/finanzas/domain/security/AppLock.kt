@@ -8,10 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Decide cuándo pedir la huella. Se bloquea al abrir la app y al volver a ella después de
  * [graceMillis] en segundo plano; un vistazo rápido a otra app no obliga a desbloquear de nuevo.
  */
-class AppLock(
-    private val clock: () -> Long,
-    private val graceMillis: Long = GRACE_MILLIS,
-) {
+class AppLock(private val clock: () -> Long, private val graceMillis: Long = GRACE_MILLIS) {
     private val _locked = MutableStateFlow(false)
     val locked: StateFlow<Boolean> = _locked.asStateFlow()
 

@@ -43,14 +43,18 @@ class SavingsGoalRepository @Inject constructor(private val dao: SavingsGoalDao)
     /** Aparta plata para la meta. */
     suspend fun deposit(goalId: Long, amountCents: Long, date: LocalDate, note: String = ""): Long {
         require(amountCents > 0) { "El abono debe ser mayor que cero" }
-        return dao.insertContribution(GoalContributionEntity(goalId = goalId, amountCents = amountCents, epochDay = date.toEpochDay(), note = note.trim()))
+        return dao.insertContribution(
+            GoalContributionEntity(goalId = goalId, amountCents = amountCents, epochDay = date.toEpochDay(), note = note.trim()),
+        )
     }
 
     /** Saca plata de la meta. Devuelve false si se intenta sacar más de lo ahorrado. */
     suspend fun withdraw(goalId: Long, amountCents: Long, date: LocalDate, note: String = ""): Boolean {
         require(amountCents > 0) { "El retiro debe ser mayor que cero" }
         if (amountCents > dao.savedCents(goalId)) return false
-        dao.insertContribution(GoalContributionEntity(goalId = goalId, amountCents = -amountCents, epochDay = date.toEpochDay(), note = note.trim()))
+        dao.insertContribution(
+            GoalContributionEntity(goalId = goalId, amountCents = -amountCents, epochDay = date.toEpochDay(), note = note.trim()),
+        )
         return true
     }
 

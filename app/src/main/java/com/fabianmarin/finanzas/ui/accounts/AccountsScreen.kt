@@ -58,10 +58,7 @@ import com.fabianmarin.finanzas.util.friendlyName
 /** Cuentas y bolsillos: saldo de cada una, transferencias entre ellas y administración. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountsScreen(
-    onBack: () -> Unit,
-    viewModel: AccountsViewModel = hiltViewModel(),
-) {
+fun AccountsScreen(onBack: () -> Unit, viewModel: AccountsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -156,13 +153,7 @@ fun AccountsScreen(
 }
 
 @Composable
-private fun TotalCard(
-    totalCents: Long,
-    accountCount: Int,
-    canTransfer: Boolean,
-    onTransfer: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun TotalCard(totalCents: Long, accountCount: Int, canTransfer: Boolean, onTransfer: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()

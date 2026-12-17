@@ -22,10 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-data class PaymentsUiState(
-    val summary: ScheduleSummary? = null,
-    val isLoading: Boolean = true,
-)
+data class PaymentsUiState(val summary: ScheduleSummary? = null, val isLoading: Boolean = true)
 
 @HiltViewModel
 class PaymentsViewModel @Inject constructor(
@@ -48,14 +45,7 @@ class PaymentsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Guarda el pago. Devuelve false si el monto no es válido. */
-    fun save(
-        id: Long?,
-        name: String,
-        amountText: String,
-        categoryId: Long,
-        dueDate: LocalDate,
-        recurrence: Recurrence,
-    ): Boolean {
+    fun save(id: Long?, name: String, amountText: String, categoryId: Long, dueDate: LocalDate, recurrence: Recurrence): Boolean {
         val cents = MoneyFormatter.parseToCents(amountText)?.takeIf { it > 0 } ?: return false
         viewModelScope.launch {
             paymentRepository.save(id, name.ifBlank { "Pago" }, cents, categoryId, dueDate, recurrence)

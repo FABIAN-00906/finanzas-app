@@ -19,10 +19,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class RecapViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
-    private val transactionRepository: TransactionRepository,
-) : ViewModel() {
+class RecapViewModel @Inject constructor(savedStateHandle: SavedStateHandle, private val transactionRepository: TransactionRepository) :
+    ViewModel() {
 
     val period: RecapPeriod = savedStateHandle.get<String>(Routes.ARG_RECAP_PERIOD)
         ?.let { raw -> RecapPeriod.entries.firstOrNull { it.name == raw } }
@@ -41,6 +39,7 @@ class RecapViewModel @Inject constructor(
                     transactionRepository.observeRange(month.minusMonths(1), month).first().let { all ->
                         all.filter { it.date == today } to all.filter { it.date == today.minusDays(1) }
                     }
+
                 RecapPeriod.MONTH ->
                     transactionRepository.observeMonth(month).first() to
                         transactionRepository.observeMonth(month.minusMonths(1)).first()

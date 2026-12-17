@@ -25,10 +25,7 @@ enum class TransactionFilter(val label: String) {
 }
 
 /** Movimientos de un mismo día con su total neto. */
-data class DayGroup(
-    val date: LocalDate,
-    val transactions: List<Transaction>,
-) {
+data class DayGroup(val date: LocalDate, val transactions: List<Transaction>) {
     val netCents: Long
         get() = transactions.sumOf { if (it.type == TransactionType.INCOME) it.amountCents else -it.amountCents }
 }
@@ -45,9 +42,7 @@ data class TransactionsUiState(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class TransactionsViewModel @Inject constructor(
-    private val transactionRepository: TransactionRepository,
-) : ViewModel() {
+class TransactionsViewModel @Inject constructor(private val transactionRepository: TransactionRepository) : ViewModel() {
 
     private val month = MutableStateFlow(YearMonth.now())
     private val filter = MutableStateFlow(TransactionFilter.ALL)

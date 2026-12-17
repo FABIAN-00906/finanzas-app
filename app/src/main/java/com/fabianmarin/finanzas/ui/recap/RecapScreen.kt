@@ -69,10 +69,7 @@ private val OnCard = Color.White
 
 /** Recap tipo "historias": una cartita por gasto y al final el informe con consejos. */
 @Composable
-fun RecapScreen(
-    onClose: () -> Unit,
-    viewModel: RecapViewModel = hiltViewModel(),
-) {
+fun RecapScreen(onClose: () -> Unit, viewModel: RecapViewModel = hiltViewModel()) {
     val report by viewModel.report.collectAsStateWithLifecycle()
     DarkSystemBarsWhileVisible()
     val gradients = FinanzasTheme.colors.brandGradients

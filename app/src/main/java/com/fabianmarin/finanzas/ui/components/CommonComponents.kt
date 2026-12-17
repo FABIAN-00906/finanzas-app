@@ -49,12 +49,7 @@ fun CategoryAvatar(category: Category, modifier: Modifier = Modifier, size: Dp =
 
 /** Título de sección con una acción opcional a la derecha. */
 @Composable
-fun SectionHeader(
-    title: String,
-    modifier: Modifier = Modifier,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-) {
+fun SectionHeader(title: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -69,12 +64,7 @@ fun SectionHeader(
 
 /** Mensaje amigable cuando una lista no tiene datos. */
 @Composable
-fun EmptyState(
-    icon: ImageVector,
-    title: String,
-    message: String,
-    modifier: Modifier = Modifier,
-) {
+fun EmptyState(icon: ImageVector, title: String, message: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()

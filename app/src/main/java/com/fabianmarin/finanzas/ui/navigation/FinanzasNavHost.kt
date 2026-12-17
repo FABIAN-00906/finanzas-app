@@ -36,10 +36,7 @@ import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 
 @Composable
-fun FinanzasNavHost(
-    navController: NavHostController,
-    modifier: Modifier = Modifier,
-) {
+fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     val openTab: (String) -> Unit = { route ->
         navController.navigate(route) {
             popUpTo(Routes.HOME) { saveState = true }

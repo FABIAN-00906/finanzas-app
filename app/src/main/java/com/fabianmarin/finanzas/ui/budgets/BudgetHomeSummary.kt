@@ -13,10 +13,7 @@ import com.fabianmarin.finanzas.ui.components.SectionHeader
 
 /** Sección del inicio con los presupuestos más comprometidos del mes actual. */
 @Composable
-fun BudgetHomeSummary(
-    onOpenBudgets: () -> Unit,
-    viewModel: BudgetsViewModel = hiltViewModel(),
-) {
+fun BudgetHomeSummary(onOpenBudgets: () -> Unit, viewModel: BudgetsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     if (state.items.isEmpty()) return
 

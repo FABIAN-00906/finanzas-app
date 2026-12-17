@@ -14,12 +14,7 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Pantallas principales accesibles desde la barra de navegación inferior. */
-enum class TopLevelDestination(
-    val route: String,
-    val label: String,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
-) {
+enum class TopLevelDestination(val route: String, val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector) {
     HOME(Routes.HOME, "Inicio", Icons.Filled.Home, Icons.Outlined.Home),
     TRANSACTIONS(
         Routes.TRANSACTIONS,

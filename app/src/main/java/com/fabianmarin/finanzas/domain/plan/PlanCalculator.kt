@@ -46,12 +46,7 @@ data class PlanProgress(
 
 object PlanCalculator {
 
-    fun progress(
-        plan: SpendingPlan,
-        spentCents: Long,
-        spentTodayCents: Long,
-        today: LocalDate = LocalDate.now(),
-    ): PlanProgress {
+    fun progress(plan: SpendingPlan, spentCents: Long, spentTodayCents: Long, today: LocalDate = LocalDate.now()): PlanProgress {
         val totalDays = (ChronoUnit.DAYS.between(plan.startDate, plan.endDate) + 1).toInt().coerceAtLeast(1)
         val clampedToday = today.coerceIn(plan.startDate, plan.endDate)
         val elapsedDays = (ChronoUnit.DAYS.between(plan.startDate, clampedToday) + 1).toInt().coerceIn(1, totalDays)
