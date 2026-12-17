@@ -15,6 +15,9 @@ class CategoryRepository(private val dao: CategoryDao) {
     fun observeByType(type: TransactionType): Flow<List<Category>> =
         dao.observeByType(type).map { list -> list.map { it.toDomain() } }
 
+    fun observeByUsage(type: TransactionType): Flow<List<Category>> =
+        dao.observeByUsage(type).map { list -> list.map { it.toDomain() } }
+
     /** Inserta las categorías predeterminadas si la base de datos está vacía. */
     suspend fun ensureDefaults() {
         if (dao.count() == 0) dao.insertAll(DefaultCategories.all)
