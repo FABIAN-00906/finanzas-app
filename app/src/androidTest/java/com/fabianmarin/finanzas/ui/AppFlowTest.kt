@@ -13,8 +13,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import com.fabianmarin.finanzas.MainActivity
@@ -46,7 +48,9 @@ class AppFlowTest {
 
     private fun completeOnboarding(name: String = "Fabián") {
         composeRule.onNode(hasSetTextAction() and hasText("¿Cómo te llamas?")).performTextInput(name)
-        composeRule.onNodeWithText("Empezar").performClick()
+        // Con el teclado abierto el botón puede quedar tapado: se cierra y se desplaza hasta él.
+        Espresso.closeSoftKeyboard()
+        composeRule.onNodeWithText("Empezar").performScrollTo().performClick()
         waitForText("Hola, $name 👋")
     }
 
@@ -72,6 +76,7 @@ class AppFlowTest {
         composeRule.onNodeWithContentDescription("Gasto rápido").performClick()
         composeRule.onNodeWithText("Registro rápido").assertIsDisplayed()
         composeRule.onNode(hasSetTextAction() and hasText("0")).performTextInput("25000")
+        Espresso.closeSoftKeyboard()
         composeRule.onAllNodesWithText("Guardar").onFirst().performClick()
 
         waitForText("25.000", substring = true)
@@ -86,6 +91,7 @@ class AppFlowTest {
         composeRule.onNodeWithContentDescription("Agendar pago").performClick()
         composeRule.onNode(hasSetTextAction() and hasText("¿Qué vas a pagar?")).performTextInput("Arriendo")
         composeRule.onNode(hasSetTextAction() and hasText("Valor")).performTextInput("800000")
+        Espresso.closeSoftKeyboard()
         composeRule.onNodeWithText("Guardar").performClick()
 
         waitForText("Arriendo")
