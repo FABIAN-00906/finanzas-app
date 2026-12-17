@@ -2,7 +2,9 @@ package com.fabianmarin.finanzas.ui
 
 import android.Manifest
 import android.os.Build
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -14,9 +16,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import com.fabianmarin.finanzas.MainActivity
@@ -48,10 +50,17 @@ class AppFlowTest {
 
     private fun completeOnboarding(name: String = "Fabián") {
         composeRule.onNode(hasSetTextAction() and hasText("¿Cómo te llamas?")).performTextInput(name)
-        // Con el teclado abierto el botón puede quedar tapado: se cierra y se desplaza hasta él.
-        Espresso.closeSoftKeyboard()
+        // Con el teclado abierto el botón puede quedar tapado: se desplaza hasta él.
         composeRule.onNodeWithText("Empezar").performScrollTo().performClick()
         waitForText("Hola, $name 👋")
+    }
+
+    /**
+     * Toca un botón aunque el teclado lo tape: usa la acción de accesibilidad en vez de un toque en pantalla.
+     * Cerrar el teclado con Espresso falla en el emulador de CI cuando otra ventana del sistema tiene el foco.
+     */
+    private fun SemanticsNodeInteraction.clickBehindKeyboard() {
+        performSemanticsAction(SemanticsActions.OnClick)
     }
 
     /** Espera un texto; si no aparece, el error incluye el árbol de la pantalla para ver qué había. */
@@ -76,8 +85,7 @@ class AppFlowTest {
         composeRule.onNodeWithContentDescription("Gasto rápido").performClick()
         composeRule.onNodeWithText("Registro rápido").assertIsDisplayed()
         composeRule.onNode(hasSetTextAction() and hasText("0")).performTextInput("25000")
-        Espresso.closeSoftKeyboard()
-        composeRule.onAllNodesWithText("Guardar").onFirst().performClick()
+        composeRule.onAllNodesWithText("Guardar").onFirst().clickBehindKeyboard()
 
         waitForText("25.000", substring = true)
     }
@@ -91,8 +99,7 @@ class AppFlowTest {
         composeRule.onNodeWithContentDescription("Agendar pago").performClick()
         composeRule.onNode(hasSetTextAction() and hasText("¿Qué vas a pagar?")).performTextInput("Arriendo")
         composeRule.onNode(hasSetTextAction() and hasText("Valor")).performTextInput("800000")
-        Espresso.closeSoftKeyboard()
-        composeRule.onNodeWithText("Guardar").performClick()
+        composeRule.onNodeWithText("Guardar").clickBehindKeyboard()
 
         waitForText("Arriendo")
         // Sin ingresos registrados no alcanza: debe indicar cuánto falta.
