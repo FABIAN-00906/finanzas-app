@@ -110,7 +110,7 @@ jobs:
               for case in ET.parse(path).getroot().iter("testcase"):
                   for failure in list(case.findall("failure")) + list(case.findall("error")):
                       print(f"PRUEBA FALLIDA: {case.get('classname')}.{case.get('name')}")
-                      print((failure.text or failure.get("message") or "")[:3000])
+                      print((failure.text or failure.get("message") or "")[:8000])
           PY
 
       - name: Publicar reportes de pruebas instrumentadas

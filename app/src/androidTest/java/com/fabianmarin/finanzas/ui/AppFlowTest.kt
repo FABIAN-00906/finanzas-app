@@ -2,6 +2,7 @@ package com.fabianmarin.finanzas.ui
 
 import android.Manifest
 import android.os.Build
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -10,8 +11,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import com.fabianmarin.finanzas.MainActivity
@@ -44,7 +47,16 @@ class AppFlowTest {
     private fun completeOnboarding(name: String = "Fabián") {
         composeRule.onNode(hasSetTextAction() and hasText("¿Cómo te llamas?")).performTextInput(name)
         composeRule.onNodeWithText("Empezar").performClick()
-        composeRule.waitUntil(TIMEOUT) { composeRule.onAllNodesWithText("Hola, $name 👋").fetchSemanticsNodes().isNotEmpty() }
+        waitForText("Hola, $name 👋")
+    }
+
+    /** Espera un texto; si no aparece, el error incluye el árbol de la pantalla para ver qué había. */
+    private fun waitForText(text: String, substring: Boolean = false) {
+        try {
+            composeRule.waitUntil(TIMEOUT) { composeRule.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
+        } catch (error: ComposeTimeoutException) {
+            throw AssertionError("No apareció \"$text\". Pantalla:\n" + composeRule.onRoot().printToString(), error)
+        }
     }
 
     @Test
@@ -62,9 +74,7 @@ class AppFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("0")).performTextInput("25000")
         composeRule.onAllNodesWithText("Guardar").onFirst().performClick()
 
-        composeRule.waitUntil(TIMEOUT) {
-            composeRule.onAllNodesWithText("25.000", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForText("25.000", substring = true)
     }
 
     @Test
@@ -78,7 +88,7 @@ class AppFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Valor")).performTextInput("800000")
         composeRule.onNodeWithText("Guardar").performClick()
 
-        composeRule.waitUntil(TIMEOUT) { composeRule.onAllNodesWithText("Arriendo").fetchSemanticsNodes().isNotEmpty() }
+        waitForText("Arriendo")
         // Sin ingresos registrados no alcanza: debe indicar cuánto falta.
         composeRule.onNodeWithText("Te faltan").assertIsDisplayed()
     }
