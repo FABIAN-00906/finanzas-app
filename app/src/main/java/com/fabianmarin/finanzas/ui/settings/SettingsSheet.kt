@@ -1,0 +1,106 @@
+package com.fabianmarin.finanzas.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.fabianmarin.finanzas.domain.model.ThemeMode
+import com.fabianmarin.finanzas.ui.components.RendiLogo
+
+/** Hoja inferior de ajustes: nombre del usuario y apariencia. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsSheet(
+    userName: String,
+    themeMode: ThemeMode,
+    onNameChange: (String) -> Unit,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by remember { mutableStateOf(userName) }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RendiLogo(size = 48.dp)
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text("Ajustes", style = MaterialTheme.typography.titleLarge)
+                    Text("Rendi 1.1", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(30) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Tu nombre") },
+                singleLine = true,
+                shape = MaterialTheme.shapes.large,
+            )
+            Text("Apariencia", style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ThemeMode.entries.forEach { mode ->
+                    FilterChip(
+                        selected = themeMode == mode,
+                        onClick = { onThemeModeChange(mode) },
+                        label = { Text(mode.label) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = when (mode) {
+                                    ThemeMode.SYSTEM -> Icons.Filled.BrightnessAuto
+                                    ThemeMode.LIGHT -> Icons.Filled.LightMode
+                                    ThemeMode.DARK -> Icons.Filled.DarkMode
+                                },
+                                contentDescription = null,
+                            )
+                        },
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = {
+                    if (name.isNotBlank()) onNameChange(name)
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = MaterialTheme.shapes.large,
+            ) { Text("Guardar") }
+        }
+    }
+}
