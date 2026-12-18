@@ -120,7 +120,7 @@ class AppFlowTest {
 
         // La tarjeta de la semana muestra los días que cuentan por la tarifa.
         waitForText("× $ 80.000", substring = true)
-        composeRule.onNodeWithText("Toca un día para marcar si trabajaste o no.").assertIsDisplayed()
+        composeRule.onNodeWithText("Toca un día para marcar si trabajaste o no.", substring = true).assertIsDisplayed()
     }
 
     private companion object {

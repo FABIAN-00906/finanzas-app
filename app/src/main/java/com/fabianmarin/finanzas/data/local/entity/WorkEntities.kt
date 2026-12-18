@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.fabianmarin.finanzas.domain.work.DayMark
 import com.fabianmarin.finanzas.domain.work.WorkProfile
 import com.fabianmarin.finanzas.domain.work.WorkSettings
 import java.time.DayOfWeek
@@ -40,11 +41,20 @@ data class WorkProfileEntity(
     @ColumnInfo(name = "category_id") val categoryId: Long?,
     /** Cuenta a la que entra el pago; null usa la cuenta principal. */
     @ColumnInfo(name = "account_id") val accountId: Long?,
+    /** Día en que pagan (1 = lunes … 7 = domingo), o null si no hay día fijo. */
+    @ColumnInfo(name = "pay_day", defaultValue = "6") val payDay: Int? = DayOfWeek.SATURDAY.value,
+    @ColumnInfo(name = "auto_plan", defaultValue = "1") val autoPlan: Boolean = true,
+    @ColumnInfo(defaultValue = "1") val reminders: Boolean = true,
+    /** Desde cuándo se lleva la cuenta (lunes de la semana en que se configuró). */
+    @ColumnInfo(name = "start_epoch_day") val startEpochDay: Long? = null,
 ) {
     fun toDomain() = WorkProfile(
-        settings = WorkSettings(dailyRateCents, usualDays.toDays()),
+        settings = WorkSettings(dailyRateCents, usualDays.toDays(), startEpochDay?.let(LocalDate::ofEpochDay)),
         categoryId = categoryId,
         accountId = accountId,
+        payDay = payDay?.let(DayOfWeek::of),
+        autoPlan = autoPlan,
+        reminders = reminders,
     )
 
     companion object {
@@ -55,6 +65,10 @@ data class WorkProfileEntity(
             usualDays = profile.settings.usualDays.toMask(),
             categoryId = profile.categoryId,
             accountId = profile.accountId,
+            payDay = profile.payDay?.value,
+            autoPlan = profile.autoPlan,
+            reminders = profile.reminders,
+            startEpochDay = profile.settings.startDate?.toEpochDay(),
         )
 
         fun Set<DayOfWeek>.toMask(): Int = fold(0) { mask, day -> mask or (1 shl (day.value - 1)) }
@@ -63,10 +77,22 @@ data class WorkProfileEntity(
     }
 }
 
-/** Un día en que el usuario cambió lo que la app suponía (trabajó un sábado, faltó un martes...). */
+/** Un día en que el usuario dijo algo: trabajó un sábado, faltó un martes, hizo medio día... */
 @Entity(tableName = "work_days")
 @Serializable
-data class WorkDayEntity(@PrimaryKey @ColumnInfo(name = "epoch_day") val epochDay: Long, val worked: Boolean)
+data class WorkDayEntity(
+    @PrimaryKey @ColumnInfo(name = "epoch_day") val epochDay: Long,
+    val worked: Boolean,
+    /** Lo que se pagó ese día si fue distinto a la tarifa; null usa la tarifa. */
+    @ColumnInfo(name = "amount_cents") val amountCents: Long? = null,
+    val note: String? = null,
+) {
+    fun toDomain() = DayMark(worked, amountCents, note)
+
+    companion object {
+        fun from(date: LocalDate, mark: DayMark) = WorkDayEntity(date.toEpochDay(), mark.worked, mark.amountCents, mark.note)
+    }
+}
 
 /** Pago recibido por una semana de trabajo; el monto vive en el ingreso que se registró. */
 @Entity(
@@ -78,20 +104,29 @@ data class WorkDayEntity(@PrimaryKey @ColumnInfo(name = "epoch_day") val epochDa
             childColumns = ["transaction_id"],
             onDelete = ForeignKey.CASCADE,
         ),
+        ForeignKey(
+            entity = SpendingPlanEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["plan_id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
-    indices = [Index("transaction_id", unique = true)],
+    indices = [Index("transaction_id", unique = true), Index("plan_id")],
 )
 @Serializable
 data class WorkPaymentEntity(
     /** Lunes de la semana pagada. */
     @PrimaryKey @ColumnInfo(name = "week_start_epoch_day") val weekStartEpochDay: Long,
     @ColumnInfo(name = "transaction_id") val transactionId: Long,
+    /** Plan "que rinda" que se creó con este pago, si se creó uno. */
+    @ColumnInfo(name = "plan_id") val planId: Long? = null,
 )
 
 /** Pago de una semana con el monto y la fecha del ingreso que lo registró. */
 data class WorkPaymentRow(
     @ColumnInfo(name = "week_start_epoch_day") val weekStartEpochDay: Long,
     @ColumnInfo(name = "transaction_id") val transactionId: Long,
+    @ColumnInfo(name = "plan_id") val planId: Long?,
     @ColumnInfo(name = "amount_cents") val amountCents: Long,
     @ColumnInfo(name = "epoch_day") val epochDay: Long,
 ) {

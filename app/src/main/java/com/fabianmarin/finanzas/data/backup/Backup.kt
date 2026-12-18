@@ -44,6 +44,7 @@ data class Backup(
         val accountIds = accounts.mapTo(HashSet()) { it.id }
         val goalIds = savingsGoals.mapTo(HashSet()) { it.id }
         val transactionIds = transactions.mapTo(HashSet()) { it.id }
+        val planIds = spendingPlans.mapTo(HashSet()) { it.id }
         val profileIsValid = workProfile?.let { profile ->
             (profile.categoryId == null || profile.categoryId in categoryIds) &&
                 (profile.accountId == null || profile.accountId in accountIds)
@@ -54,7 +55,7 @@ data class Backup(
             scheduledPayments.all { it.categoryId in categoryIds } &&
             recurringTransactions.all { it.categoryId in categoryIds && it.accountId in accountIds } &&
             goalContributions.all { it.goalId in goalIds } &&
-            workPayments.all { it.transactionId in transactionIds } &&
+            workPayments.all { it.transactionId in transactionIds && (it.planId == null || it.planId in planIds) } &&
             profileIsValid
     }
 

@@ -20,4 +20,12 @@ class ReminderWorkerTest {
 
         assertEquals(ListenableWorker.Result.success(), worker.doWork())
     }
+
+    @Test
+    fun losAvisosDeTrabajoTerminanBienSinConfigurar() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val worker = TestListenableWorkerBuilder<WorkReminderWorker>(context).build()
+
+        assertEquals(ListenableWorker.Result.success(), worker.doWork())
+    }
 }

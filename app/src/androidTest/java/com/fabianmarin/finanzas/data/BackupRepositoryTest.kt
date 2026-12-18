@@ -12,8 +12,10 @@ import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.data.repository.WorkRepository
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.work.DayMark
 import com.fabianmarin.finanzas.domain.work.WorkProfile
 import com.fabianmarin.finanzas.domain.work.WorkSettings
+import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -46,7 +48,7 @@ class BackupRepositoryTest {
         transactions = TransactionRepository(database.transactionDao())
         accounts = AccountRepository(database.accountDao())
         goals = SavingsGoalRepository(database.savingsGoalDao())
-        work = WorkRepository(database, accounts)
+        work = WorkRepository(database, accounts, Clock.systemDefaultZone())
         CategoryRepository(database.categoryDao()).ensureDefaults()
         accounts.ensureDefault()
     }
@@ -61,8 +63,8 @@ class BackupRepositoryTest {
         transactions.save(null, 80_000_00, TransactionType.EXPENSE, category, "Mercado; frutas", today, account)
         goals.save(null, "Viaje", "travel", 0xFF0EA5E9, 1_000_000_00, today.plusMonths(3))
         goals.deposit(goals.observeGoals().first().single().id, 100_000_00, today)
-        work.saveProfile(WorkProfile(WorkSettings(80_000_00), accountId = account))
-        work.setMark(today.plusDays(2), true)
+        work.saveProfile(WorkProfile(WorkSettings(80_000_00), accountId = account, autoPlan = true))
+        work.setMark(today.plusDays(2), DayMark(true, 40_000_00, "Medio día"))
         work.registerPayment(today.minusDays(3), 400_000_00, today)
         val json = backup.exportJson()
 
