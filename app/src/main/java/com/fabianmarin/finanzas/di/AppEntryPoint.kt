@@ -9,6 +9,7 @@ import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.data.repository.WorkRepository
 import com.fabianmarin.finanzas.widget.WidgetSummaryLoader
+import com.fabianmarin.finanzas.widget.WorkWidgetLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -29,6 +30,7 @@ interface AppEntryPoint {
     fun spendingPlanRepository(): SpendingPlanRepository
     fun recurringTransactionRepository(): RecurringTransactionRepository
     fun widgetSummaryLoader(): WidgetSummaryLoader
+    fun workWidgetLoader(): WorkWidgetLoader
     fun workRepository(): WorkRepository
 
     @ApplicationScope
