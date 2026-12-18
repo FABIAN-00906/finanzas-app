@@ -34,6 +34,8 @@ import com.fabianmarin.finanzas.ui.recurring.RecurringScreen
 import com.fabianmarin.finanzas.ui.settings.SettingsShortcut
 import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
+import com.fabianmarin.finanzas.ui.work.WorkHomeCard
+import com.fabianmarin.finanzas.ui.work.WorkScreen
 
 @Composable
 fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -63,6 +65,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
                 onOpenTransaction = { id -> openEditor(id, null) },
                 onSeeAllTransactions = { openTab(Routes.TRANSACTIONS) },
                 onOpenShortcut = { shortcut -> navController.navigate(shortcut.route) },
+                workCard = { WorkHomeCard(onOpenWork = { navController.navigate(Routes.WORK) }) },
                 accountsStrip = { AccountsStrip(onOpenAccounts = { navController.navigate(Routes.ACCOUNTS) }) },
                 planSection = { PlanSection() },
                 recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
@@ -86,6 +89,9 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         }
         composable(Routes.BACKUP) {
             BackupScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.WORK) {
+            WorkScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.GOALS) {
             GoalsScreen(onBack = { navController.popBackStack() })
@@ -139,6 +145,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
 
 private val SettingsShortcut.route: String
     get() = when (this) {
+        SettingsShortcut.WORK -> Routes.WORK
         SettingsShortcut.ACCOUNTS -> Routes.ACCOUNTS
         SettingsShortcut.GOALS -> Routes.GOALS
         SettingsShortcut.RECURRING -> Routes.RECURRING
