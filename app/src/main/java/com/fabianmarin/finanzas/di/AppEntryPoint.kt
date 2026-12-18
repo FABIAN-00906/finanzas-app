@@ -1,6 +1,7 @@
 package com.fabianmarin.finanzas.di
 
 import android.content.Context
+import com.fabianmarin.finanzas.data.backup.AutoBackup
 import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
 import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.RecurringTransactionRepository
@@ -32,6 +33,7 @@ interface AppEntryPoint {
     fun widgetSummaryLoader(): WidgetSummaryLoader
     fun workWidgetLoader(): WorkWidgetLoader
     fun workRepository(): WorkRepository
+    fun autoBackup(): AutoBackup
 
     @ApplicationScope
     fun applicationScope(): CoroutineScope

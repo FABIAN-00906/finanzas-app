@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.fabianmarin.finanzas.data.backup.AutoBackup
 import com.fabianmarin.finanzas.data.backup.BackupRepository
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.local.dao.AccountDao
@@ -22,6 +23,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.File
 import java.time.Clock
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -73,6 +75,11 @@ object AppModule {
     @Provides
     @Singleton
     fun provideBackupRepository(database: FinanzasDatabase): BackupRepository = BackupRepository(database)
+
+    @Provides
+    @Singleton
+    fun provideAutoBackup(@ApplicationContext context: Context, repository: BackupRepository): AutoBackup =
+        AutoBackup(File(context.filesDir, AutoBackup.FOLDER), repository)
 
     @Provides
     fun provideUserPreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> = context.userPreferencesDataStore

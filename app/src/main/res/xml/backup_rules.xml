@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Copia de seguridad de Android (hasta Android 11). Ver data_extraction_rules.xml para Android 12 en adelante. -->
 <full-backup-content>
     <include domain="database" path="." />
     <include domain="sharedpref" path="." />
+    <!-- Preferencias (DataStore) y la copia automática en JSON que Rendi guarda cada noche. -->
+    <include domain="file" path="datastore/" />
+    <include domain="file" path="respaldos/" />
 </full-backup-content>
