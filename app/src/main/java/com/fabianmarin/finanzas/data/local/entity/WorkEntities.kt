@@ -45,9 +45,11 @@ data class WorkProfileEntity(
     @ColumnInfo(name = "pay_day", defaultValue = "6") val payDay: Int? = DayOfWeek.SATURDAY.value,
     @ColumnInfo(name = "auto_plan", defaultValue = "1") val autoPlan: Boolean = true,
     @ColumnInfo(defaultValue = "1") val reminders: Boolean = true,
+    /** Desde cuándo se lleva la cuenta (lunes de la semana en que se configuró). */
+    @ColumnInfo(name = "start_epoch_day") val startEpochDay: Long? = null,
 ) {
     fun toDomain() = WorkProfile(
-        settings = WorkSettings(dailyRateCents, usualDays.toDays()),
+        settings = WorkSettings(dailyRateCents, usualDays.toDays(), startEpochDay?.let(LocalDate::ofEpochDay)),
         categoryId = categoryId,
         accountId = accountId,
         payDay = payDay?.let(DayOfWeek::of),
@@ -66,6 +68,7 @@ data class WorkProfileEntity(
             payDay = profile.payDay?.value,
             autoPlan = profile.autoPlan,
             reminders = profile.reminders,
+            startEpochDay = profile.settings.startDate?.toEpochDay(),
         )
 
         fun Set<DayOfWeek>.toMask(): Int = fold(0) { mask, day -> mask or (1 shl (day.value - 1)) }

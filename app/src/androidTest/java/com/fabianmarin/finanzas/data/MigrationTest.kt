@@ -5,6 +5,8 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
+import java.time.DayOfWeek
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -119,10 +121,11 @@ class MigrationTest {
             close()
         }
         helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).use { db ->
-            // El perfil existente queda con pago los sábados, plan automático y avisos.
-            db.query("SELECT pay_day, auto_plan, reminders FROM work_profile").use { cursor ->
+            // El perfil existente queda con pago los sábados, plan automático, avisos y la cuenta desde el lunes.
+            db.query("SELECT pay_day, auto_plan, reminders, start_epoch_day FROM work_profile").use { cursor ->
                 cursor.moveToFirst()
                 assertEquals(listOf(6, 1, 1), listOf(cursor.getInt(0), cursor.getInt(1), cursor.getInt(2)))
+                assertEquals(DayOfWeek.MONDAY, LocalDate.ofEpochDay(cursor.getLong(3)).dayOfWeek)
             }
             db.query("SELECT worked, amount_cents FROM work_days").use { cursor ->
                 cursor.moveToFirst()

@@ -5,8 +5,11 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 
-/** Cómo le pagan a uno: una tarifa por día y los días que se trabajan normalmente. */
-data class WorkSettings(val dailyRateCents: Long = 0, val usualDays: Set<DayOfWeek> = DEFAULT_DAYS) {
+/**
+ * Cómo le pagan a uno: una tarifa por día y los días que se trabajan normalmente.
+ * [startDate] es desde cuándo se lleva la cuenta: antes de esa fecha solo cuentan los días marcados.
+ */
+data class WorkSettings(val dailyRateCents: Long = 0, val usualDays: Set<DayOfWeek> = DEFAULT_DAYS, val startDate: LocalDate? = null) {
     val isConfigured: Boolean get() = dailyRateCents > 0 && usualDays.isNotEmpty()
 
     companion object {
@@ -101,17 +104,19 @@ data class WorkPeriod(val start: LocalDate, val end: LocalDate, val days: List<W
  *
  * Reglas, en orden:
  * 1. Si el usuario marcó el día (trabajé / no trabajé) manda lo que marcó.
- * 2. Los festivos de Colombia no se cuentan.
- * 3. Los días normales de trabajo se cuentan.
- * 4. Los demás (por ejemplo el sábado) no se cuentan hasta que se marquen.
+ * 2. Antes de la fecha en que se empezó a llevar la cuenta no se cuenta nada.
+ * 3. Los festivos de Colombia no se cuentan.
+ * 4. Los días normales de trabajo se cuentan.
+ * 5. Los demás (por ejemplo el sábado) no se cuentan hasta que se marquen.
  *
  * Los días hasta hoy (incluido) son plata ganada; los siguientes son proyección.
  */
 object WorkCalendar {
 
     /** Lo que la app supone para [date] si el usuario no dice nada. */
-    fun worksByDefault(date: LocalDate, settings: WorkSettings): Boolean =
-        date.dayOfWeek in settings.usualDays && !ColombianHolidays.isHoliday(date)
+    fun worksByDefault(date: LocalDate, settings: WorkSettings): Boolean = date.dayOfWeek in settings.usualDays &&
+        !ColombianHolidays.isHoliday(date) &&
+        settings.startDate?.let { !date.isBefore(it) } != false
 
     fun day(date: LocalDate, settings: WorkSettings, marks: Map<LocalDate, DayMark>, today: LocalDate): WorkDay {
         val holiday = ColombianHolidays.holidayOn(date)

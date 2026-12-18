@@ -13,8 +13,12 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.work.DayMark
 import com.fabianmarin.finanzas.domain.work.WorkProfile
 import com.fabianmarin.finanzas.domain.work.WorkSettings
+import java.time.Clock
 import java.time.DayOfWeek
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -36,6 +40,7 @@ class WorkRepositoryTest {
     private lateinit var plans: SpendingPlanRepository
     private val weekStart = LocalDate.of(2026, 12, 14)
     private val payday = LocalDate.of(2026, 12, 19)
+    private val clock = Clock.fixed(Instant.parse("2026-12-17T15:00:00Z"), ZoneOffset.UTC)
 
     @Before
     fun setUp() = runBlocking {
@@ -46,7 +51,7 @@ class WorkRepositoryTest {
         val accounts = AccountRepository(database.accountDao())
         CategoryRepository(database.categoryDao()).ensureDefaults()
         accounts.ensureDefault()
-        work = WorkRepository(database, accounts)
+        work = WorkRepository(database, accounts, clock)
         transactions = TransactionRepository(database.transactionDao())
         plans = SpendingPlanRepository(database.spendingPlanDao())
     }
@@ -72,6 +77,19 @@ class WorkRepositoryTest {
         assertEquals(DayOfWeek.MONDAY, saved?.payDay)
         assertEquals(false, saved?.autoPlan)
         assertEquals(true, saved?.reminders)
+        assertEquals(weekStart, saved?.settings?.startDate)
+    }
+
+    @Test
+    fun alEditarLaTarifaNoSeMueveElInicioDeLaCuenta() = runTest {
+        work.saveProfile(WorkProfile(WorkSettings(80_000_00)))
+        val changed = WorkRepository(database, AccountRepository(database.accountDao()), Clock.offset(clock, Duration.ofDays(30)))
+
+        changed.saveProfile(WorkProfile(WorkSettings(90_000_00)))
+
+        val saved = work.observeProfile().first()
+        assertEquals(90_000_00L, saved?.settings?.dailyRateCents)
+        assertEquals(weekStart, saved?.settings?.startDate)
     }
 
     @Test

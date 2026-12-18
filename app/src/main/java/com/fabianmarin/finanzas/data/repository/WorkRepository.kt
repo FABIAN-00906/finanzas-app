@@ -8,9 +8,11 @@ import com.fabianmarin.finanzas.data.local.entity.WorkProfileEntity
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.model.UndoAction
 import com.fabianmarin.finanzas.domain.work.DayMark
+import com.fabianmarin.finanzas.domain.work.WorkCalendar
 import com.fabianmarin.finanzas.domain.work.WorkPayment
 import com.fabianmarin.finanzas.domain.work.WorkProfile
 import com.fabianmarin.finanzas.util.weekRangeLabel
+import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,7 +21,11 @@ import kotlinx.coroutines.flow.map
 
 /** Datos de "Mi trabajo": la tarifa, los días marcados a mano y los pagos de cada semana. */
 @Singleton
-class WorkRepository @Inject constructor(private val database: FinanzasDatabase, private val accountRepository: AccountRepository) {
+class WorkRepository @Inject constructor(
+    private val database: FinanzasDatabase,
+    private val accountRepository: AccountRepository,
+    private val clock: Clock,
+) {
     private val dao = database.workDao()
     private val transactionDao = database.transactionDao()
 
@@ -28,7 +34,11 @@ class WorkRepository @Inject constructor(private val database: FinanzasDatabase,
 
     suspend fun saveProfile(profile: WorkProfile) {
         require(profile.settings.isConfigured) { "Falta la tarifa o los días de trabajo" }
-        dao.upsertProfile(WorkProfileEntity.from(profile))
+        // La cuenta arranca el lunes de la semana en que se configuró y no se mueve al editar.
+        val start = profile.settings.startDate
+            ?: dao.getProfile()?.startEpochDay?.let(LocalDate::ofEpochDay)
+            ?: WorkCalendar.weekStartOf(LocalDate.now(clock))
+        dao.upsertProfile(WorkProfileEntity.from(profile.copy(settings = profile.settings.copy(startDate = start))))
     }
 
     /** Días marcados a mano entre [from] y [to]. */

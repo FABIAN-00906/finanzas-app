@@ -15,6 +15,7 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.work.DayMark
 import com.fabianmarin.finanzas.domain.work.WorkProfile
 import com.fabianmarin.finanzas.domain.work.WorkSettings
+import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -47,7 +48,7 @@ class BackupRepositoryTest {
         transactions = TransactionRepository(database.transactionDao())
         accounts = AccountRepository(database.accountDao())
         goals = SavingsGoalRepository(database.savingsGoalDao())
-        work = WorkRepository(database, accounts)
+        work = WorkRepository(database, accounts, Clock.systemDefaultZone())
         CategoryRepository(database.categoryDao()).ensureDefaults()
         accounts.ensureDefault()
     }

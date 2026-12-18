@@ -29,6 +29,9 @@ import com.fabianmarin.finanzas.data.local.entity.TransferEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkDayEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkProfileEntity
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 @Database(
     entities = [
@@ -277,6 +280,10 @@ abstract class FinanzasDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `pay_day` INTEGER DEFAULT 6")
                 db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `auto_plan` INTEGER NOT NULL DEFAULT 1")
                 db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `reminders` INTEGER NOT NULL DEFAULT 1")
+                // Quien ya usaba "Mi trabajo" lleva la cuenta desde el lunes de esta semana.
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `start_epoch_day` INTEGER")
+                val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay()
+                db.execSQL("UPDATE `work_profile` SET `start_epoch_day` = $monday")
                 db.execSQL("ALTER TABLE `work_days` ADD COLUMN `amount_cents` INTEGER")
                 db.execSQL("ALTER TABLE `work_days` ADD COLUMN `note` TEXT")
 
