@@ -47,6 +47,9 @@ data class WorkProfileEntity(
     @ColumnInfo(defaultValue = "1") val reminders: Boolean = true,
     /** Desde cuándo se lleva la cuenta (lunes de la semana en que se configuró). */
     @ColumnInfo(name = "start_epoch_day") val startEpochDay: Long? = null,
+    /** Meta a la que va una parte de cada pago; si se borra la meta no se aparta nada. */
+    @ColumnInfo(name = "savings_goal_id") val savingsGoalId: Long? = null,
+    @ColumnInfo(name = "savings_percent", defaultValue = "0") val savingsPercent: Int = 0,
 ) {
     fun toDomain() = WorkProfile(
         settings = WorkSettings(dailyRateCents, usualDays.toDays(), startEpochDay?.let(LocalDate::ofEpochDay)),
@@ -55,6 +58,8 @@ data class WorkProfileEntity(
         payDay = payDay?.let(DayOfWeek::of),
         autoPlan = autoPlan,
         reminders = reminders,
+        savingsGoalId = savingsGoalId,
+        savingsPercent = savingsPercent,
     )
 
     companion object {
@@ -69,6 +74,8 @@ data class WorkProfileEntity(
             autoPlan = profile.autoPlan,
             reminders = profile.reminders,
             startEpochDay = profile.settings.startDate?.toEpochDay(),
+            savingsGoalId = profile.savingsGoalId,
+            savingsPercent = profile.savingsPercent,
         )
 
         fun Set<DayOfWeek>.toMask(): Int = fold(0) { mask, day -> mask or (1 shl (day.value - 1)) }
@@ -120,6 +127,8 @@ data class WorkPaymentEntity(
     @ColumnInfo(name = "transaction_id") val transactionId: Long,
     /** Plan "que rinda" que se creó con este pago, si se creó uno. */
     @ColumnInfo(name = "plan_id") val planId: Long? = null,
+    /** Abono a la meta de ahorro que se hizo con este pago, si se hizo uno. */
+    @ColumnInfo(name = "contribution_id") val contributionId: Long? = null,
 )
 
 /** Pago de una semana con el monto y la fecha del ingreso que lo registró. */
@@ -127,8 +136,10 @@ data class WorkPaymentRow(
     @ColumnInfo(name = "week_start_epoch_day") val weekStartEpochDay: Long,
     @ColumnInfo(name = "transaction_id") val transactionId: Long,
     @ColumnInfo(name = "plan_id") val planId: Long?,
+    @ColumnInfo(name = "contribution_id") val contributionId: Long?,
     @ColumnInfo(name = "amount_cents") val amountCents: Long,
     @ColumnInfo(name = "epoch_day") val epochDay: Long,
+    @ColumnInfo(name = "saved_cents") val savedCents: Long?,
 ) {
     val weekStart: LocalDate get() = LocalDate.ofEpochDay(weekStartEpochDay)
     val paidOn: LocalDate get() = LocalDate.ofEpochDay(epochDay)

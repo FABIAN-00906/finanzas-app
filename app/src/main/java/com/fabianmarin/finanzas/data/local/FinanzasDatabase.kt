@@ -71,7 +71,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun backupDao(): BackupDao
 
     companion object {
-        const val VERSION = 10
+        const val VERSION = 11
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -343,6 +343,15 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /** v10 -> v11: una parte de cada pago de "Mi trabajo" puede ir a una meta de ahorro. */
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `savings_goal_id` INTEGER")
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `savings_percent` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `work_payments` ADD COLUMN `contribution_id` INTEGER")
+            }
+        }
+
         /** Todas las migraciones en orden, para la app y para las pruebas. */
         val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(
             MIGRATION_1_2,
@@ -354,6 +363,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
             MIGRATION_7_8,
             MIGRATION_8_9,
             MIGRATION_9_10,
+            MIGRATION_10_11,
         )
 
         fun build(context: Context): FinanzasDatabase =

@@ -52,7 +52,8 @@ data class Backup(
         val debtIds = debts.mapTo(HashSet()) { it.id }
         val profileIsValid = workProfile?.let { profile ->
             (profile.categoryId == null || profile.categoryId in categoryIds) &&
-                (profile.accountId == null || profile.accountId in accountIds)
+                (profile.accountId == null || profile.accountId in accountIds) &&
+                (profile.savingsGoalId == null || profile.savingsGoalId in goalIds)
         } ?: true
         return transactions.all { it.categoryId in categoryIds && it.accountId in accountIds } &&
             transfers.all { it.fromAccountId in accountIds && it.toAccountId in accountIds } &&

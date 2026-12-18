@@ -191,7 +191,27 @@ data class WorkProfile(
     val autoPlan: Boolean = true,
     /** Avisos del sábado y del día de pago. */
     val reminders: Boolean = true,
-)
+    /** Meta a la que va una parte de cada pago, o null si no se aparta nada. */
+    val savingsGoalId: Long? = null,
+    /** Porcentaje del pago que se aparta para [savingsGoalId]. */
+    val savingsPercent: Int = 0,
+) {
+    init {
+        require(savingsPercent in 0..MAX_SAVINGS_PERCENT) { "El ahorro va de 0% a $MAX_SAVINGS_PERCENT%" }
+    }
+
+    /** Lo que se aparta de un pago de [paymentCents], redondeado a cientos de pesos; 0 si no hay meta. */
+    fun savingsFor(paymentCents: Long): Long {
+        if (savingsGoalId == null || savingsPercent == 0) return 0
+        val raw = paymentCents * savingsPercent / 100
+        return (raw + ROUND_TO / 2) / ROUND_TO * ROUND_TO
+    }
+
+    companion object {
+        const val MAX_SAVINGS_PERCENT = 50
+        private const val ROUND_TO = 100_00L
+    }
+}
 
 /** Pago recibido por una semana de trabajo. */
 data class WorkPayment(
@@ -201,4 +221,6 @@ data class WorkPayment(
     val paidOn: LocalDate,
     /** Plan "que rinda" creado con este pago, si se creó. */
     val planId: Long? = null,
+    /** Lo que se apartó para la meta de ahorro con este pago (0 si nada). */
+    val savedCents: Long = 0,
 )
