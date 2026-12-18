@@ -37,6 +37,7 @@ import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 import com.fabianmarin.finanzas.ui.work.WorkHomeCard
 import com.fabianmarin.finanzas.ui.work.WorkScreen
+import com.fabianmarin.finanzas.ui.work.WorkYearScreen
 
 @Composable
 fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -92,7 +93,10 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
             BackupScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.WORK, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_WORK })) {
-            WorkScreen(onBack = { navController.popBackStack() })
+            WorkScreen(onBack = { navController.popBackStack() }, onOpenYear = { navController.navigate(Routes.WORK_YEAR) })
+        }
+        composable(Routes.WORK_YEAR) {
+            WorkYearScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.DEBTS) {
             DebtsScreen(onBack = { navController.popBackStack() })
