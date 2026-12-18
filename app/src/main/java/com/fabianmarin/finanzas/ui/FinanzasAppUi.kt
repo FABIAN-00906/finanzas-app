@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ import com.fabianmarin.finanzas.ui.navigation.TopLevelDestination
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddButton
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddSheet
 import com.fabianmarin.finanzas.ui.quickadd.QuickAddViewModel
+import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.ui.undo.UndoManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
@@ -117,6 +119,7 @@ fun FinanzasAppUi(
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     TopLevelDestination.entries.forEach { destination ->
                         val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
+                        val accent = destination.accent()
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
@@ -147,9 +150,9 @@ fun FinanzasAppUi(
                             },
                             label = { Text(destination.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = accent.copy(alpha = INDICATOR_ALPHA),
+                                selectedIconColor = accent,
+                                selectedTextColor = accent,
                             ),
                         )
                     }
@@ -179,3 +182,17 @@ fun FinanzasAppUi(
         )
     }
 }
+
+/** Cada sección tiene su acento vivo dentro de la familia índigo/esmeralda. */
+@Composable
+private fun TopLevelDestination.accent(): Color = with(FinanzasTheme.colors.sections) {
+    when (this@accent) {
+        TopLevelDestination.HOME -> home
+        TopLevelDestination.TRANSACTIONS -> history
+        TopLevelDestination.PAYMENTS -> payments
+        TopLevelDestination.BUDGETS -> budgets
+        TopLevelDestination.STATISTICS -> analysis
+    }
+}
+
+private const val INDICATOR_ALPHA = 0.18f

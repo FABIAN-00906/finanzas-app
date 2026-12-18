@@ -30,7 +30,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fabianmarin.finanzas.domain.recap.RecapCalculator
 import com.fabianmarin.finanzas.domain.streak.AntStreak
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.glow
 import com.fabianmarin.finanzas.ui.components.heroBackground
+import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 
 /** Herramientas rápidas del inicio. */
@@ -56,6 +58,7 @@ fun ToolsSection(viewModel: ToolsViewModel = hiltViewModel()) {
             subtitle = "Sin gastos hormiga",
             modifier = Modifier.weight(1f),
             pulse = state.streak.currentDays > 0,
+            accent = FinanzasTheme.colors.warning,
             onClick = { showStreak = true },
         )
     }
@@ -87,6 +90,7 @@ internal fun ToolTile(
     subtitle: String,
     modifier: Modifier = Modifier,
     pulse: Boolean = false,
+    accent: Color = FinanzasTheme.colors.glow,
     onClick: () -> Unit,
 ) {
     val beat = rememberInfiniteTransition(label = "latido")
@@ -99,8 +103,9 @@ internal fun ToolTile(
     Column(
         modifier
             .bouncyClickable(onClick = onClick)
+            .glow(accent, MaterialTheme.shapes.extraLarge)
             .clip(MaterialTheme.shapes.extraLarge)
-            .heroBackground()
+            .heroBackground(glow = accent)
             .padding(16.dp),
     ) {
         Text(

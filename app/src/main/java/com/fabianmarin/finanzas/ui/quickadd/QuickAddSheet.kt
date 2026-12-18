@@ -57,6 +57,7 @@ import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.RendiBrandGradient
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.glow
 import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
@@ -87,6 +88,7 @@ fun QuickAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Modifier
                 .size(60.dp)
                 .bouncyClickable(onClick = onClick)
+                .glow(FinanzasTheme.colors.glow, CircleShape)
                 .clip(CircleShape)
                 .background(Brush.linearGradient(RendiBrandGradient)),
             contentAlignment = Alignment.Center,

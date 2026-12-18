@@ -163,7 +163,7 @@ fun ScheduleSummaryCard(summary: ScheduleSummary, modifier: Modifier = Modifier)
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .heroBackground()
+            .heroBackground(glow = FinanzasTheme.colors.sections.payments)
             .padding(20.dp),
     ) {
         Text("Plata disponible", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))

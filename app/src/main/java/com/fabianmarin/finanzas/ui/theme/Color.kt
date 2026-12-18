@@ -19,6 +19,15 @@ val Emerald40 = Color(0xFF059669)
 val Emerald80 = Color(0xFF6EE7B7)
 val Emerald90 = Color(0xFFD1FAE5)
 
+// Acentos vivos: un color por sección y los brillos de las tarjetas. Son vecinos del índigo
+// (violeta, cielo) o del esmeralda, más el ámbar de los avisos, para que todo siga sintiéndose Rendi.
+val Violet50 = Color(0xFF8B5CF6)
+val Violet80 = Color(0xFFC4B5FD)
+val Sky50 = Color(0xFF0EA5E9)
+val Sky80 = Color(0xFF7DD3FC)
+val Amber50 = Color(0xFFF59E0B)
+val Amber80 = Color(0xFFFCD34D)
+
 // Neutros pizarra
 val Slate5 = Color(0xFF080C17)
 val Slate10 = Color(0xFF0B1120)
