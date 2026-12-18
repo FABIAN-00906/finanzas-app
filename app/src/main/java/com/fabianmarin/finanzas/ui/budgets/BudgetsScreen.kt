@@ -67,6 +67,7 @@ import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.EmptyState
 import com.fabianmarin.finanzas.ui.components.MonthSelector
 import com.fabianmarin.finanzas.ui.components.ProgressRing
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.plan.PlanSection
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
@@ -123,7 +124,7 @@ fun BudgetsScreen(viewModel: BudgetsViewModel = hiltViewModel()) {
                 item {
                     OutlinedButton(
                         onClick = { form = BudgetForm() },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(52.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(52.dp).pressFeedback(),
                         shape = MaterialTheme.shapes.large,
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null)
@@ -383,7 +384,7 @@ private fun BudgetFormSheet(
                 if (form.budgetId != null) {
                     OutlinedButton(
                         onClick = { onDelete(form.budgetId) },
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                     ) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
                 }
                 Button(
@@ -395,7 +396,7 @@ private fun BudgetFormSheet(
                             else -> null
                         }
                     },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                 ) { Text("Guardar") }
             }
         }

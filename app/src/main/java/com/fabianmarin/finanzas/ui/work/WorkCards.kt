@@ -39,6 +39,7 @@ import com.fabianmarin.finanzas.domain.work.WorkOutlook
 import com.fabianmarin.finanzas.domain.work.WorkPayment
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.displayName
@@ -145,7 +146,7 @@ internal fun WeekPaymentCard(
 
         canRegister -> Button(
             onClick = onRegister,
-            modifier = modifier.fillMaxWidth().height(52.dp),
+            modifier = modifier.fillMaxWidth().height(52.dp).pressFeedback(),
             shape = MaterialTheme.shapes.large,
         ) {
             Icon(Icons.Filled.Payments, contentDescription = null)

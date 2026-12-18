@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.domain.work.WorkDay
 import com.fabianmarin.finanzas.domain.work.WorkDayStatus
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.SpanishLocale
@@ -199,10 +200,10 @@ internal fun OptionalDayPrompt(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { onAnswer(true) }, modifier = Modifier.weight(1f)) {
+            Button(onClick = { onAnswer(true) }, modifier = Modifier.weight(1f).pressFeedback()) {
                 Text(if (past) "Sí, trabajé" else "Sí, voy a ir", textAlign = TextAlign.Center)
             }
-            OutlinedButton(onClick = { onAnswer(false) }, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = { onAnswer(false) }, modifier = Modifier.weight(1f).pressFeedback()) {
                 Text(if (past) "No trabajé" else "No voy", textAlign = TextAlign.Center)
             }
         }

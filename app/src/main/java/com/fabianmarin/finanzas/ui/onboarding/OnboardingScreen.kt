@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.ui.components.RendiLogo
 import com.fabianmarin.finanzas.ui.components.enterAnimation
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 
 /** Primera pantalla de la app: presenta Rendi y pregunta el nombre del usuario. */
@@ -150,7 +151,7 @@ fun OnboardingScreen(onFinish: (String) -> Unit) {
             Button(
                 onClick = { onFinish(name) },
                 enabled = canContinue,
-                modifier = Modifier.fillMaxWidth().height(56.dp).enterAnimation(7),
+                modifier = Modifier.fillMaxWidth().height(56.dp).enterAnimation(7).pressFeedback(),
                 shape = MaterialTheme.shapes.large,
             ) {
                 Text("Empezar", style = MaterialTheme.typography.titleMedium)

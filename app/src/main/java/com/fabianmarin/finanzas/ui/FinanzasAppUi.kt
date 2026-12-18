@@ -2,6 +2,9 @@ package com.fabianmarin.finanzas.ui
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -29,7 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -97,7 +102,7 @@ fun FinanzasAppUi(
         floatingActionButton = {
             AnimatedVisibility(
                 visible = showBottomBar,
-                enter = scaleIn() + fadeIn(),
+                enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)) + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
                 QuickAddButton(onClick = { showQuickAdd = true })
@@ -122,9 +127,22 @@ fun FinanzasAppUi(
                                 }
                             },
                             icon = {
+                                // Al elegir la pestaña el ícono salta y gira un poco, con rebote.
+                                val lift by animateFloatAsState(
+                                    targetValue = if (selected) 1f else 0f,
+                                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                                    label = "tabIcon",
+                                )
                                 Icon(
                                     imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
                                     contentDescription = destination.label,
+                                    modifier = Modifier.graphicsLayer {
+                                        val scale = 1f + 0.18f * lift
+                                        scaleX = scale
+                                        scaleY = scale
+                                        translationY = -4.dp.toPx() * lift
+                                        rotationZ = -8f * lift * (1f - lift) * 4f
+                                    },
                                 )
                             },
                             label = { Text(destination.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },

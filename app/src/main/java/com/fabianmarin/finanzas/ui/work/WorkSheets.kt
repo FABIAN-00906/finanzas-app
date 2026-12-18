@@ -42,6 +42,7 @@ import com.fabianmarin.finanzas.domain.work.WorkProfile
 import com.fabianmarin.finanzas.domain.work.WorkSettings
 import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -187,7 +188,7 @@ internal fun WorkSetupSheet(
                     )
                     if (!onSave(rate, profile)) error = true
                 },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
                 shape = MaterialTheme.shapes.large,
             ) { Text("Guardar") }
         }
@@ -313,11 +314,11 @@ internal fun DayAdjustSheet(
             )
             Button(
                 onClick = { if (!onSave(amount, note)) error = true },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
                 shape = MaterialTheme.shapes.large,
             ) { Text("Guardar") }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onNotWorked, modifier = Modifier.weight(1f)) { Text("No trabajé") }
+                OutlinedButton(onClick = onNotWorked, modifier = Modifier.weight(1f).pressFeedback()) { Text("No trabajé") }
                 if (day.mark != null) {
                     TextButton(onClick = onReset, modifier = Modifier.weight(1f)) { Text("Como estaba") }
                 }

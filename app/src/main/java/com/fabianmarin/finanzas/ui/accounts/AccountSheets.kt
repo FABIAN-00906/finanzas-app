@@ -46,6 +46,7 @@ import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.ColorPicker
 import com.fabianmarin.finanzas.ui.components.IconPicker
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -133,17 +134,17 @@ fun AccountSheet(
             Spacer(Modifier.height(4.dp))
             if (initial != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = { onArchive(initial) }, modifier = Modifier.weight(1f).height(48.dp)) {
+                    OutlinedButton(onClick = { onArchive(initial) }, modifier = Modifier.weight(1f).height(48.dp).pressFeedback()) {
                         Text(if (initial.archived) "Activar" else "Archivar")
                     }
-                    OutlinedButton(onClick = { onDelete(initial) }, modifier = Modifier.weight(1f).height(48.dp)) {
+                    OutlinedButton(onClick = { onDelete(initial) }, modifier = Modifier.weight(1f).height(48.dp).pressFeedback()) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
             Button(
                 onClick = { if (!onSave(name, iconKey, color, initialBalance)) error = true },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
             ) { Text("Guardar") }
         }
     }
@@ -217,7 +218,7 @@ fun TransferSheet(
             )
             Button(
                 onClick = { error = onTransfer(fromId, toId, amount, date, note) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
             ) { Text("Transferir") }
         }
     }

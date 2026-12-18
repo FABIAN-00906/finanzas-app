@@ -55,6 +55,7 @@ import com.fabianmarin.finanzas.domain.plan.PlanStatus
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -331,12 +332,12 @@ private fun PlanSheet(
                 if (plan != null) {
                     OutlinedButton(
                         onClick = { onDelete(plan.id) },
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                     ) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
                 }
                 Button(
                     onClick = { if (!onSave(plan?.id, name, amount, start, duration)) error = "Ingresa un monto válido" },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                 ) { Text("Guardar plan") }
             }
         }

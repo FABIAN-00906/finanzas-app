@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.ui.components.RendiLogo
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 
 /** True si el dispositivo tiene huella, rostro o PIN configurado para proteger la app. */
 fun canUseAppLock(context: Context): Boolean =
@@ -73,7 +74,7 @@ fun LockScreen(onUnlock: () -> Unit, modifier: Modifier = Modifier) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(32.dp))
-            Button(onClick = { launcher.launch(request) }, shape = MaterialTheme.shapes.large) {
+            Button(onClick = { launcher.launch(request) }, shape = MaterialTheme.shapes.large, modifier = Modifier.pressFeedback()) {
                 Icon(Icons.Filled.Fingerprint, contentDescription = null)
                 Text("Desbloquear", modifier = Modifier.padding(start = 8.dp))
             }
