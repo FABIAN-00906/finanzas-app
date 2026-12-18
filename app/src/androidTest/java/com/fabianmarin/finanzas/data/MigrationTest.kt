@@ -73,6 +73,34 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrarDesdeLaVersion7PermitePagosDeTrabajo() {
+        helper.createDatabase(DB_NAME, 7).apply {
+            execSQL("INSERT INTO categories (id, name, icon_key, color, type, hidden) VALUES (1, 'Salario', 'payments', 0, 'INCOME', 0)")
+            execSQL(
+                "INSERT INTO accounts (id, name, icon_key, color, initial_balance_cents, archived, created_at) " +
+                    "VALUES (1, 'Principal', 'wallet', 0, 0, 0, 0)",
+            )
+            execSQL(
+                "INSERT INTO transactions (id, amount_cents, type, category_id, account_id, note, epoch_day, created_at) " +
+                    "VALUES (1, 40000000, 'INCOME', 1, 1, 'Pago', 20000, 0)",
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).use { db ->
+            db.execSQL("INSERT INTO work_profile (id, daily_rate_cents, usual_days, category_id, account_id) VALUES (1, 8000000, 31, 1, 1)")
+            db.execSQL("INSERT INTO work_payments (week_start_epoch_day, transaction_id) VALUES (19998, 1)")
+            db.query("SELECT COUNT(*) FROM transactions").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
+            db.query("SELECT COUNT(*) FROM work_payments").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

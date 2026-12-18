@@ -90,6 +90,16 @@ La aplicación usa **Room** sobre SQLite. El archivo se llama `finanzas.db` y el
 │ deadline_epoch_day INTEGER│        └───────────────────────────┘
 │ created_at      INTEGER   │
 └───────────────────────────┘
+
+┌───────────────────────────┐   ┌──────────────────────┐   ┌───────────────────────────────┐
+│       work_profile        │   │      work_days       │   │         work_payments         │
+├───────────────────────────┤   ├──────────────────────┤   ├───────────────────────────────┤
+│ id               INTEGER PK│  │ epoch_day INTEGER PK │   │ week_start_epoch_day INTEGER PK│
+│ daily_rate_cents INTEGER  │   │ worked    INTEGER    │   │ transaction_id INTEGER FK UNQ │──▶ transactions
+│ usual_days       INTEGER  │   └──────────────────────┘   └───────────────────────────────┘
+│ category_id      INTEGER FK│──▶ categories (SET NULL)
+│ account_id       INTEGER FK│──▶ accounts (SET NULL)
+└───────────────────────────┘
 ```
 
 ## Tablas
@@ -125,6 +135,11 @@ Ingresos y gastos fijos. `next_epoch_day` es la próxima fecha a registrar; al a
 ### `savings_goals` y `goal_contributions`
 Metas de ahorro con valor objetivo y fecha límite opcional. Lo ahorrado es la suma de `goal_contributions` (los retiros se guardan como montos negativos), así no se duplica información. Al borrar una meta se borra su historial (`ON DELETE CASCADE`).
 
+### `work_profile`, `work_days` y `work_payments` ("Mi trabajo")
+- `work_profile` tiene una sola fila (`id = 1`) con la tarifa por día y los días que se trabajan normalmente como máscara de bits (bit 0 = lunes … bit 6 = domingo; lunes a viernes = 31). `category_id` y `account_id` dicen cómo se registra el pago; si se borran quedan en `NULL` y se usa "Salario" y la cuenta principal.
+- `work_days` guarda solo los días que el usuario marcó (`worked = 1` trabajó, `0` no). Los demás se calculan: los días normales cuentan, los festivos de Colombia (`ColombianHolidays`) no, y el sábado se cuenta solo si se marca.
+- `work_payments` liga el lunes de una semana con el ingreso que registró su pago. El monto vive en `transactions`, así no se duplica; si se borra el ingreso se borra el pago (`ON DELETE CASCADE`) y "Deshacer" lo devuelve.
+
 ## Copia de seguridad
 `BackupRepository` exporta todas las tablas a un JSON con `schemaVersion`. Al restaurar valida el archivo y las referencias entre tablas, y reemplaza todo dentro de una transacción: si algo falla, los datos anteriores quedan intactos. Un respaldo de una versión más nueva de la app se rechaza.
 
@@ -146,6 +161,7 @@ Metas de ahorro con valor objetivo y fecha límite opcional. Lo ahorrado es la s
 | 5 | Tablas `accounts` y `transfers`; `transactions` gana `account_id` y los movimientos existentes pasan a la cuenta Principal (`MIGRATION_4_5`). |
 | 6 | Nueva tabla `recurring_transactions` (`MIGRATION_5_6`). |
 | 7 | Tablas `savings_goals` y `goal_contributions` (`MIGRATION_6_7`). |
+| 8 | Tablas `work_profile`, `work_days` y `work_payments` para "Mi trabajo" (`MIGRATION_7_8`). |
 
 Cada migración tiene su prueba en `app/src/androidTest/.../MigrationTest.kt`, que corre en el emulador del CI desde la versión 1 hasta la actual.
 

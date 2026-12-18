@@ -88,6 +88,7 @@ fun HomeScreen(
     onSeeAllTransactions: () -> Unit,
     onOpenShortcut: (SettingsShortcut) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
+    workCard: @Composable () -> Unit = {},
     accountsStrip: @Composable () -> Unit = {},
     planSection: @Composable () -> Unit = {},
     recapEntry: @Composable () -> Unit = {},
@@ -166,6 +167,7 @@ fun HomeScreen(
                     )
                 }
             }
+            item { Box(Modifier.enterAnimation(2)) { workCard() } }
             item { Box(Modifier.enterAnimation(2)) { accountsStrip() } }
             item { Box(Modifier.enterAnimation(2)) { planSection() } }
             item { Box(Modifier.enterAnimation(3)) { upcomingPayments() } }

@@ -24,6 +24,9 @@ class BackupRepository(private val database: FinanzasDatabase, private val clock
             recurringTransactions = dao.recurringTransactions(),
             savingsGoals = dao.savingsGoals(),
             goalContributions = dao.goalContributions(),
+            workProfile = dao.workProfile(),
+            workDays = dao.workDays(),
+            workPayments = dao.workPayments(),
         )
         BackupJson.encodeToString(Backup.serializer(), backup)
     }
@@ -52,6 +55,9 @@ class BackupRepository(private val database: FinanzasDatabase, private val clock
     private suspend fun replaceAll(backup: Backup) {
         database.withTransaction {
             // Primero las tablas hijas y luego las padres, por las llaves foráneas.
+            dao.clearWorkPayments()
+            dao.clearWorkDays()
+            dao.clearWorkProfile()
             dao.clearGoalContributions()
             dao.clearSavingsGoals()
             dao.clearRecurringTransactions()
@@ -73,6 +79,9 @@ class BackupRepository(private val database: FinanzasDatabase, private val clock
             dao.insertRecurringTransactions(backup.recurringTransactions)
             dao.insertSavingsGoals(backup.savingsGoals)
             dao.insertGoalContributions(backup.goalContributions)
+            backup.workProfile?.let { dao.insertWorkProfile(it) }
+            dao.insertWorkDays(backup.workDays)
+            dao.insertWorkPayments(backup.workPayments)
         }
     }
 

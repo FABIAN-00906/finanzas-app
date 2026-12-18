@@ -67,7 +67,9 @@ class TransactionRepository @Inject constructor(private val dao: TransactionDao)
     /** Borra el movimiento y devuelve cómo restaurarlo tal cual estaba, o null si no existía. */
     suspend fun delete(id: Long): UndoAction? {
         val deleted = dao.getById(id) ?: return null
+        // Si era el pago de una semana de trabajo, el borrado en cascada también quita ese pago.
+        val workPayment = dao.workPaymentFor(id)
         dao.deleteById(id)
-        return UndoAction { dao.upsert(deleted) }
+        return UndoAction { dao.restore(deleted, workPayment) }
     }
 }

@@ -27,6 +27,8 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - `StatisticsCalculator`: totales, tasa de ahorro, distribución por categoría, historial de 6 meses, promedio diario y mayor gasto. `SpendingCalendarCalculator` arma el calendario de gastos y `DonutGeometry` traduce un toque en la dona a su categoría.
 - `RecurringScheduler`: qué fechas de un movimiento fijo quedan pendientes y cuál es la siguiente.
 - `GoalCalculator`: avance de una meta, estado (a tiempo, atrasada, vencida) y cuánto ahorrar al mes.
+- `ColombianHolidays`: festivos de Colombia de cualquier año (fijos, los que se corren al lunes por la Ley Emiliani y los que dependen de la Pascua).
+- `WorkCalendar`: qué días se trabajan (lo marcado manda, los festivos no cuentan, el sábado solo si se marca), cuánto se lleva ganado y cuánto falta en la semana y en el mes. `UpcomingExpenses` junta los pagos agendados y gastos fijos que caen en el periodo.
 - `AppLock`: cuándo pedir la huella (al abrir y al volver tras 30 segundos en segundo plano).
 - `WidgetSummaryComposer`: el texto que muestra el widget.
 

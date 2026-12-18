@@ -37,3 +37,14 @@ fun LocalDate.friendlyName(today: LocalDate = LocalDate.now()): String = when (t
         "$dayName, $dayOfMonth de $monthName$yearSuffix"
     }
 }
+
+/** "14 – 20 dic" o "30 nov – 6 dic" para la semana que empieza en esta fecha. */
+fun LocalDate.weekRangeLabel(): String {
+    val end = plusDays(6)
+    fun shortMonth(date: LocalDate) = date.month.getDisplayName(TextStyle.SHORT, SpanishLocale).trimEnd('.')
+    return if (month == end.month) {
+        "$dayOfMonth – ${end.dayOfMonth} ${shortMonth(end)}"
+    } else {
+        "$dayOfMonth ${shortMonth(this)} – ${end.dayOfMonth} ${shortMonth(end)}"
+    }
+}
