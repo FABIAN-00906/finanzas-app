@@ -127,6 +127,16 @@ class AppFlowTest {
         waitForText("Mes a mes")
     }
 
+    @Test
+    fun meAlcanzaRespondeAntesDeComprar() {
+        completeOnboarding()
+        composeRule.onNodeWithText("¿Me alcanza?").performScrollTo().performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("¿Cuánto cuesta?")).performTextInput("50000")
+
+        // Sin plata en las cuentas no alcanza y dice cuánto falta.
+        waitForText("No te alcanza: te faltan", substring = true)
+    }
+
     private companion object {
         // El emulador de CI corre sin aceleración gráfica: el primer arranque con la base de datos nueva puede tardar.
         const val TIMEOUT = 15_000L
