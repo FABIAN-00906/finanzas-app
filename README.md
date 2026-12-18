@@ -21,7 +21,7 @@
 | Sección | Qué puedes hacer |
 |---------|------------------|
 | 🏠 **Inicio** | Saludo con tu nombre, balance del mes, plan activo, acceso al recap, mayores gastos, presupuestos y últimos movimientos. |
-| 👷 **Mi trabajo** | Te pagan por día: pon tu tarifa y Rendi calcula cuánto te haces esta semana y cuánto vas a ganar en el mes, sin contar los festivos de Colombia. El sábado lo marcas cuando trabajes, y con "Me pagaron" el pago queda como ingreso. Al lado, los gastos de la semana y del mes y lo que te quedaría. |
+| 👷 **Mi trabajo** | Te pagan por día: pon tu tarifa y Rendi calcula cuánto te haces esta semana y cuánto vas a ganar en el mes, sin contar los festivos de Colombia. El sábado lo marcas cuando trabajes (o el aviso de las 6 p. m. te pregunta), los días distintos (medio día, horas extra, bono) se ajustan con un toque largo, y con "Me pagaron" el pago queda como ingreso y se arma el plan de la semana. Al lado, los gastos de la semana y del mes, y un resumen del año mes a mes. |
 | ⚡ **Gasto rápido** | Botón flotante para registrar un gasto o ingreso en segundos: monto, categoría y listo. |
 | 🎯 **Plan "que rinda"** | Me dieron $ 1.000.000 y me tienen que durar un mes: Rendi calcula cuánto puedes gastar hoy, cuántos días te quedan y si vas bien, con cuidado o pasado. |
 | 📅 **Agenda de pagos** | Agenda el arriendo, servicios o cuotas (una vez, cada semana o cada mes). Rendi compara con tu plata disponible y te dice qué alcanzas a cubrir y cuánto te falta. |
@@ -32,10 +32,11 @@
 | 📊 **Estadísticas** | Ahorro y tasa de ahorro, promedio diario, mayor gasto, dona por categoría y barras de 6 meses que se pueden tocar, y un calendario con lo que gastaste cada día. |
 | 👛 **Cuentas** | Efectivo, banco, Nequi o los bolsillos que quieras, cada uno con su saldo, y transferencias entre ellos. |
 | 🔁 **Movimientos fijos** | Sueldo, arriendo o suscripciones se registran solos cada semana o cada mes. |
+| 🤝 **Deudas** | Plata que me deben y que debo: con fecha límite, abonos, saldar con un toque y aviso de las que vencen pronto. |
 | 🐷 **Metas de ahorro** | Ahorra para un viaje o un celular: abonos, retiros, progreso y cuánto guardar al mes para llegar a tiempo. |
 | 🏷️ **Categorías** | Crea tus propias categorías con ícono y color, o esconde las que no uses. |
-| 💾 **Respaldo** | Guarda y restaura todos tus datos en un archivo, y exporta tus movimientos a Excel (CSV). |
-| 📱 **Widget** | En la pantalla de inicio del celular: cuánto puedes gastar hoy y un botón de gasto rápido. |
+| 💾 **Respaldo** | Copia automática cada noche que Android sube a tu cuenta de Google; además guarda y restaura todo en un archivo, y exporta tus movimientos a Excel (CSV). |
+| 📱 **Widgets** | En la pantalla de inicio del celular: cuánto puedes gastar hoy con un botón de gasto rápido, y lo de la semana en Mi trabajo con "¿Trabajaste hoy?". |
 
 Además:
 
@@ -86,14 +87,15 @@ app/src/main/java/com/fabianmarin/finanzas
 │   ├── preferences    # Preferencias del usuario en DataStore
 │   └── repository     # Repositorios que exponen Flows al resto de la app
 ├── di                 # Módulos de Hilt
-├── widget             # Widget de la pantalla de inicio (Glance)
+├── widget             # Widgets de la pantalla de inicio (Glance)
 ├── notifications      # Canales, permiso y trabajo diario de recordatorios
 ├── domain
 │   ├── model          # Modelos de negocio
 │   ├── budget         # Cálculo del avance de presupuestos
 │   ├── accounts       # Saldos de cuentas
 │   ├── goals          # Progreso de las metas de ahorro
-│   ├── work           # Festivos de Colombia, días trabajados y gastos que vienen
+│   ├── debts          # Lo que me deben y lo que debo
+│   ├── work           # Festivos de Colombia, días trabajados, avisos y resumen del año
 │   ├── payments       # Agenda de pagos y cobertura con la plata disponible
 │   ├── recurring      # Movimientos fijos pendientes
 │   ├── security       # Cuándo pedir la huella
@@ -101,12 +103,12 @@ app/src/main/java/com/fabianmarin/finanzas
 │   ├── plan           # Cálculo del plan "que rinda la plata"
 │   ├── recap          # Informe y consejos del recap
 │   ├── statistics     # Estadísticas y calendario de gastos
-│   └── widget         # Resumen que muestra el widget
+│   └── widget         # Lo que muestran los widgets
 ├── ui
 │   ├── components     # Componentes reutilizables y gráficos
 │   ├── onboarding | home | transactions | editor | budgets
 │   ├── statistics | plan | quickadd | recap | settings | payments
-│   ├── accounts | categories | recurring | goals | backup | lock | undo | work
+│   ├── accounts | categories | recurring | goals | backup | lock | undo | work | debts
 │   ├── navigation     # Rutas y grafo de navegación
 │   └── theme          # Colores, tipografía y formas
 └── util               # Formato de moneda y fechas
@@ -146,7 +148,8 @@ Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es
 - [x] Exportar movimientos a CSV / Excel
 - [x] Movimientos recurrentes (arriendo, suscripciones)
 - [ ] Notificaciones al acercarse al límite del presupuesto
-- [ ] Respaldo en la nube y varias monedas
+- [x] Respaldo automático en la nube (copia de seguridad de Google)
+- [ ] Varias monedas
 
 ## 👤 Autor
 
