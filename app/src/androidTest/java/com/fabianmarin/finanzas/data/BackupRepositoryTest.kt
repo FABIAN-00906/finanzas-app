@@ -10,7 +10,10 @@ import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.data.repository.WorkRepository
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.work.WorkProfile
+import com.fabianmarin.finanzas.domain.work.WorkSettings
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -30,6 +33,7 @@ class BackupRepositoryTest {
     private lateinit var transactions: TransactionRepository
     private lateinit var accounts: AccountRepository
     private lateinit var goals: SavingsGoalRepository
+    private lateinit var work: WorkRepository
     private val today = LocalDate.of(2026, 12, 17)
 
     @Before
@@ -42,6 +46,7 @@ class BackupRepositoryTest {
         transactions = TransactionRepository(database.transactionDao())
         accounts = AccountRepository(database.accountDao())
         goals = SavingsGoalRepository(database.savingsGoalDao())
+        work = WorkRepository(database, accounts)
         CategoryRepository(database.categoryDao()).ensureDefaults()
         accounts.ensureDefault()
     }
@@ -56,15 +61,21 @@ class BackupRepositoryTest {
         transactions.save(null, 80_000_00, TransactionType.EXPENSE, category, "Mercado; frutas", today, account)
         goals.save(null, "Viaje", "travel", 0xFF0EA5E9, 1_000_000_00, today.plusMonths(3))
         goals.deposit(goals.observeGoals().first().single().id, 100_000_00, today)
+        work.saveProfile(WorkProfile(WorkSettings(80_000_00), accountId = account))
+        work.setMark(today.plusDays(2), true)
+        work.registerPayment(today.minusDays(3), 400_000_00, today)
         val json = backup.exportJson()
 
         // Cambios después de la copia que la restauración debe borrar.
         transactions.save(null, 5_000_00, TransactionType.EXPENSE, category, "Tinto", today, account)
         goals.delete(goals.observeGoals().first().single().id)
+        work.removePayment(today.minusDays(3))
+        work.setMark(today.plusDays(2), null)
 
-        assertEquals(RestoreResult.Restored(transactions = 1), backup.restoreJson(json))
+        assertEquals(RestoreResult.Restored(transactions = 2), backup.restoreJson(json))
         assertEquals(json, backup.exportJson())
         assertEquals(100_000_00L, goals.observeTotalSaved().first())
+        assertEquals(listOf(400_000_00L), work.observePayments(today.minusDays(7), today).first().map { it.amountCents })
     }
 
     @Test

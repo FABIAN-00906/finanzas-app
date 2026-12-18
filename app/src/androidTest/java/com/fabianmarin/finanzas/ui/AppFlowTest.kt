@@ -108,6 +108,21 @@ class AppFlowTest {
         composeRule.onNodeWithText("Te faltan").assertIsDisplayed()
     }
 
+    @Test
+    fun miTrabajoCalculaLoDeLaSemanaConLaTarifaPorDia() {
+        completeOnboarding()
+        composeRule.onNodeWithText("Mi trabajo").performScrollTo().performClick()
+        composeRule.onNodeWithText("¿Te pagan por día?").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Configurar mi trabajo").performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("¿Cuánto te pagan por día?")).performTextInput("80000")
+        composeRule.onNodeWithText("Guardar").clickBehindKeyboard()
+
+        // La tarjeta de la semana muestra los días que cuentan por la tarifa.
+        waitForText("× $ 80.000", substring = true)
+        composeRule.onNodeWithText("Toca un día para marcar si trabajaste o no.").assertIsDisplayed()
+    }
+
     private companion object {
         // El emulador de CI corre sin aceleración gráfica: el primer arranque con la base de datos nueva puede tardar.
         const val TIMEOUT = 15_000L

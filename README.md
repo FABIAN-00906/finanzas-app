@@ -21,6 +21,7 @@
 | Sección | Qué puedes hacer |
 |---------|------------------|
 | 🏠 **Inicio** | Saludo con tu nombre, balance del mes, plan activo, acceso al recap, mayores gastos, presupuestos y últimos movimientos. |
+| 👷 **Mi trabajo** | Te pagan por día: pon tu tarifa y Rendi calcula cuánto te haces esta semana y cuánto vas a ganar en el mes, sin contar los festivos de Colombia. El sábado lo marcas cuando trabajes, y con "Me pagaron" el pago queda como ingreso. Al lado, los gastos de la semana y del mes y lo que te quedaría. |
 | ⚡ **Gasto rápido** | Botón flotante para registrar un gasto o ingreso en segundos: monto, categoría y listo. |
 | 🎯 **Plan "que rinda"** | Me dieron $ 1.000.000 y me tienen que durar un mes: Rendi calcula cuánto puedes gastar hoy, cuántos días te quedan y si vas bien, con cuidado o pasado. |
 | 📅 **Agenda de pagos** | Agenda el arriendo, servicios o cuotas (una vez, cada semana o cada mes). Rendi compara con tu plata disponible y te dice qué alcanzas a cubrir y cuánto te falta. |
@@ -92,6 +93,7 @@ app/src/main/java/com/fabianmarin/finanzas
 │   ├── budget         # Cálculo del avance de presupuestos
 │   ├── accounts       # Saldos de cuentas
 │   ├── goals          # Progreso de las metas de ahorro
+│   ├── work           # Festivos de Colombia, días trabajados y gastos que vienen
 │   ├── payments       # Agenda de pagos y cobertura con la plata disponible
 │   ├── recurring      # Movimientos fijos pendientes
 │   ├── security       # Cuándo pedir la huella
@@ -104,7 +106,7 @@ app/src/main/java/com/fabianmarin/finanzas
 │   ├── components     # Componentes reutilizables y gráficos
 │   ├── onboarding | home | transactions | editor | budgets
 │   ├── statistics | plan | quickadd | recap | settings | payments
-│   ├── accounts | categories | recurring | goals | backup | lock | undo
+│   ├── accounts | categories | recurring | goals | backup | lock | undo | work
 │   ├── navigation     # Rutas y grafo de navegación
 │   └── theme          # Colores, tipografía y formas
 └── util               # Formato de moneda y fechas

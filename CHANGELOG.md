@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.4.0] - 2026-12-18
+
+### Añadido
+- **Mi trabajo**: tarifa por día y días que trabajas normalmente. Rendi calcula cuánto llevas y cuánto te vas a hacer en la semana, y cuánto vas a ganar en el mes, semana por semana.
+- **Festivos de Colombia** calculados para cualquier año (Ley Emiliani y Semana Santa): no se cuentan como días de trabajo y se muestran los próximos.
+- El sábado no se cuenta hasta que digas si trabajaste o vas a trabajar; cualquier día se puede marcar tocándolo.
+- Botón **"Me pagaron esta semana"**: registra el pago como ingreso (con Deshacer) y marca la semana como pagada.
+- Gastos de la semana y del mes al lado de lo que ganas: lo que ya gastaste, los pagos y gastos fijos que vienen y lo que te quedaría.
+- Tarjeta de "Mi trabajo" en el inicio y acceso desde Ajustes.
+
+### Cambiado
+- Base de datos versión 8 (tablas `work_profile`, `work_days` y `work_payments`) con migración que conserva tus datos; la copia de seguridad las incluye.
+
 ## [1.3.0] - 2026-12-17
 
 ### Añadido
