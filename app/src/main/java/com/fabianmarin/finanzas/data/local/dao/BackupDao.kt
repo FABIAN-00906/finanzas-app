@@ -14,6 +14,9 @@ import com.fabianmarin.finanzas.data.local.entity.ScheduledPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.SpendingPlanEntity
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.TransferEntity
+import com.fabianmarin.finanzas.data.local.entity.WorkDayEntity
+import com.fabianmarin.finanzas.data.local.entity.WorkPaymentEntity
+import com.fabianmarin.finanzas.data.local.entity.WorkProfileEntity
 
 /** Lectura y escritura de todas las tablas para la copia de seguridad. */
 @Dao
@@ -48,6 +51,15 @@ interface BackupDao {
     @Query("SELECT * FROM goal_contributions ORDER BY id")
     suspend fun goalContributions(): List<GoalContributionEntity>
 
+    @Query("SELECT * FROM work_profile LIMIT 1")
+    suspend fun workProfile(): WorkProfileEntity?
+
+    @Query("SELECT * FROM work_days ORDER BY epoch_day")
+    suspend fun workDays(): List<WorkDayEntity>
+
+    @Query("SELECT * FROM work_payments ORDER BY week_start_epoch_day")
+    suspend fun workPayments(): List<WorkPaymentEntity>
+
     @Insert
     suspend fun insertCategories(items: List<CategoryEntity>)
 
@@ -77,6 +89,24 @@ interface BackupDao {
 
     @Insert
     suspend fun insertGoalContributions(items: List<GoalContributionEntity>)
+
+    @Insert
+    suspend fun insertWorkProfile(item: WorkProfileEntity)
+
+    @Insert
+    suspend fun insertWorkDays(items: List<WorkDayEntity>)
+
+    @Insert
+    suspend fun insertWorkPayments(items: List<WorkPaymentEntity>)
+
+    @Query("DELETE FROM work_payments")
+    suspend fun clearWorkPayments()
+
+    @Query("DELETE FROM work_days")
+    suspend fun clearWorkDays()
+
+    @Query("DELETE FROM work_profile")
+    suspend fun clearWorkProfile()
 
     @Query("DELETE FROM goal_contributions")
     suspend fun clearGoalContributions()

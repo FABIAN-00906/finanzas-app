@@ -1,11 +1,14 @@
 package com.fabianmarin.finanzas.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.fabianmarin.finanzas.data.local.entity.CategoryTotalRow
 import com.fabianmarin.finanzas.data.local.entity.TransactionDetailRow
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
+import com.fabianmarin.finanzas.data.local.entity.WorkPaymentEntity
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import kotlinx.coroutines.flow.Flow
 
@@ -63,4 +66,18 @@ interface TransactionDao {
 
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    /** Pago de "Mi trabajo" que registró este movimiento, si lo hay. */
+    @Query("SELECT * FROM work_payments WHERE transaction_id = :transactionId")
+    suspend fun workPaymentFor(transactionId: Long): WorkPaymentEntity?
+
+    @Insert
+    suspend fun insertWorkPayment(payment: WorkPaymentEntity)
+
+    /** Vuelve a poner un movimiento borrado y, si era el pago de una semana, lo liga otra vez a ella. */
+    @Transaction
+    suspend fun restore(transaction: TransactionEntity, workPayment: WorkPaymentEntity?) {
+        upsert(transaction)
+        workPayment?.let { insertWorkPayment(it) }
+    }
 }

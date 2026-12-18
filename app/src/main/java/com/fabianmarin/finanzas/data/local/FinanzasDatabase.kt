@@ -15,6 +15,7 @@ import com.fabianmarin.finanzas.data.local.dao.SavingsGoalDao
 import com.fabianmarin.finanzas.data.local.dao.ScheduledPaymentDao
 import com.fabianmarin.finanzas.data.local.dao.SpendingPlanDao
 import com.fabianmarin.finanzas.data.local.dao.TransactionDao
+import com.fabianmarin.finanzas.data.local.dao.WorkDao
 import com.fabianmarin.finanzas.data.local.entity.AccountEntity
 import com.fabianmarin.finanzas.data.local.entity.BudgetEntity
 import com.fabianmarin.finanzas.data.local.entity.CategoryEntity
@@ -25,6 +26,9 @@ import com.fabianmarin.finanzas.data.local.entity.ScheduledPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.SpendingPlanEntity
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.TransferEntity
+import com.fabianmarin.finanzas.data.local.entity.WorkDayEntity
+import com.fabianmarin.finanzas.data.local.entity.WorkPaymentEntity
+import com.fabianmarin.finanzas.data.local.entity.WorkProfileEntity
 
 @Database(
     entities = [
@@ -38,6 +42,9 @@ import com.fabianmarin.finanzas.data.local.entity.TransferEntity
         RecurringTransactionEntity::class,
         SavingsGoalEntity::class,
         GoalContributionEntity::class,
+        WorkProfileEntity::class,
+        WorkDayEntity::class,
+        WorkPaymentEntity::class,
     ],
     version = FinanzasDatabase.VERSION,
     exportSchema = true,
@@ -51,10 +58,11 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun accountDao(): AccountDao
     abstract fun recurringTransactionDao(): RecurringTransactionDao
     abstract fun savingsGoalDao(): SavingsGoalDao
+    abstract fun workDao(): WorkDao
     abstract fun backupDao(): BackupDao
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -225,6 +233,41 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /** v7 -> v8: "Mi trabajo" (tarifa por día, días marcados y pagos de cada semana). */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `work_profile` (" +
+                        "`id` INTEGER NOT NULL, " +
+                        "`daily_rate_cents` INTEGER NOT NULL, " +
+                        "`usual_days` INTEGER NOT NULL, " +
+                        "`category_id` INTEGER, " +
+                        "`account_id` INTEGER, " +
+                        "PRIMARY KEY(`id`), " +
+                        "FOREIGN KEY(`category_id`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , " +
+                        "FOREIGN KEY(`account_id`) REFERENCES `accounts`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_work_profile_category_id` ON `work_profile` (`category_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_work_profile_account_id` ON `work_profile` (`account_id`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `work_days` (" +
+                        "`epoch_day` INTEGER NOT NULL, " +
+                        "`worked` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`epoch_day`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `work_payments` (" +
+                        "`week_start_epoch_day` INTEGER NOT NULL, " +
+                        "`transaction_id` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`week_start_epoch_day`), " +
+                        "FOREIGN KEY(`transaction_id`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_work_payments_transaction_id` ON `work_payments` (`transaction_id`)",
+                )
+            }
+        }
+
         /** Todas las migraciones en orden, para la app y para las pruebas. */
         val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(
             MIGRATION_1_2,
@@ -233,6 +276,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
             MIGRATION_4_5,
             MIGRATION_5_6,
             MIGRATION_6_7,
+            MIGRATION_7_8,
         )
 
         fun build(context: Context): FinanzasDatabase =
