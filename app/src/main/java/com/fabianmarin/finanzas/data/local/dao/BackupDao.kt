@@ -7,6 +7,8 @@ import com.fabianmarin.finanzas.data.local.entity.AccountEntity
 import com.fabianmarin.finanzas.data.local.entity.BudgetEntity
 import com.fabianmarin.finanzas.data.local.entity.CategoryEntity
 import com.fabianmarin.finanzas.data.local.entity.CsvTransactionRow
+import com.fabianmarin.finanzas.data.local.entity.DebtEntity
+import com.fabianmarin.finanzas.data.local.entity.DebtPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.GoalContributionEntity
 import com.fabianmarin.finanzas.data.local.entity.RecurringTransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.SavingsGoalEntity
@@ -59,6 +61,24 @@ interface BackupDao {
 
     @Query("SELECT * FROM work_payments ORDER BY week_start_epoch_day")
     suspend fun workPayments(): List<WorkPaymentEntity>
+
+    @Query("SELECT * FROM debts ORDER BY id")
+    suspend fun debts(): List<DebtEntity>
+
+    @Query("SELECT * FROM debt_payments ORDER BY id")
+    suspend fun debtPayments(): List<DebtPaymentEntity>
+
+    @Insert
+    suspend fun insertDebts(items: List<DebtEntity>)
+
+    @Insert
+    suspend fun insertDebtPayments(items: List<DebtPaymentEntity>)
+
+    @Query("DELETE FROM debt_payments")
+    suspend fun clearDebtPayments()
+
+    @Query("DELETE FROM debts")
+    suspend fun clearDebts()
 
     @Insert
     suspend fun insertCategories(items: List<CategoryEntity>)
