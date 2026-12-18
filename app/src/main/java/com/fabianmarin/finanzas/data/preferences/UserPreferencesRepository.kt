@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +58,17 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>, s
         dataStore.edit { it[KEY_APP_LOCK] = enabled }
     }
 
+    /** Avisos de presupuesto que ya salieron (ver BudgetAlerts.key), para no repetirlos. */
+    val sentBudgetAlerts: Flow<Set<String>> = dataStore.data.map { it[KEY_BUDGET_ALERTS].orEmpty() }
+
+    /** Guarda los avisos enviados y olvida los de meses anteriores a [keepPrefix]. */
+    suspend fun markBudgetAlertsSent(keys: Set<String>, keepPrefix: String) {
+        if (keys.isEmpty()) return
+        dataStore.edit { prefs ->
+            prefs[KEY_BUDGET_ALERTS] = prefs[KEY_BUDGET_ALERTS].orEmpty().filter { it.startsWith(keepPrefix) }.toSet() + keys
+        }
+    }
+
     suspend fun markNotificationPermissionAsked() {
         dataStore.edit { it[KEY_PERMISSION_ASKED] = true }
     }
@@ -78,6 +90,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>, s
         private val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
         private val KEY_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
         private val KEY_APP_LOCK = booleanPreferencesKey("app_lock_enabled")
+        private val KEY_BUDGET_ALERTS = stringSetPreferencesKey("sent_budget_alerts")
 
         /** Copia las preferencias de SharedPreferences a DataStore la primera vez y luego borra el archivo viejo. */
         fun migrations(context: Context) = listOf(SharedPreferencesMigration(context, LEGACY_FILE_NAME))

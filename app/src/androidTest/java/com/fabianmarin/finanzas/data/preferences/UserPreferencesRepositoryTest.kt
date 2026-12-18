@@ -89,4 +89,13 @@ class UserPreferencesRepositoryTest {
         assertTrue(preferences.notificationPermissionAsked)
         assertTrue(preferences.appLockEnabled)
     }
+
+    @Test
+    fun recuerdaLosAvisosDePresupuestoSoloDelMes() = runBlocking {
+        val repository = repository()
+        repository.markBudgetAlertsSent(setOf("2026-11:1:80"), keepPrefix = "2026-11:")
+        repository.markBudgetAlertsSent(setOf("2026-12:1:80", "2026-12:2:pasado"), keepPrefix = "2026-12:")
+
+        assertEquals(setOf("2026-12:1:80", "2026-12:2:pasado"), repository.sentBudgetAlerts.first())
+    }
 }

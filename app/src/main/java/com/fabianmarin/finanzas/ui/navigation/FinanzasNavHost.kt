@@ -84,7 +84,14 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         composable(Routes.PAYMENTS, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_PAYMENTS })) {
             PaymentsScreen()
         }
-        composable(Routes.BUDGETS) { BudgetsScreen() }
+        composable(
+            Routes.BUDGETS,
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern = RendiNotifications.DEEP_LINK_BUDGETS
+                },
+            ),
+        ) { BudgetsScreen() }
         composable(Routes.STATISTICS) { StatisticsScreen() }
         composable(Routes.ACCOUNTS) {
             AccountsScreen(onBack = { navController.popBackStack() })
@@ -98,7 +105,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         composable(Routes.WORK_YEAR) {
             WorkYearScreen(onBack = { navController.popBackStack() })
         }
-        composable(Routes.DEBTS) {
+        composable(Routes.DEBTS, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_DEBTS })) {
             DebtsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.GOALS) {

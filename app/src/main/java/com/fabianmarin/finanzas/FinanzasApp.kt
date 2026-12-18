@@ -5,6 +5,7 @@ import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.RecurringTransactionRepository
 import com.fabianmarin.finanzas.di.ApplicationScope
+import com.fabianmarin.finanzas.notifications.BudgetAlertChecker
 import com.fabianmarin.finanzas.notifications.ReminderScheduler
 import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.widget.WidgetSummaryLoader
@@ -28,6 +29,8 @@ class FinanzasApp : Application() {
 
     @Inject lateinit var widgetSummaryLoader: WidgetSummaryLoader
 
+    @Inject lateinit var budgetAlertChecker: BudgetAlertChecker
+
     @Inject lateinit var workWidgetLoader: WorkWidgetLoader
 
     @Inject @ApplicationScope
@@ -42,6 +45,7 @@ class FinanzasApp : Application() {
         }
         WidgetUpdater.start(this, widgetSummaryLoader, workWidgetLoader, applicationScope)
         RendiNotifications.createChannels(this)
+        budgetAlertChecker.watch(applicationScope)
         ReminderScheduler.schedule(this)
     }
 }
