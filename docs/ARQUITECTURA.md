@@ -31,6 +31,9 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - `WorkCalendar`: qué días se trabajan (lo marcado manda, los festivos no cuentan, el sábado solo si se marca), cuánto se lleva ganado y cuánto falta en la semana y en el mes. `UpcomingExpenses` junta los pagos agendados y gastos fijos que caen en el periodo. Cada día puede tener su propio valor (`DayMark`), la cuenta arranca en `WorkSettings.startDate` y `weekPaidOn` dice qué semana se paga un día dado.
 - `WorkReminderComposer`: avisos de la tarde ("¿Trabajaste hoy?" y "¿Ya te pagaron?"). `WorkYear`: resumen del año mes a mes, mejor mes y promedio.
 - `DebtCalculator`: lo que falta de cada deuda, su estado (al día, vence pronto, vencida, saldada), el orden y el neto entre lo que me deben y lo que debo.
+- `BudgetAlerts`: qué presupuestos avisar (80 % y pasado) sin repetir el aviso en el mes. `DebtReminders` arma los avisos de deudas y el mensaje para cobrar por WhatsApp. `WeeklySummaryComposer` arma el resumen del domingo.
+- `Affordability`: "¿Me alcanza?", cruza una compra con la plata, los pagos que vienen y el plan. `AntStreakCalculator`: la racha de días sin gastos hormiga. `SplitExpense`: lo que deben los demás en un gasto dividido.
+- `VoiceEntryParser`: entiende frases dictadas ("gasté 12 mil en almuerzo") y saca el valor, el tipo, la categoría y la nota.
 - `AppLock`: cuándo pedir la huella (al abrir y al volver tras 30 segundos en segundo plano).
 - `WidgetSummaryComposer` y `WorkWidgetComposer`: el texto y los botones que muestran los widgets.
 
@@ -38,7 +41,8 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - Cada pantalla tiene un **ViewModel** que expone un único `StateFlow<UiState>` y funciones para los eventos del usuario.
 - Las pantallas son funciones `@Composable` sin estado de negocio: solo dibujan el estado y envían eventos.
 - Los ViewModels llevan `@HiltViewModel` y las pantallas los obtienen con `hiltViewModel()`.
-- El tema anima los colores (`animateColorAsState`) al cambiar entre claro y oscuro, y `components/Animations.kt` reúne las animaciones reutilizables (entrada escalonada, botones con rebote y montos que cuentan).
+- El tema anima los colores (`animateColorAsState`) al cambiar entre claro y oscuro, y `components/Animations.kt` reúne las animaciones reutilizables (entrada escalonada, botones con rebote y vibración, `pressFeedback` para los botones de Material y montos que cuentan).
+- `navigation/Transitions.kt` define las transiciones del `NavHost`: entre pestañas se desliza hacia el lado de la pestaña elegida y las pantallas de detalle entran desde la derecha con la de atrás alejándose. `components/Effects.kt` dibuja el fondo animado de las tarjetas principales (`heroBackground`) y el halo de color (`glow`).
 - `components/Charts.kt` contiene los gráficos (anillo de progreso, dona y barras agrupadas) dibujados con `Canvas`, sin librerías externas; la dona y las barras responden al toque.
 - `undo/UndoManager` centraliza los avisos de **Deshacer**: la acción vive en el scope de la app, así funciona aunque la pantalla que la creó ya se haya cerrado.
 - `lock/LockScreen` tapa la app con el diálogo de huella de `biometric-compose` mientras `AppLock` diga que está bloqueada.
@@ -54,12 +58,13 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 ### Notificaciones (`notifications`)
 - `ReminderScheduler` programa con **WorkManager** un trabajo periódico diario a las 8 a. m. (`enqueueUniquePeriodicWork` con `KEEP`), que sobrevive a reinicios del celular.
 - `ReminderWorker` lee pagos, saldo y plan, arma los avisos con `ReminderComposer` y los publica con `RendiNotifications`.
+- `BudgetAlertChecker` revisa los presupuestos cada vez que cambian los gastos del mes (y en el trabajo diario) y avisa una sola vez al 80 % y al pasarse. `WeeklySummaryWorker` manda el resumen del domingo a las 7 p. m.
 - `WorkReminderWorker` corre a las 6 p. m. con los avisos de Mi trabajo; sus botones los atiende `WorkReminderReceiver` (`goAsync` en el scope de la app). `AutoBackupWorker` guarda la copia automática a la 1 a. m.
 - En Android 13+ se pide el permiso `POST_NOTIFICATIONS` una sola vez tras la bienvenida; se puede activar o apagar en Ajustes.
-- Las notificaciones abren la app con enlaces internos (`rendi://pagos`, `rendi://inicio`) que maneja Navigation Compose.
+- Las notificaciones abren la app con enlaces internos (`rendi://pagos`, `rendi://inicio`, `rendi://presupuestos`, `rendi://deudas`) que maneja Navigation Compose.
 
 ### Tema
-- Paleta de marca: índigo (principal) y esmeralda (acento positivo) sobre neutros pizarra, definida en `ui/theme/Color.kt`.
+- Paleta de marca: índigo (principal) y esmeralda (acento positivo) sobre neutros pizarra, definida en `ui/theme/Color.kt`. Los acentos vivos (violeta, cielo, esmeralda y ámbar) dan un color a cada sección (`FinanceColors.sections`) y el brillo de las tarjetas (`FinanceColors.glow`).
 - `ui/theme/SystemBars.kt` ajusta los íconos de la barra de estado al modo de la app (no al del sistema).
 
 ### Inyección de dependencias

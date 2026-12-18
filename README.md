@@ -21,18 +21,19 @@
 | Sección | Qué puedes hacer |
 |---------|------------------|
 | 🏠 **Inicio** | Saludo con tu nombre, balance del mes, plan activo, acceso al recap, mayores gastos, presupuestos y últimos movimientos. |
-| 👷 **Mi trabajo** | Te pagan por día: pon tu tarifa y Rendi calcula cuánto te haces esta semana y cuánto vas a ganar en el mes, sin contar los festivos de Colombia. El sábado lo marcas cuando trabajes (o el aviso de las 6 p. m. te pregunta), los días distintos (medio día, horas extra, bono) se ajustan con un toque largo, y con "Me pagaron" el pago queda como ingreso y se arma el plan de la semana. Al lado, los gastos de la semana y del mes, y un resumen del año mes a mes. |
-| ⚡ **Gasto rápido** | Botón flotante para registrar un gasto o ingreso en segundos: monto, categoría y listo. |
+| 👷 **Mi trabajo** | Te pagan por día: pon tu tarifa y Rendi calcula cuánto te haces esta semana y cuánto vas a ganar en el mes, sin contar los festivos de Colombia. El sábado lo marcas cuando trabajes (o el aviso de las 6 p. m. te pregunta), los días distintos (medio día, horas extra, bono) se ajustan con un toque largo, y con "Me pagaron" el pago queda como ingreso, una parte se va sola a tu meta de ahorro y se arma el plan de la semana. Al lado, los gastos de la semana y del mes, y un resumen del año mes a mes. |
+| ⚡ **Gasto rápido** | Botón flotante para registrar un gasto o ingreso en segundos: monto, categoría y listo. O tócale el micrófono y dilo: "gasté 12 mil en almuerzo". |
+| 🤔 **¿Me alcanza?** | Antes de comprar, escribe cuánto cuesta y Rendi te dice si alcanza con tus cuentas, los pagos que vienen y tu plan. Al lado, tu racha de días sin gastos hormiga 🔥. |
 | 🎯 **Plan "que rinda"** | Me dieron $ 1.000.000 y me tienen que durar un mes: Rendi calcula cuánto puedes gastar hoy, cuántos días te quedan y si vas bien, con cuidado o pasado. |
 | 📅 **Agenda de pagos** | Agenda el arriendo, servicios o cuotas (una vez, cada semana o cada mes). Rendi compara con tu plata disponible y te dice qué alcanzas a cubrir y cuánto te falta. |
-| 🔔 **Recordatorios** | Cada día a las 8 a. m. te avisa los pagos vencidos, de hoy y de mañana, y si tu plan va rápido. |
+| 🔔 **Recordatorios** | Cada día a las 8 a. m. te avisa los pagos vencidos, de hoy y de mañana, si tu plan va rápido y las deudas que vencen. Te avisa cuando llegas al 80 % de un presupuesto y cada domingo a las 7 p. m. te manda el resumen de la semana. |
 | ✨ **Recap** | Repasa los gastos del día o del mes en cartitas que se deslizan, con tu categoría estrella, comparación con el periodo anterior, informe final y consejos. |
 | 🧾 **Movimientos** | Consultar los movimientos del mes agrupados por día, buscar por nota o categoría y filtrar por ingresos o gastos. Crear, editar y eliminar movimientos. |
 | 👛 **Presupuestos** | Definir un límite mensual por categoría, ver cuánto llevas gastado, recibir alertas visuales (En orden / Cuidado / Excedido) y copiar los presupuestos del mes anterior. |
 | 📊 **Estadísticas** | Ahorro y tasa de ahorro, promedio diario, mayor gasto, dona por categoría y barras de 6 meses que se pueden tocar, y un calendario con lo que gastaste cada día. |
 | 👛 **Cuentas** | Efectivo, banco, Nequi o los bolsillos que quieras, cada uno con su saldo, y transferencias entre ellos. |
 | 🔁 **Movimientos fijos** | Sueldo, arriendo o suscripciones se registran solos cada semana o cada mes. |
-| 🤝 **Deudas** | Plata que me deben y que debo: con fecha límite, abonos, saldar con un toque y aviso de las que vencen pronto. |
+| 🤝 **Deudas** | Plata que me deben y que debo: con fecha límite, abonos, saldar con un toque, aviso de las que vencen y cobrar por WhatsApp. Los gastos a medias llegan solos. |
 | 🐷 **Metas de ahorro** | Ahorra para un viaje o un celular: abonos, retiros, progreso y cuánto guardar al mes para llegar a tiempo. |
 | 🏷️ **Categorías** | Crea tus propias categorías con ícono y color, o esconde las que no uses. |
 | 💾 **Respaldo** | Copia automática cada noche que Android sube a tu cuenta de Google; además guarda y restaura todo en un archivo, y exporta tus movimientos a Excel (CSV). |
@@ -42,7 +43,8 @@ Además:
 
 - 👋 Bienvenida que te pregunta tu nombre la primera vez.
 - 📅 Selector de mes y año: toca el mes y elige cualquiera.
-- 🎨 Paleta índigo y esmeralda, sobria y consistente en toda la app.
+- 🎨 Índigo y esmeralda con acentos vivos: un color por sección, degradados que se mueven y brillos.
+- 🎬 Transiciones entre pantallas y botones con rebote y vibración.
 - 🌙 Modo claro, oscuro o automático, con cambio animado.
 - 🇨🇴 Montos en pesos colombianos y textos en español.
 - ↩️ **Deshacer** al borrar un movimiento, marcar un pago o usar el gasto rápido.
@@ -147,7 +149,7 @@ Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es
 - [x] Administración de categorías personalizadas
 - [x] Exportar movimientos a CSV / Excel
 - [x] Movimientos recurrentes (arriendo, suscripciones)
-- [ ] Notificaciones al acercarse al límite del presupuesto
+- [x] Notificaciones al acercarse al límite del presupuesto
 - [x] Respaldo automático en la nube (copia de seguridad de Google)
 - [ ] Varias monedas
 

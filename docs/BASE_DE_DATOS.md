@@ -157,6 +157,7 @@ Metas de ahorro con valor objetivo y fecha límite opcional. Lo ahorrado es la s
 - `work_days` guarda solo los días que el usuario marcó (`worked = 1` trabajó, `0` no). Los demás se calculan: los días normales cuentan, los festivos de Colombia (`ColombianHolidays`) no, y el sábado se cuenta solo si se marca.
 - `work_payments` liga el lunes de una semana con el ingreso que registró su pago. El monto vive en `transactions`, así no se duplica; si se borra el ingreso se borra el pago (`ON DELETE CASCADE`) y "Deshacer" lo devuelve.
 - Desde la versión 9: `work_days.amount_cents` y `note` guardan un valor distinto a la tarifa (medio día, horas extra, bono); `work_profile.pay_day` es el día de pago (1 = lunes … 7 = domingo), `auto_plan` crea el plan "Plata de la semana" al registrar el pago (`work_payments.plan_id`, `SET NULL` si se borra el plan), `reminders` activa los avisos y `start_epoch_day` es desde cuándo se lleva la cuenta.
+- Desde la versión 11: `work_profile.savings_goal_id` y `savings_percent` (0 a 50) apartan una parte de cada pago para una meta; el abono queda en `goal_contributions` y `work_payments.contribution_id` lo liga al pago, así al borrar el pago se borra el abono y "Deshacer" devuelve los dos. Si la meta ya no existe no se aparta nada.
 
 ### `debts` y `debt_payments` (deudas)
 - `debts` guarda con quién es la deuda (`person`), si me deben o debo (`direction`: `OWED_TO_ME` / `I_OWE`), el valor, la fecha y la fecha límite opcional (`due_epoch_day`).
@@ -186,6 +187,7 @@ Metas de ahorro con valor objetivo y fecha límite opcional. Lo ahorrado es la s
 | 8 | Tablas `work_profile`, `work_days` y `work_payments` para "Mi trabajo" (`MIGRATION_7_8`). |
 | 9 | `work_profile` gana `pay_day`, `auto_plan`, `reminders` y `start_epoch_day` (quien ya lo usaba arranca el lunes de esa semana); `work_days` gana `amount_cents` y `note`; `work_payments` se recrea con `plan_id` (`MIGRATION_8_9`). |
 | 10 | Tablas `debts` y `debt_payments` para lo que me deben y lo que debo (`MIGRATION_9_10`). |
+| 11 | Ahorro automático al cobrar: `work_profile` gana `savings_goal_id` y `savings_percent`, y `work_payments` gana `contribution_id` (`MIGRATION_10_11`). |
 
 Cada migración tiene su prueba en `app/src/androidTest/.../MigrationTest.kt`, que corre en el emulador del CI desde la versión 1 hasta la actual.
 

@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.6.0] - 2026-12-18
+
+### Añadido
+- **Animaciones y transiciones**: las pestañas se deslizan hacia el lado que tocas, las pantallas de detalle entran desde la derecha con profundidad, los botones se hunden y vibran al tocarlos y el ícono de la pestaña salta al elegirla.
+- **Índigo con acentos vivos**: cada sección tiene su color (índigo, cielo, violeta, esmeralda y ámbar), las tarjetas principales llevan un degradado que gira con una luz que orbita y un brillo que las cruza, y los botones destacados un halo.
+- **Ahorro automático al cobrar**: en Mi trabajo eliges una meta y un porcentaje (5 % a 50 %); al registrar el pago esa parte va sola a la meta y el plan de la semana se arma con el resto.
+- **Cobrar por WhatsApp**: desde una deuda que te deben, o desde el aviso cuando vence, se abre WhatsApp con un mensaje amable listo para enviar.
+- **Aviso de presupuesto al 80 %** y cuando te pasas, una sola vez por categoría y mes.
+- **Resumen del domingo** a las 7 p. m.: lo que entró y salió en la semana, la categoría donde más gastaste, lo de Mi trabajo y la comparación con la semana anterior.
+- **¿Me alcanza?**: escribe cuánto cuesta algo y Rendi te dice si alcanza con tus cuentas, los pagos que vienen y tu plan.
+- **Registrar hablando**: toca el micrófono en el gasto rápido y di "gasté 12 mil en almuerzo" o "me pagaron 400 mil".
+- **Gastos a medias**: al crear un gasto marca "Lo dividí con alguien" y lo que ponen los demás queda en Deudas.
+- **Racha sin gastos hormiga**: los días seguidos sin gastos de menos de $20.000, con tu mejor racha.
+
+### Cambiado
+- Base de datos versión 11 (`work_profile.savings_goal_id` y `savings_percent`, `work_payments.contribution_id`) con migración que conserva tus datos.
+
 ## [1.5.0] - 2026-12-18
 
 ### Añadido
