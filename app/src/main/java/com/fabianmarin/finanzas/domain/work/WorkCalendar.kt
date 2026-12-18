@@ -15,6 +15,27 @@ data class WorkSettings(val dailyRateCents: Long = 0, val usualDays: Set<DayOfWe
     }
 }
 
+/**
+ * Lo que el usuario dijo de un día: si trabajó y, si le pagaron distinto
+ * (medio día, horas extra, un bono), cuánto y por qué.
+ */
+data class DayMark(val worked: Boolean, val amountCents: Long? = null, val note: String? = null) {
+    init {
+        require(amountCents == null || amountCents > 0) { "El valor del día debe ser mayor que cero" }
+    }
+}
+
+/** Valores rápidos para un día que no se paga igual que los demás. */
+enum class DayPreset(val label: String, val numerator: Int, val denominator: Int) {
+    HALF("Medio día", 1, 2),
+    FULL("Día completo", 1, 1),
+    ONE_AND_HALF("Día y medio", 3, 2),
+    DOUBLE("Doble", 2, 1),
+    ;
+
+    fun amountFor(dailyRateCents: Long): Long = dailyRateCents * numerator / denominator
+}
+
 /** En qué quedó un día del calendario de trabajo. */
 enum class WorkDayStatus {
     /** Ya pasó (o es hoy) y se trabajó: la plata ya se ganó. */
@@ -43,11 +64,14 @@ data class WorkDay(
     /** true si es uno de los días que normalmente se trabajan. */
     val isUsualDay: Boolean,
     /** Lo que el usuario marcó para este día, o null si no ha dicho nada. */
-    val mark: Boolean?,
+    val mark: DayMark?,
     /** true si lo marcado cambia lo que la app suponía para este día. */
     val isMarked: Boolean,
     val amountCents: Long,
 ) {
+    /** true si este día se paga distinto a la tarifa normal. */
+    val hasCustomAmount: Boolean get() = status.counts && mark?.amountCents != null
+
     /** Sábado (u otro día libre que no es festivo) sobre el que todavía no se ha dicho nada. */
     val isUnansweredOptional: Boolean get() = status == WorkDayStatus.OFF && mark == null
 }
@@ -89,11 +113,12 @@ object WorkCalendar {
     fun worksByDefault(date: LocalDate, settings: WorkSettings): Boolean =
         date.dayOfWeek in settings.usualDays && !ColombianHolidays.isHoliday(date)
 
-    fun day(date: LocalDate, settings: WorkSettings, marks: Map<LocalDate, Boolean>, today: LocalDate): WorkDay {
+    fun day(date: LocalDate, settings: WorkSettings, marks: Map<LocalDate, DayMark>, today: LocalDate): WorkDay {
         val holiday = ColombianHolidays.holidayOn(date)
         val isUsual = date.dayOfWeek in settings.usualDays
         val mark = marks[date]
-        val works = mark ?: worksByDefault(date, settings)
+        val byDefault = worksByDefault(date, settings)
+        val works = mark?.worked ?: byDefault
         val status = when {
             works && date.isAfter(today) -> WorkDayStatus.PLANNED
             works -> WorkDayStatus.WORKED
@@ -107,12 +132,12 @@ object WorkCalendar {
             holiday = holiday,
             isUsualDay = isUsual,
             mark = mark,
-            isMarked = mark != null && mark != worksByDefault(date, settings),
-            amountCents = if (works) settings.dailyRateCents else 0,
+            isMarked = mark != null && (mark.worked != byDefault || mark.amountCents != null),
+            amountCents = if (works) mark?.amountCents ?: settings.dailyRateCents else 0,
         )
     }
 
-    fun period(start: LocalDate, end: LocalDate, settings: WorkSettings, marks: Map<LocalDate, Boolean>, today: LocalDate): WorkPeriod {
+    fun period(start: LocalDate, end: LocalDate, settings: WorkSettings, marks: Map<LocalDate, DayMark>, today: LocalDate): WorkPeriod {
         val days = generateSequence(start) { it.plusDays(1) }
             .takeWhile { !it.isAfter(end) }
             .map { day(it, settings, marks, today) }
@@ -120,14 +145,23 @@ object WorkCalendar {
         return WorkPeriod(start, end, days)
     }
 
-    fun week(weekStart: LocalDate, settings: WorkSettings, marks: Map<LocalDate, Boolean>, today: LocalDate) =
+    fun week(weekStart: LocalDate, settings: WorkSettings, marks: Map<LocalDate, DayMark>, today: LocalDate) =
         period(weekStart, weekStart.plusDays(6), settings, marks, today)
 
-    fun month(month: YearMonth, settings: WorkSettings, marks: Map<LocalDate, Boolean>, today: LocalDate) =
+    fun month(month: YearMonth, settings: WorkSettings, marks: Map<LocalDate, DayMark>, today: LocalDate) =
         period(month.atDay(1), month.atEndOfMonth(), settings, marks, today)
 
-    /** Valor que hay que guardar al tocar un día: lo contrario de lo que muestra ahora. */
-    fun toggledMark(day: WorkDay): Boolean = !day.status.counts
+    /** Marca que hay que guardar al tocar un día: lo contrario de lo que muestra ahora, con la tarifa normal. */
+    fun toggledMark(day: WorkDay): DayMark = DayMark(worked = !day.status.counts)
+
+    /**
+     * Semana que se paga en [payday]: si el pago llega de viernes a domingo es la misma semana;
+     * si llega de lunes a jueves es la semana anterior.
+     */
+    fun weekPaidOn(payday: LocalDate): LocalDate {
+        val start = weekStartOf(payday)
+        return if (payday.dayOfWeek >= DayOfWeek.FRIDAY) start else start.minusWeeks(1)
+    }
 
     /** Lunes de la semana de [date]. */
     fun weekStartOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -141,8 +175,25 @@ object WorkCalendar {
         .toList()
 }
 
-/** Configuración completa: cómo se gana y dónde se registra el pago. */
-data class WorkProfile(val settings: WorkSettings, val categoryId: Long? = null, val accountId: Long? = null)
+/** Configuración completa: cómo se gana, dónde se registra el pago y qué hacer con él. */
+data class WorkProfile(
+    val settings: WorkSettings,
+    val categoryId: Long? = null,
+    val accountId: Long? = null,
+    /** Día de la semana en que normalmente pagan, o null si no hay día fijo. */
+    val payDay: DayOfWeek? = DayOfWeek.SATURDAY,
+    /** Al registrar el pago, crear un plan para que la plata rinda hasta el siguiente pago. */
+    val autoPlan: Boolean = true,
+    /** Avisos del sábado y del día de pago. */
+    val reminders: Boolean = true,
+)
 
 /** Pago recibido por una semana de trabajo. */
-data class WorkPayment(val weekStart: LocalDate, val transactionId: Long, val amountCents: Long, val paidOn: LocalDate)
+data class WorkPayment(
+    val weekStart: LocalDate,
+    val transactionId: Long,
+    val amountCents: Long,
+    val paidOn: LocalDate,
+    /** Plan "que rinda" creado con este pago, si se creó. */
+    val planId: Long? = null,
+)
