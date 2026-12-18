@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -139,6 +140,22 @@ class AppFlowTest {
 
         // Sin plata en las cuentas no alcanza y dice cuánto falta.
         waitForText("No te alcanza: te faltan", substring = true)
+    }
+
+    @Test
+    fun unGastoAMediasQuedaComoDeuda() {
+        completeOnboarding()
+        composeRule.onNodeWithText("Historial").performClick()
+        composeRule.onNodeWithContentDescription("Nuevo movimiento").performClick()
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("30000")
+        composeRule.onNodeWithText("Alimentación").performScrollTo().performClick()
+
+        composeRule.onNode(isToggleable()).performScrollTo().performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("¿Con quién?")).performScrollTo().performTextInput("Ana")
+        waitForText("Te deben $ 15.000", substring = true)
+        composeRule.onNodeWithText("Guardar movimiento").clickBehindKeyboard()
+
+        waitForText("Ana te debe $ 15.000", substring = true)
     }
 
     private companion object {

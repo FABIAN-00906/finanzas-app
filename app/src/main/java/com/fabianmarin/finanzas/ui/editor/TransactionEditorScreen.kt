@@ -179,6 +179,16 @@ fun TransactionEditorScreen(onClose: () -> Unit, viewModel: TransactionEditorVie
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
             )
+            if (state.canSplit) {
+                Spacer(Modifier.height(12.dp))
+                SplitSection(
+                    split = state.split,
+                    othersShareCents = state.othersShareCents,
+                    onEnabledChange = viewModel::setSplitEnabled,
+                    onPersonChange = viewModel::setSplitPerson,
+                    onPeopleChange = viewModel::setSplitPeople,
+                )
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
