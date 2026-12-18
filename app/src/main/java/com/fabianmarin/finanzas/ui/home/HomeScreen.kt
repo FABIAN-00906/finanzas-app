@@ -91,6 +91,7 @@ fun HomeScreen(
     workCard: @Composable () -> Unit = {},
     accountsStrip: @Composable () -> Unit = {},
     planSection: @Composable () -> Unit = {},
+    tools: @Composable () -> Unit = {},
     recapEntry: @Composable () -> Unit = {},
     upcomingPayments: @Composable () -> Unit = {},
     budgetSummary: @Composable () -> Unit = {},
@@ -170,6 +171,7 @@ fun HomeScreen(
             item { Box(Modifier.enterAnimation(2)) { workCard() } }
             item { Box(Modifier.enterAnimation(2)) { accountsStrip() } }
             item { Box(Modifier.enterAnimation(2)) { planSection() } }
+            item { Box(Modifier.enterAnimation(2)) { tools() } }
             item { Box(Modifier.enterAnimation(3)) { upcomingPayments() } }
             item { Box(Modifier.enterAnimation(3)) { recapEntry() } }
             item { Box(Modifier.enterAnimation(4)) { budgetSummary() } }
