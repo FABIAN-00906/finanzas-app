@@ -1,0 +1,177 @@
+package com.fabianmarin.finanzas.domain.work
+
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WorkCalendarTest {
+
+    private val settings = WorkSettings(dailyRateCents = 80_000_00)
+
+    // Semana del lunes 7 al domingo 13 de diciembre de 2026; el martes 8 es festivo.
+    private val holidayWeek = LocalDate.of(2026, 12, 7)
+
+    // Semana normal: lunes 14 al domingo 20 de diciembre de 2026.
+    private val normalWeek = LocalDate.of(2026, 12, 14)
+
+    @Test
+    fun `semana completa de lunes a viernes da cinco dias`() {
+        val week = WorkCalendar.week(normalWeek, settings, emptyMap(), today = LocalDate.of(2026, 12, 20))
+
+        assertEquals(5, week.workedDays)
+        assertEquals(400_000_00L, week.earnedCents)
+        assertEquals(0L, week.projectedCents)
+        assertEquals(WorkDayStatus.OFF, week.days[5].status)
+        assertEquals(WorkDayStatus.OFF, week.days[6].status)
+    }
+
+    @Test
+    fun `el festivo no se cuenta`() {
+        val week = WorkCalendar.week(holidayWeek, settings, emptyMap(), today = LocalDate.of(2026, 12, 13))
+
+        assertEquals(4, week.workedDays)
+        assertEquals(320_000_00L, week.totalCents)
+        assertEquals(WorkDayStatus.HOLIDAY, week.days[1].status)
+        assertEquals("Inmaculada Concepción", week.holidays.single().name)
+    }
+
+    @Test
+    fun `lo que no ha llegado es proyeccion y hoy ya cuenta como ganado`() {
+        // Hoy es miércoles 16.
+        val week = WorkCalendar.week(normalWeek, settings, emptyMap(), today = LocalDate.of(2026, 12, 16))
+
+        assertEquals(3, week.workedDays)
+        assertEquals(2, week.plannedDays)
+        assertEquals(240_000_00L, week.earnedCents)
+        assertEquals(160_000_00L, week.projectedCents)
+        assertEquals(400_000_00L, week.totalCents)
+    }
+
+    @Test
+    fun `marcar el sabado suma ese dia`() {
+        val saturday = normalWeek.plusDays(5)
+        val week = WorkCalendar.week(normalWeek, settings, mapOf(saturday to true), today = saturday)
+
+        assertEquals(6, week.workedDays)
+        assertEquals(480_000_00L, week.earnedCents)
+        assertTrue(week.days[5].isMarked)
+    }
+
+    @Test
+    fun `marcar que no se trabajo un dia normal lo descuenta`() {
+        val wednesday = normalWeek.plusDays(2)
+        val week = WorkCalendar.week(normalWeek, settings, mapOf(wednesday to false), today = LocalDate.of(2026, 12, 20))
+
+        assertEquals(WorkDayStatus.MISSED, week.days[2].status)
+        assertEquals(320_000_00L, week.earnedCents)
+    }
+
+    @Test
+    fun `trabajar un festivo se puede marcar`() {
+        val holiday = holidayWeek.plusDays(1)
+        val week = WorkCalendar.week(holidayWeek, settings, mapOf(holiday to true), today = LocalDate.of(2026, 12, 13))
+
+        assertEquals(WorkDayStatus.WORKED, week.days[1].status)
+        assertEquals("Inmaculada Concepción", week.days[1].holiday?.name)
+        assertEquals(400_000_00L, week.earnedCents)
+    }
+
+    @Test
+    fun `al tocar un dia se guarda lo contrario de lo que muestra`() {
+        val today = LocalDate.of(2026, 12, 20)
+        val saturday = WorkCalendar.day(normalWeek.plusDays(5), settings, emptyMap(), today)
+        assertTrue(saturday.isUnansweredOptional)
+        assertEquals(true, WorkCalendar.toggledMark(saturday))
+
+        val markedSaturday = WorkCalendar.day(saturday.date, settings, mapOf(saturday.date to true), today)
+        assertEquals(false, WorkCalendar.toggledMark(markedSaturday))
+
+        // Decir que no se trabajó el sábado lo deja libre pero ya respondido.
+        val answeredNo = WorkCalendar.day(saturday.date, settings, mapOf(saturday.date to false), today)
+        assertEquals(WorkDayStatus.OFF, answeredNo.status)
+        assertFalse(answeredNo.isUnansweredOptional)
+
+        val monday = WorkCalendar.day(normalWeek, settings, emptyMap(), today)
+        assertEquals(false, WorkCalendar.toggledMark(monday))
+
+        val holiday = WorkCalendar.day(holidayWeek.plusDays(1), settings, emptyMap(), today)
+        assertFalse(holiday.isUnansweredOptional)
+        assertEquals(true, WorkCalendar.toggledMark(holiday))
+    }
+
+    @Test
+    fun `una marca igual a lo supuesto no se muestra como cambio`() {
+        val day = WorkCalendar.day(normalWeek, settings, mapOf(normalWeek to true), LocalDate.of(2026, 12, 20))
+        assertFalse(day.isMarked)
+    }
+
+    @Test
+    fun `diciembre de 2026 tiene 21 dias habiles sin festivos`() {
+        // 23 días de lunes a viernes menos el 8 y el 25 de diciembre.
+        val month = WorkCalendar.month(YearMonth.of(2026, 12), settings, emptyMap(), today = LocalDate.of(2026, 12, 17))
+
+        assertEquals(21, month.totalDays)
+        assertEquals(12, month.workedDays)
+        assertEquals(9, month.plannedDays)
+        assertEquals(1_680_000_00L, month.totalCents)
+        assertEquals(listOf(8, 25), month.holidays.map { it.date.dayOfMonth })
+    }
+
+    @Test
+    fun `dias de trabajo personalizados`() {
+        val sixDays = WorkSettings(50_000_00, DayOfWeek.entries.take(6).toSet())
+        val week = WorkCalendar.week(normalWeek, sixDays, emptyMap(), today = LocalDate.of(2026, 12, 20))
+        assertEquals(6, week.workedDays)
+        assertEquals(300_000_00L, week.earnedCents)
+    }
+
+    @Test
+    fun `sin tarifa no esta configurado y no suma`() {
+        assertFalse(WorkSettings().isConfigured)
+        assertTrue(settings.isConfigured)
+        val week = WorkCalendar.week(normalWeek, WorkSettings(), emptyMap(), today = LocalDate.of(2026, 12, 20))
+        assertEquals(0L, week.totalCents)
+    }
+
+    @Test
+    fun `el inicio de semana es el lunes`() {
+        assertEquals(normalWeek, WorkCalendar.weekStartOf(LocalDate.of(2026, 12, 20)))
+        assertEquals(normalWeek, WorkCalendar.weekStartOf(normalWeek))
+        assertEquals(normalWeek, WorkCalendar.weekStartOf(LocalDate.of(2026, 12, 17)))
+    }
+
+    @Test
+    fun `semanas del mes y mes de cada semana`() {
+        val weeks = WorkCalendar.weekStartsIn(YearMonth.of(2026, 12))
+        assertEquals(listOf(30, 7, 14, 21, 28), weeks.map { it.dayOfMonth })
+        // La semana del 30 de noviembre tiene su jueves en diciembre.
+        assertEquals(YearMonth.of(2026, 12), WorkCalendar.monthOfWeek(weeks.first()))
+        assertEquals(YearMonth.of(2026, 7), WorkCalendar.monthOfWeek(LocalDate.of(2026, 6, 29)))
+    }
+
+    @Test
+    fun `un corte del mes solo tiene los dias de esa semana dentro del mes`() {
+        val month = WorkCalendar.month(YearMonth.of(2026, 12), settings, emptyMap(), today = LocalDate.of(2026, 12, 31))
+        val firstWeek = month.slice(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 6))
+
+        assertEquals(LocalDate.of(2026, 12, 1), firstWeek.start)
+        assertEquals(4, firstWeek.workedDays)
+        assertEquals(
+            month.totalCents,
+            WorkCalendar.weekStartsIn(YearMonth.of(2026, 12)).sumOf {
+                month.slice(it, it.plusDays(6)).totalCents
+            },
+        )
+    }
+
+    @Test
+    fun `lo que queda es lo ganado menos los gastos`() {
+        val week = WorkCalendar.week(normalWeek, settings, emptyMap(), today = normalWeek)
+        val outlook = WorkOutlook(week, PeriodExpenses(spentCents = 150_000_00, upcoming = emptyList()))
+        assertEquals(250_000_00L, outlook.leftoverCents)
+    }
+}
