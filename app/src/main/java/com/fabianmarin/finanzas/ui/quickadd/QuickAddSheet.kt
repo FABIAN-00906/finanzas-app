@@ -26,10 +26,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -106,6 +108,7 @@ fun QuickAddSheet(
     onCategorySelect: (Long) -> Unit,
     onAccountSelect: (Long) -> Unit,
     onNoteChange: (String) -> Unit,
+    onVoice: (String) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -114,6 +117,7 @@ fun QuickAddSheet(
         label = "accent",
     )
     val selectedId = state.categoryId ?: categories.firstOrNull()?.id
+    val listen = rememberVoiceInput(onVoice)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -134,6 +138,9 @@ fun QuickAddSheet(
                 Icon(Icons.Filled.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
                 Text("Registro rápido", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                IconButton(onClick = listen, modifier = Modifier.pressFeedback()) {
+                    Icon(Icons.Filled.Mic, contentDescription = "Registrar hablando", tint = MaterialTheme.colorScheme.primary)
+                }
                 FilterChip(
                     selected = state.type == TransactionType.EXPENSE,
                     onClick = { onTypeChange(TransactionType.EXPENSE) },

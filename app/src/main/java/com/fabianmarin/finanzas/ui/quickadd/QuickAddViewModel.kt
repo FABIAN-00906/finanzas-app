@@ -8,6 +8,7 @@ import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.accounts.Account
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.voice.VoiceEntryParser
 import com.fabianmarin.finanzas.ui.undo.UndoManager
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -40,7 +42,7 @@ data class QuickAddUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class QuickAddViewModel @Inject constructor(
-    categoryRepository: CategoryRepository,
+    private val categoryRepository: CategoryRepository,
     private val transactionRepository: TransactionRepository,
     private val accountRepository: AccountRepository,
     private val undoManager: UndoManager,
@@ -74,7 +76,29 @@ class QuickAddViewModel @Inject constructor(
 
     fun setAccount(id: Long) = _uiState.update { it.copy(accountId = id) }
 
-    fun setNote(note: String) = _uiState.update { it.copy(note = note.take(60)) }
+    fun setNote(note: String) = _uiState.update { it.copy(note = note.take(MAX_NOTE)) }
+
+    /** Llena el registro con lo dictado: "gasté 12 mil en almuerzo", "me pagaron 400 mil". */
+    fun applyVoice(text: String) {
+        viewModelScope.launch {
+            val all = TransactionType.entries.flatMap { categoryRepository.observeByUsage(it).first() }
+            val entry = VoiceEntryParser.parse(text, all)
+            if (entry.amountCents == null && entry.category == null) {
+                _uiState.update { it.copy(error = "No te entendí. Prueba: \"gasté 12 mil en almuerzo\"") }
+                return@launch
+            }
+            _uiState.update { current ->
+                val type = entry.type ?: current.type
+                current.copy(
+                    type = type,
+                    amountText = entry.amountCents?.let(MoneyFormatter::toEditableText) ?: current.amountText,
+                    categoryId = entry.category?.takeIf { it.type == type }?.id ?: current.categoryId.takeIf { type == current.type },
+                    note = entry.note.ifBlank { current.note }.take(MAX_NOTE),
+                    error = null,
+                )
+            }
+        }
+    }
 
     /** Guarda con la fecha de hoy. Si no se eligió categoría usa la más usada. */
     fun save() {
@@ -107,3 +131,5 @@ class QuickAddViewModel @Inject constructor(
         }
     }
 }
+
+private const val MAX_NOTE = 60

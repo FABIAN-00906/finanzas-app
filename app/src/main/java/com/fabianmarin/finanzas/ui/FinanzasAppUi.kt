@@ -173,6 +173,7 @@ fun FinanzasAppUi(
             onCategorySelect = quickAddViewModel::setCategory,
             onAccountSelect = quickAddViewModel::setAccount,
             onNoteChange = quickAddViewModel::setNote,
+            onVoice = quickAddViewModel::applyVoice,
             onSave = quickAddViewModel::save,
             onDismiss = { showQuickAdd = false },
         )
