@@ -7,9 +7,11 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
@@ -130,7 +133,9 @@ class AppFlowTest {
     @Test
     fun meAlcanzaRespondeAntesDeComprar() {
         completeOnboarding()
-        composeRule.onNodeWithText("¿Me alcanza?").performScrollTo().performClick()
+        // La herramienta queda más abajo en la lista del inicio: se desplaza la lista hasta ella.
+        composeRule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("¿Me alcanza?"))
+        composeRule.onNodeWithText("¿Me alcanza?").performClick()
         composeRule.onNode(hasSetTextAction() and hasText("¿Cuánto cuesta?")).performTextInput("50000")
 
         // Sin plata en las cuentas no alcanza y dice cuánto falta.
