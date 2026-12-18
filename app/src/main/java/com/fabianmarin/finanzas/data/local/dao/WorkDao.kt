@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.fabianmarin.finanzas.data.local.entity.SpendingPlanEntity
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkDayEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkPaymentEntity
@@ -34,7 +35,7 @@ interface WorkDao {
 
     @Query(
         """
-        SELECT p.week_start_epoch_day, p.transaction_id, t.amount_cents, t.epoch_day
+        SELECT p.week_start_epoch_day, p.transaction_id, p.plan_id, t.amount_cents, t.epoch_day
         FROM work_payments p
         INNER JOIN transactions t ON t.id = p.transaction_id
         WHERE p.week_start_epoch_day BETWEEN :startEpochDay AND :endEpochDay
@@ -60,14 +61,51 @@ interface WorkDao {
     @Insert
     suspend fun insertTransaction(transaction: TransactionEntity): Long
 
+    @Upsert
+    suspend fun upsertTransaction(transaction: TransactionEntity)
+
     @Insert
     suspend fun insertPayment(payment: WorkPaymentEntity)
 
-    /** Registra el ingreso y lo marca como el pago de la semana, todo o nada. */
+    @Insert
+    suspend fun insertPlan(plan: SpendingPlanEntity): Long
+
+    @Upsert
+    suspend fun upsertPlan(plan: SpendingPlanEntity)
+
+    @Query("SELECT * FROM spending_plans WHERE id = :id")
+    suspend fun getPlan(id: Long): SpendingPlanEntity?
+
+    @Query("DELETE FROM spending_plans WHERE id = :id")
+    suspend fun deletePlan(id: Long)
+
+    @Query("DELETE FROM transactions WHERE id = :id")
+    suspend fun deleteTransaction(id: Long)
+
+    /** Registra el ingreso (y el plan, si se pide) y los liga a la semana, todo o nada. */
     @Transaction
-    suspend fun insertPaymentWithIncome(weekStartEpochDay: Long, income: TransactionEntity): Long {
-        val transactionId = insertTransaction(income)
-        insertPayment(WorkPaymentEntity(weekStartEpochDay, transactionId))
-        return transactionId
+    suspend fun registerPayment(weekStartEpochDay: Long, income: TransactionEntity, plan: SpendingPlanEntity?): WorkPaymentEntity {
+        val payment = WorkPaymentEntity(
+            weekStartEpochDay = weekStartEpochDay,
+            transactionId = insertTransaction(income),
+            planId = plan?.let { insertPlan(it) },
+        )
+        insertPayment(payment)
+        return payment
+    }
+
+    /** Borra el ingreso del pago (el pago se va en cascada) y el plan que se creó con él. */
+    @Transaction
+    suspend fun deletePayment(payment: WorkPaymentEntity) {
+        deleteTransaction(payment.transactionId)
+        payment.planId?.let { deletePlan(it) }
+    }
+
+    /** Vuelve a poner un pago borrado tal cual estaba: plan, ingreso y la semana pagada. */
+    @Transaction
+    suspend fun restorePayment(payment: WorkPaymentEntity, income: TransactionEntity, plan: SpendingPlanEntity?) {
+        plan?.let { upsertPlan(it) }
+        upsertTransaction(income)
+        insertPayment(payment)
     }
 }

@@ -69,6 +69,7 @@ fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
     val options by viewModel.setupOptions.collectAsStateWithLifecycle()
     var showSetup by rememberSaveable { mutableStateOf(false) }
     var showPayment by rememberSaveable { mutableStateOf(false) }
+    var adjustingDate by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Scaffold(
         topBar = {
@@ -113,10 +114,14 @@ fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
             }
             item {
                 Column(Modifier.enterAnimation(1), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    WeekDaysRow(week.period.days, onToggle = viewModel::toggleDay)
+                    WeekDaysRow(
+                        days = week.period.days,
+                        onToggle = viewModel::toggleDay,
+                        onAdjust = { day -> adjustingDate = day.date.toEpochDay() },
+                    )
                     DaysLegend()
                     Text(
-                        "Toca un día para marcar si trabajaste o no.",
+                        "Toca un día para marcar si trabajaste o no. Mantenlo presionado para medio día, horas extra o un bono.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -176,8 +181,28 @@ fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
             initial = state.profile,
             options = options,
             onDismiss = { showSetup = false },
-            onSave = { rate, days, categoryId, accountId ->
-                viewModel.saveProfile(rate, days, categoryId, accountId).also { saved -> if (saved) showSetup = false }
+            onSave = { rate, profile ->
+                viewModel.saveProfile(rate, profile).also { saved -> if (saved) showSetup = false }
+            },
+        )
+    }
+
+    val adjusting = state.week?.period?.days?.firstOrNull { it.date.toEpochDay() == adjustingDate }
+    val rate = state.profile?.settings?.dailyRateCents
+    if (adjusting != null && rate != null) {
+        val close = { adjustingDate = null }
+        DayAdjustSheet(
+            day = adjusting,
+            dailyRateCents = rate,
+            onDismiss = close,
+            onSave = { amount, note -> viewModel.adjustDay(adjusting, amount, note).also { saved -> if (saved) close() } },
+            onNotWorked = {
+                viewModel.answerDay(adjusting, worked = false)
+                close()
+            },
+            onReset = {
+                viewModel.resetDay(adjusting)
+                close()
             },
         )
     }

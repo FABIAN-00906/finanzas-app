@@ -101,6 +101,42 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrarDesdeLaVersion8ConservaLosPagosYDiasDeTrabajo() {
+        helper.createDatabase(DB_NAME, 8).apply {
+            execSQL("INSERT INTO categories (id, name, icon_key, color, type, hidden) VALUES (1, 'Salario', 'payments', 0, 'INCOME', 0)")
+            execSQL(
+                "INSERT INTO accounts (id, name, icon_key, color, initial_balance_cents, archived, created_at) " +
+                    "VALUES (1, 'Principal', 'wallet', 0, 0, 0, 0)",
+            )
+            execSQL(
+                "INSERT INTO transactions (id, amount_cents, type, category_id, account_id, note, epoch_day, created_at) " +
+                    "VALUES (1, 40000000, 'INCOME', 1, 1, 'Pago', 20000, 0)",
+            )
+            execSQL("INSERT INTO work_profile (id, daily_rate_cents, usual_days, category_id, account_id) VALUES (1, 8000000, 31, 1, 1)")
+            execSQL("INSERT INTO work_days (epoch_day, worked) VALUES (20003, 1)")
+            execSQL("INSERT INTO work_payments (week_start_epoch_day, transaction_id) VALUES (19998, 1)")
+            close()
+        }
+        helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).use { db ->
+            // El perfil existente queda con pago los sábados, plan automático y avisos.
+            db.query("SELECT pay_day, auto_plan, reminders FROM work_profile").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(listOf(6, 1, 1), listOf(cursor.getInt(0), cursor.getInt(1), cursor.getInt(2)))
+            }
+            db.query("SELECT worked, amount_cents FROM work_days").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+                assertEquals(true, cursor.isNull(1))
+            }
+            db.query("SELECT transaction_id, plan_id FROM work_payments").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+                assertEquals(true, cursor.isNull(1))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

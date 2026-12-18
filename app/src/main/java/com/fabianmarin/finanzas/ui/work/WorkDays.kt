@@ -61,14 +61,16 @@ internal fun DayOfWeek.fullName(): String = getDisplayName(TextStyle.FULL, Spani
 
 /** Los siete días de la semana; tocar uno cambia entre trabajado y no trabajado. */
 @Composable
-internal fun WeekDaysRow(days: List<WorkDay>, onToggle: (WorkDay) -> Unit, modifier: Modifier = Modifier) {
+internal fun WeekDaysRow(days: List<WorkDay>, onToggle: (WorkDay) -> Unit, onAdjust: (WorkDay) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        days.forEach { day -> DayCell(day, onClick = { onToggle(day) }, modifier = Modifier.weight(1f)) }
+        days.forEach { day ->
+            DayCell(day, onClick = { onToggle(day) }, onLongClick = { onAdjust(day) }, modifier = Modifier.weight(1f))
+        }
     }
 }
 
 @Composable
-private fun DayCell(day: WorkDay, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DayCell(day: WorkDay, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = FinanzasTheme.colors
     val scheme = MaterialTheme.colorScheme
     val target = when (day.status) {
@@ -85,11 +87,12 @@ private fun DayCell(day: WorkDay, onClick: () -> Unit, modifier: Modifier = Modi
         WorkDayStatus.HOLIDAY -> colors.warning
         else -> scheme.onSurfaceVariant
     }
-    val description = "${day.date.dayOfWeek.fullName()} ${day.date.dayOfMonth}: ${statusText(day)}"
+    val custom = if (day.hasCustomAmount) ", ${MoneyFormatter.format(day.amountCents)}${day.mark?.note?.let { " ($it)" }.orEmpty()}" else ""
+    val description = "${day.date.dayOfWeek.fullName()} ${day.date.dayOfMonth}: ${statusText(day)}$custom"
 
     Column(
         modifier = modifier
-            .bouncyClickable(onClick = onClick)
+            .bouncyClickable(onLongClick = onLongClick, onClick = onClick)
             .clip(MaterialTheme.shapes.large)
             .background(background)
             .then(
@@ -111,6 +114,16 @@ private fun DayCell(day: WorkDay, onClick: () -> Unit, modifier: Modifier = Modi
             color = content,
         )
         Spacer(Modifier.height(4.dp))
+        if (day.hasCustomAmount) {
+            Text(
+                MoneyFormatter.formatCompact(day.amountCents).removePrefix("$ "),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = content,
+                maxLines = 1,
+            )
+            return@Column
+        }
         Icon(
             imageVector = when (day.status) {
                 WorkDayStatus.WORKED -> Icons.Filled.Check

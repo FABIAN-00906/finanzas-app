@@ -17,14 +17,20 @@ import com.fabianmarin.finanzas.MainActivity
 import com.fabianmarin.finanzas.R
 import com.fabianmarin.finanzas.domain.reminders.Reminder
 import com.fabianmarin.finanzas.domain.reminders.ReminderKind
+import com.fabianmarin.finanzas.domain.work.WorkReminder
+import com.fabianmarin.finanzas.util.MoneyFormatter
 
 /** Canales y publicación de las notificaciones de Rendi. */
 object RendiNotifications {
     const val DEEP_LINK_PAYMENTS = "rendi://pagos"
     const val DEEP_LINK_HOME = "rendi://inicio"
+    const val DEEP_LINK_WORK = "rendi://trabajo"
 
     private const val CHANNEL_PAYMENTS = "pagos"
     private const val CHANNEL_PLAN = "plan"
+    private const val CHANNEL_WORK = "trabajo"
+    private const val ASK_DAY_ID = 2
+    private const val PAYDAY_ID = 3
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -35,6 +41,9 @@ object RendiNotifications {
                 },
                 NotificationChannel(CHANNEL_PLAN, "Plan de gastos", NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = "Te avisa si vas rápido con la plata que tiene que rendir."
+                },
+                NotificationChannel(CHANNEL_WORK, "Mi trabajo", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Te pregunta si trabajaste el sábado y te recuerda registrar el pago de la semana."
                 },
             ),
         )
@@ -67,6 +76,62 @@ object RendiNotifications {
                 .build()
             manager.notify(reminder.id, notification)
         }
+    }
+
+    /** Avisos de "Mi trabajo" con botones para responder sin abrir la app. */
+    @SuppressLint("MissingPermission")
+    fun showWork(context: Context, reminders: List<WorkReminder>) {
+        if (reminders.isEmpty() || !canNotify(context)) return
+        val manager = NotificationManagerCompat.from(context)
+        reminders.forEach { reminder ->
+            val id = when (reminder) {
+                is WorkReminder.AskDay -> ASK_DAY_ID
+                is WorkReminder.Payday -> PAYDAY_ID
+            }
+            val builder = NotificationCompat.Builder(context, CHANNEL_WORK)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setColor(ContextCompat.getColor(context, R.color.brand_primary))
+                .setContentTitle(reminder.title)
+                .setContentText(reminder.text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(reminder.text))
+                .setContentIntent(openApp(context, DEEP_LINK_WORK, id))
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            when (reminder) {
+                is WorkReminder.AskDay -> {
+                    val day = reminder.date.toEpochDay()
+                    builder.addAction(0, "Sí, trabajé", workAction(context, WorkReminderReceiver.ACTION_DAY_WORKED, id, day))
+                    builder.addAction(0, "No", workAction(context, WorkReminderReceiver.ACTION_DAY_OFF, id, day))
+                }
+
+                is WorkReminder.Payday -> builder.addAction(
+                    0,
+                    "Sí, registrar ${MoneyFormatter.format(reminder.amountCents)}",
+                    workAction(
+                        context,
+                        WorkReminderReceiver.ACTION_REGISTER_PAYMENT,
+                        id,
+                        reminder.weekStart.toEpochDay(),
+                        reminder.amountCents,
+                    ),
+                )
+            }
+            manager.notify(id, builder.build())
+        }
+    }
+
+    private fun workAction(context: Context, action: String, notificationId: Int, epochDay: Long, amountCents: Long = 0): PendingIntent {
+        val intent = Intent(context, WorkReminderReceiver::class.java)
+            .setAction(action)
+            .putExtra(WorkReminderReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+            .putExtra(WorkReminderReceiver.EXTRA_EPOCH_DAY, epochDay)
+            .putExtra(WorkReminderReceiver.EXTRA_AMOUNT_CENTS, amountCents)
+        return PendingIntent.getBroadcast(
+            context,
+            action.hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     private fun openApp(context: Context, deepLink: String, requestCode: Int): PendingIntent {

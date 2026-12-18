@@ -90,7 +90,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         composable(Routes.BACKUP) {
             BackupScreen(onBack = { navController.popBackStack() })
         }
-        composable(Routes.WORK) {
+        composable(Routes.WORK, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_WORK })) {
             WorkScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.GOALS) {

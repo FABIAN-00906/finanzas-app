@@ -9,22 +9,36 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 
-/** Programa la revisión diaria de recordatorios con WorkManager (sobrevive a reinicios del celular). */
+/** Programa las revisiones diarias de recordatorios con WorkManager (sobreviven a reinicios del celular). */
 object ReminderScheduler {
     private const val WORK_NAME = "rendi-recordatorios-diarios"
+    private const val WORK_REMINDERS_NAME = "rendi-recordatorios-trabajo"
     private val REMINDER_TIME: LocalTime = LocalTime.of(8, 0)
 
+    /** Los avisos de "Mi trabajo" salen al final de la tarde, cuando ya se sabe si se trabajó. */
+    val WORK_REMINDER_TIME: LocalTime = LocalTime.of(18, 0)
+
     fun schedule(context: Context) {
-        val request = PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)
-            .setInitialDelay(delayUntilNextRun(LocalDateTime.now()))
-            .build()
+        val now = LocalDateTime.now()
+        val workManager = WorkManager.getInstance(context)
         // KEEP: si ya está programado se respeta la hora original en lugar de reiniciar el ciclo.
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+        workManager.enqueueUniquePeriodicWork(
+            WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS).setInitialDelay(delayUntilNextRun(now)).build(),
+        )
+        workManager.enqueueUniquePeriodicWork(
+            WORK_REMINDERS_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<WorkReminderWorker>(1, TimeUnit.DAYS)
+                .setInitialDelay(delayUntilNextRun(now, WORK_REMINDER_TIME))
+                .build(),
+        )
     }
 
-    /** Tiempo hasta las 8:00 a. m. siguientes. */
-    fun delayUntilNextRun(now: LocalDateTime): Duration {
-        val todayRun = now.toLocalDate().atTime(REMINDER_TIME)
+    /** Tiempo hasta la próxima vez que el reloj marque [time] (por defecto las 8:00 a. m.). */
+    fun delayUntilNextRun(now: LocalDateTime, time: LocalTime = REMINDER_TIME): Duration {
+        val todayRun = now.toLocalDate().atTime(time)
         val next = if (now.isBefore(todayRun)) todayRun else todayRun.plusDays(1)
         return Duration.between(now, next)
     }

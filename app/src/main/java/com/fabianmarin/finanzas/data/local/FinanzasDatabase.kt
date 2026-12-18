@@ -62,7 +62,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun backupDao(): BackupDao
 
     companion object {
-        const val VERSION = 8
+        const val VERSION = 9
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -268,6 +268,40 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v8 -> v9: valor propio de cada día (medio día, horas extra), día de pago, plan automático y avisos.
+         * `work_payments` gana una llave foránea al plan creado con el pago, así que se recrea copiando los datos.
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `pay_day` INTEGER DEFAULT 6")
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `auto_plan` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `reminders` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `work_days` ADD COLUMN `amount_cents` INTEGER")
+                db.execSQL("ALTER TABLE `work_days` ADD COLUMN `note` TEXT")
+
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `work_payments_new` (" +
+                        "`week_start_epoch_day` INTEGER NOT NULL, " +
+                        "`transaction_id` INTEGER NOT NULL, " +
+                        "`plan_id` INTEGER, " +
+                        "PRIMARY KEY(`week_start_epoch_day`), " +
+                        "FOREIGN KEY(`transaction_id`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                        "FOREIGN KEY(`plan_id`) REFERENCES `spending_plans`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+                )
+                db.execSQL(
+                    "INSERT INTO `work_payments_new` (`week_start_epoch_day`, `transaction_id`) " +
+                        "SELECT `week_start_epoch_day`, `transaction_id` FROM `work_payments`",
+                )
+                db.execSQL("DROP TABLE `work_payments`")
+                db.execSQL("ALTER TABLE `work_payments_new` RENAME TO `work_payments`")
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_work_payments_transaction_id` ON `work_payments` (`transaction_id`)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_work_payments_plan_id` ON `work_payments` (`plan_id`)")
+            }
+        }
+
         /** Todas las migraciones en orden, para la app y para las pruebas. */
         val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(
             MIGRATION_1_2,
@@ -277,6 +311,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
+            MIGRATION_8_9,
         )
 
         fun build(context: Context): FinanzasDatabase =

@@ -6,7 +6,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.LocalContentColor
@@ -26,8 +27,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.delay
 
-/** Hace que un elemento se "hunda" un poco al presionarlo, con rebote al soltar. */
-fun Modifier.bouncyClickable(enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
+/**
+ * Hace que un elemento se "hunda" un poco al presionarlo, con rebote al soltar.
+ * [onLongClick] es opcional: mantener presionado hace otra acción.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.bouncyClickable(enabled: Boolean = true, onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier = composed {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -40,7 +45,13 @@ fun Modifier.bouncyClickable(enabled: Boolean = true, onClick: () -> Unit): Modi
             scaleX = scale
             scaleY = scale
         }
-        .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
+        .combinedClickable(
+            interactionSource = interaction,
+            indication = null,
+            enabled = enabled,
+            onLongClick = onLongClick,
+            onClick = onClick,
+        )
 }
 
 /** Aparece desde abajo con desvanecido. [index] escalona la animación en listas. */
