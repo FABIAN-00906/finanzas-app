@@ -45,6 +45,7 @@ import com.fabianmarin.finanzas.BuildConfig
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.ui.components.RendiLogo
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.lock.canUseAppLock
 
@@ -156,7 +157,7 @@ fun SettingsSheet(
                     if (name.isNotBlank()) onNameChange(name)
                     onDismiss()
                 },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
                 shape = MaterialTheme.shapes.large,
             ) { Text("Guardar") }
         }

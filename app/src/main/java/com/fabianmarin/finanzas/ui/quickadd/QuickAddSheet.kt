@@ -55,6 +55,7 @@ import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.RendiBrandGradient
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 
@@ -197,7 +198,7 @@ fun QuickAddSheet(
             NumericKeypad(onKey = onKey, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
             Button(
                 onClick = onSave,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(56.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(56.dp).pressFeedback(),
                 shape = MaterialTheme.shapes.large,
             ) {
                 Text("Guardar", style = MaterialTheme.typography.titleMedium)

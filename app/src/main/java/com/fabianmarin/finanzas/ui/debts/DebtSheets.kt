@@ -45,6 +45,7 @@ import com.fabianmarin.finanzas.domain.debts.DebtDirection
 import com.fabianmarin.finanzas.domain.debts.DebtPayment
 import com.fabianmarin.finanzas.domain.debts.DebtStatus
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -162,13 +163,13 @@ internal fun DebtSheet(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 initial?.let { debt ->
-                    OutlinedButton(onClick = { onDelete(debt) }, modifier = Modifier.weight(1f).height(52.dp)) {
+                    OutlinedButton(onClick = { onDelete(debt) }, modifier = Modifier.weight(1f).height(52.dp).pressFeedback()) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)
                     }
                 }
                 Button(
                     onClick = { if (!onSave(person, direction, amount, dueDate, note)) error = true },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                 ) { Text("Guardar") }
             }
         }
@@ -240,10 +241,10 @@ internal fun DebtDetailSheet(
                     },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = onSettle, modifier = Modifier.weight(1f).height(52.dp)) { Text("Saldar todo") }
+                    OutlinedButton(onClick = onSettle, modifier = Modifier.weight(1f).height(52.dp).pressFeedback()) { Text("Saldar todo") }
                     Button(
                         onClick = { onPay(amount) { result -> if (result == PaymentResult.SAVED) amount = "" else error = result } },
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                     ) { Text("Abonar") }
                 }
             }

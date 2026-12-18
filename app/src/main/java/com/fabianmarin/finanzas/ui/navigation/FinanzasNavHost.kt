@@ -56,10 +56,10 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         navController = navController,
         startDestination = Routes.HOME,
         modifier = modifier,
-        enterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
-        exitTransition = { fadeOut(tween(200)) },
-        popEnterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
-        popExitTransition = { fadeOut(tween(200)) },
+        enterTransition = Transitions.enter,
+        exitTransition = Transitions.exit,
+        popEnterTransition = Transitions.popEnter,
+        popExitTransition = Transitions.popExit,
     ) {
         composable(Routes.HOME, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_HOME })) {
             HomeScreen(

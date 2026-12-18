@@ -44,6 +44,7 @@ import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import com.fabianmarin.finanzas.ui.components.ColorPicker
 import com.fabianmarin.finanzas.ui.components.IconPicker
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.CategoryPalette
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
@@ -149,13 +150,13 @@ fun GoalSheet(
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 initial?.let { goal ->
-                    OutlinedButton(onClick = { onDelete(goal) }, modifier = Modifier.weight(1f).height(52.dp)) {
+                    OutlinedButton(onClick = { onDelete(goal) }, modifier = Modifier.weight(1f).height(52.dp).pressFeedback()) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)
                     }
                 }
                 Button(
                     onClick = { if (!onSave(name, iconKey, color, target, deadline)) error = true },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                 ) { Text("Guardar") }
             }
         }
@@ -252,7 +253,7 @@ fun GoalDetailSheet(
                         if (result == MoveResult.SAVED) amount = "" else error = result
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
             ) { Text(if (withdraw) "Retirar" else "Abonar") }
 
             if (contributions.isNotEmpty()) {

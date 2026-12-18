@@ -55,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -73,6 +72,7 @@ import com.fabianmarin.finanzas.ui.components.SectionHeader
 import com.fabianmarin.finanzas.ui.components.TransactionRow
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.enterAnimation
+import com.fabianmarin.finanzas.ui.components.heroBackground
 import com.fabianmarin.finanzas.ui.settings.SettingsSheet
 import com.fabianmarin.finanzas.ui.settings.SettingsShortcut
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
@@ -264,7 +264,7 @@ private fun BalanceCard(balanceCents: Long, incomeCents: Long, expenseCents: Lon
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.heroGradient)),
+            .heroBackground(),
     ) {
         // Círculos decorativos semitransparentes
         Box(
