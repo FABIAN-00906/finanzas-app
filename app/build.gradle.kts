@@ -28,7 +28,7 @@ android {
         targetSdk = 36
         // En CI se usa el número de ejecución para que cada vista previa sea una versión mayor.
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
-        versionName = "1.4.0"
+        versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Cada prueba instrumentada corre en su propio proceso y con los datos de la app limpios.
