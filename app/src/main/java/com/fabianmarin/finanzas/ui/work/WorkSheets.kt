@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -37,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import com.fabianmarin.finanzas.domain.work.DayPreset
@@ -46,6 +44,7 @@ import com.fabianmarin.finanzas.domain.work.WorkProfile
 import com.fabianmarin.finanzas.domain.work.WorkSettings
 import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
+import com.fabianmarin.finanzas.ui.components.MoneyField
 import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
@@ -54,25 +53,6 @@ import com.fabianmarin.finanzas.util.weekRangeLabel
 import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.roundToInt
-
-/** Campo de dinero con el valor formateado debajo. */
-@Composable
-private fun MoneyField(value: String, onValueChange: (String) -> Unit, label: String, isError: Boolean, errorText: String) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { text -> onValueChange(text.filter { it.isDigit() || it == ',' || it == '.' }.take(15)) },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        prefix = { Text("$ ") },
-        isError = isError,
-        supportingText = {
-            Text(if (isError) errorText else MoneyFormatter.parseToCents(value)?.let(MoneyFormatter::format).orEmpty())
-        },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        shape = MaterialTheme.shapes.large,
-    )
-}
 
 /** Configuración: tarifa por día, días que se trabajan y cómo se registra el pago. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,8 +95,7 @@ internal fun WorkSetupSheet(
                     error = false
                 },
                 label = "¿Cuánto te pagan por día?",
-                isError = error,
-                errorText = "Escribe cuánto te pagan y elige al menos un día",
+                errorText = if (error) "Escribe cuánto te pagan y elige al menos un día" else null,
             )
             Text("¿Qué días trabajas normalmente?", style = MaterialTheme.typography.titleSmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -282,8 +261,7 @@ internal fun PaymentDialog(weekStart: LocalDate, suggestedCents: Long, onDismiss
                         error = false
                     },
                     label = "Pago",
-                    isError = error,
-                    errorText = "Escribe un valor válido",
+                    errorText = if (error) "Escribe un valor válido" else null,
                 )
             }
         },
@@ -366,8 +344,7 @@ internal fun DayAdjustSheet(
                     error = false
                 },
                 label = "Valor del día",
-                isError = error,
-                errorText = "Escribe un valor válido",
+                errorText = if (error) "Escribe un valor válido" else null,
             )
             OutlinedTextField(
                 value = note,

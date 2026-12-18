@@ -34,6 +34,7 @@ import com.fabianmarin.finanzas.ui.recap.RecapScreen
 import com.fabianmarin.finanzas.ui.recurring.RecurringScreen
 import com.fabianmarin.finanzas.ui.settings.SettingsShortcut
 import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
+import com.fabianmarin.finanzas.ui.tools.ToolsSection
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 import com.fabianmarin.finanzas.ui.work.WorkHomeCard
 import com.fabianmarin.finanzas.ui.work.WorkScreen
@@ -70,6 +71,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
                 workCard = { WorkHomeCard(onOpenWork = { navController.navigate(Routes.WORK) }) },
                 accountsStrip = { AccountsStrip(onOpenAccounts = { navController.navigate(Routes.ACCOUNTS) }) },
                 planSection = { PlanSection() },
+                tools = { ToolsSection() },
                 recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
                 upcomingPayments = { UpcomingPaymentsCard(onOpenPayments = { openTab(Routes.PAYMENTS) }) },
                 budgetSummary = { BudgetHomeSummary(onOpenBudgets = { openTab(Routes.BUDGETS) }) },

@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.domain.debts.Debt
 import com.fabianmarin.finanzas.domain.debts.DebtDirection
@@ -50,6 +49,7 @@ import com.fabianmarin.finanzas.domain.debts.DebtPayment
 import com.fabianmarin.finanzas.domain.debts.DebtReminders
 import com.fabianmarin.finanzas.domain.debts.DebtStatus
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.MoneyField
 import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
@@ -57,22 +57,6 @@ import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
 import com.fabianmarin.finanzas.util.whatsAppIntent
 import java.time.LocalDate
-
-@Composable
-private fun MoneyField(value: String, onValueChange: (String) -> Unit, label: String, errorText: String?) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { text -> onValueChange(text.filter { it.isDigit() || it == ',' || it == '.' }.take(15)) },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        prefix = { Text("$ ") },
-        isError = errorText != null,
-        supportingText = { Text(errorText ?: MoneyFormatter.parseToCents(value)?.let(MoneyFormatter::format).orEmpty()) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        shape = MaterialTheme.shapes.large,
-    )
-}
 
 /** Crear o editar una deuda. */
 @OptIn(ExperimentalMaterial3Api::class)
