@@ -14,7 +14,7 @@ Rendi sigue el patrón **MVVM** (Model–View–ViewModel) con **flujo de datos 
 ### 1. Datos (`data`)
 - **`data/local`**: base de datos Room (`FinanzasDatabase`), entidades (categorías, movimientos, presupuestos, planes, pagos, cuentas, transferencias, movimientos fijos y metas) y DAOs. Las consultas devuelven `Flow`, así la interfaz se actualiza sola cuando cambian los datos.
 - **`data/preferences`**: `UserPreferencesRepository` guarda nombre, tema, recordatorios y bloqueo en **DataStore** y los expone como `Flow`/`StateFlow`. La primera vez copia lo que había en `SharedPreferences` (versiones 1.0 a 1.2).
-- **`data/backup`**: `BackupRepository` exporta y restaura todo en JSON (kotlinx-serialization) dentro de una transacción, y `TransactionsCsv` arma el CSV para Excel.
+- **`data/backup`**: `BackupRepository` exporta y restaura todo en JSON (kotlinx-serialization) dentro de una transacción, y `TransactionsCsv` arma el CSV para Excel. `AutoBackup` guarda cada noche ese JSON en `filesDir/respaldos/` (escritura atómica); las reglas `backup_rules.xml` y `data_extraction_rules.xml` incluyen esa carpeta, la base de datos y DataStore para que Android los suba a la cuenta de Google.
 - **`data/repository`**: repositorios que convierten entidades en modelos de dominio y ofrecen operaciones de alto nivel (por ejemplo, *copiar presupuestos del mes anterior*).
 
 ### 2. Dominio (`domain`)
@@ -28,9 +28,11 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 - `RecurringScheduler`: qué fechas de un movimiento fijo quedan pendientes y cuál es la siguiente.
 - `GoalCalculator`: avance de una meta, estado (a tiempo, atrasada, vencida) y cuánto ahorrar al mes.
 - `ColombianHolidays`: festivos de Colombia de cualquier año (fijos, los que se corren al lunes por la Ley Emiliani y los que dependen de la Pascua).
-- `WorkCalendar`: qué días se trabajan (lo marcado manda, los festivos no cuentan, el sábado solo si se marca), cuánto se lleva ganado y cuánto falta en la semana y en el mes. `UpcomingExpenses` junta los pagos agendados y gastos fijos que caen en el periodo.
+- `WorkCalendar`: qué días se trabajan (lo marcado manda, los festivos no cuentan, el sábado solo si se marca), cuánto se lleva ganado y cuánto falta en la semana y en el mes. `UpcomingExpenses` junta los pagos agendados y gastos fijos que caen en el periodo. Cada día puede tener su propio valor (`DayMark`), la cuenta arranca en `WorkSettings.startDate` y `weekPaidOn` dice qué semana se paga un día dado.
+- `WorkReminderComposer`: avisos de la tarde ("¿Trabajaste hoy?" y "¿Ya te pagaron?"). `WorkYear`: resumen del año mes a mes, mejor mes y promedio.
+- `DebtCalculator`: lo que falta de cada deuda, su estado (al día, vence pronto, vencida, saldada), el orden y el neto entre lo que me deben y lo que debo.
 - `AppLock`: cuándo pedir la huella (al abrir y al volver tras 30 segundos en segundo plano).
-- `WidgetSummaryComposer`: el texto que muestra el widget.
+- `WidgetSummaryComposer` y `WorkWidgetComposer`: el texto y los botones que muestran los widgets.
 
 ### 3. Presentación (`ui`)
 - Cada pantalla tiene un **ViewModel** que expone un único `StateFlow<UiState>` y funciones para los eventos del usuario.
@@ -43,7 +45,8 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 
 ### Widget (`widget`)
 - `RendiWidget` usa **Jetpack Glance** con los mismos colores de la app y abre el gasto rápido con el enlace `rendi://gasto-rapido`.
-- `WidgetUpdater` lo redibuja cada vez que cambian los datos.
+- `WorkWidget` muestra la semana de Mi trabajo; sus botones "Sí trabajé" / "No" corren `MarkTodayAction` (un `ActionCallback`) que guarda el día sin abrir la app.
+- `WidgetUpdater` redibuja ambos cada vez que cambian sus datos, y `WorkReminderReceiver` redibuja el de Mi trabajo al responder una notificación.
 
 ### Rendimiento
 - El módulo `baselineprofile` recorre las pantallas principales y genera el **Baseline Profile** con Macrobenchmark; el workflow `baseline-profile.yml` lo corre en un emulador. `profileinstaller` lo instala aunque el APK no venga de Google Play.
@@ -51,6 +54,7 @@ Lógica de negocio **pura** en Kotlin, sin dependencias de Android, por lo que s
 ### Notificaciones (`notifications`)
 - `ReminderScheduler` programa con **WorkManager** un trabajo periódico diario a las 8 a. m. (`enqueueUniquePeriodicWork` con `KEEP`), que sobrevive a reinicios del celular.
 - `ReminderWorker` lee pagos, saldo y plan, arma los avisos con `ReminderComposer` y los publica con `RendiNotifications`.
+- `WorkReminderWorker` corre a las 6 p. m. con los avisos de Mi trabajo; sus botones los atiende `WorkReminderReceiver` (`goAsync` en el scope de la app). `AutoBackupWorker` guarda la copia automática a la 1 a. m.
 - En Android 13+ se pide el permiso `POST_NOTIFICATIONS` una sola vez tras la bienvenida; se puede activar o apagar en Ajustes.
 - Las notificaciones abren la app con enlaces internos (`rendi://pagos`, `rendi://inicio`) que maneja Navigation Compose.
 

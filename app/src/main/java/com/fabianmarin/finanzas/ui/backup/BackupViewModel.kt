@@ -3,6 +3,7 @@ package com.fabianmarin.finanzas.ui.backup
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fabianmarin.finanzas.data.backup.AutoBackup
 import com.fabianmarin.finanzas.data.backup.BackupRepository
 import com.fabianmarin.finanzas.data.backup.DocumentFiles
 import com.fabianmarin.finanzas.data.backup.RestoreResult
@@ -19,10 +20,17 @@ import kotlinx.coroutines.launch
 data class BackupUiState(val isWorking: Boolean = false, val message: String? = null)
 
 @HiltViewModel
-class BackupViewModel @Inject constructor(private val repository: BackupRepository, private val files: DocumentFiles) : ViewModel() {
+class BackupViewModel @Inject constructor(
+    private val repository: BackupRepository,
+    private val files: DocumentFiles,
+    private val autoBackup: AutoBackup,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
+
+    /** Cuándo se guardó la última copia automática. */
+    val lastAutoBackupMillis: StateFlow<Long?> = autoBackup.lastSavedMillis
 
     fun backupFileName(today: LocalDate = LocalDate.now()) = "rendi-copia-$today.json"
 
@@ -39,11 +47,22 @@ class BackupViewModel @Inject constructor(private val repository: BackupReposito
     }
 
     fun restore(uri: Uri) = run("No se pudo leer el archivo") {
-        when (val result = repository.restoreJson(files.read(uri))) {
-            is RestoreResult.Restored -> "✅ Copia restaurada con ${result.transactions} movimientos"
-            RestoreResult.InvalidFile -> "Ese archivo no es una copia válida de Rendi"
-            RestoreResult.NewerVersion -> "La copia es de una versión más nueva de Rendi. Actualiza la app primero."
-        }
+        restoreMessage(repository.restoreJson(files.read(uri)))
+    }
+
+    fun saveAutoBackupNow() = run("No se pudo guardar la copia automática") {
+        autoBackup.save()
+        "✅ Copia automática al día"
+    }
+
+    fun restoreAutoBackup() = run("No se pudo leer la copia automática") {
+        autoBackup.restore()?.let(::restoreMessage) ?: "Todavía no hay copia automática"
+    }
+
+    private fun restoreMessage(result: RestoreResult): String = when (result) {
+        is RestoreResult.Restored -> "✅ Copia restaurada con ${result.transactions} movimientos"
+        RestoreResult.InvalidFile -> "Ese archivo no es una copia válida de Rendi"
+        RestoreResult.NewerVersion -> "La copia es de una versión más nueva de Rendi. Actualiza la app primero."
     }
 
     fun messageShown() = _uiState.update { it.copy(message = null) }

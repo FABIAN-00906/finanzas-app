@@ -54,7 +54,7 @@ class WorkCalendarTest {
     @Test
     fun `marcar el sabado suma ese dia`() {
         val saturday = normalWeek.plusDays(5)
-        val week = WorkCalendar.week(normalWeek, settings, mapOf(saturday to true), today = saturday)
+        val week = WorkCalendar.week(normalWeek, settings, mapOf(saturday to DayMark(true)), today = saturday)
 
         assertEquals(6, week.workedDays)
         assertEquals(480_000_00L, week.earnedCents)
@@ -64,7 +64,7 @@ class WorkCalendarTest {
     @Test
     fun `marcar que no se trabajo un dia normal lo descuenta`() {
         val wednesday = normalWeek.plusDays(2)
-        val week = WorkCalendar.week(normalWeek, settings, mapOf(wednesday to false), today = LocalDate.of(2026, 12, 20))
+        val week = WorkCalendar.week(normalWeek, settings, mapOf(wednesday to DayMark(false)), today = LocalDate.of(2026, 12, 20))
 
         assertEquals(WorkDayStatus.MISSED, week.days[2].status)
         assertEquals(320_000_00L, week.earnedCents)
@@ -73,7 +73,7 @@ class WorkCalendarTest {
     @Test
     fun `trabajar un festivo se puede marcar`() {
         val holiday = holidayWeek.plusDays(1)
-        val week = WorkCalendar.week(holidayWeek, settings, mapOf(holiday to true), today = LocalDate.of(2026, 12, 13))
+        val week = WorkCalendar.week(holidayWeek, settings, mapOf(holiday to DayMark(true)), today = LocalDate.of(2026, 12, 13))
 
         assertEquals(WorkDayStatus.WORKED, week.days[1].status)
         assertEquals("Inmaculada Concepción", week.days[1].holiday?.name)
@@ -85,27 +85,27 @@ class WorkCalendarTest {
         val today = LocalDate.of(2026, 12, 20)
         val saturday = WorkCalendar.day(normalWeek.plusDays(5), settings, emptyMap(), today)
         assertTrue(saturday.isUnansweredOptional)
-        assertEquals(true, WorkCalendar.toggledMark(saturday))
+        assertEquals(DayMark(true), WorkCalendar.toggledMark(saturday))
 
-        val markedSaturday = WorkCalendar.day(saturday.date, settings, mapOf(saturday.date to true), today)
-        assertEquals(false, WorkCalendar.toggledMark(markedSaturday))
+        val markedSaturday = WorkCalendar.day(saturday.date, settings, mapOf(saturday.date to DayMark(true)), today)
+        assertEquals(DayMark(false), WorkCalendar.toggledMark(markedSaturday))
 
         // Decir que no se trabajó el sábado lo deja libre pero ya respondido.
-        val answeredNo = WorkCalendar.day(saturday.date, settings, mapOf(saturday.date to false), today)
+        val answeredNo = WorkCalendar.day(saturday.date, settings, mapOf(saturday.date to DayMark(false)), today)
         assertEquals(WorkDayStatus.OFF, answeredNo.status)
         assertFalse(answeredNo.isUnansweredOptional)
 
         val monday = WorkCalendar.day(normalWeek, settings, emptyMap(), today)
-        assertEquals(false, WorkCalendar.toggledMark(monday))
+        assertEquals(DayMark(false), WorkCalendar.toggledMark(monday))
 
         val holiday = WorkCalendar.day(holidayWeek.plusDays(1), settings, emptyMap(), today)
         assertFalse(holiday.isUnansweredOptional)
-        assertEquals(true, WorkCalendar.toggledMark(holiday))
+        assertEquals(DayMark(true), WorkCalendar.toggledMark(holiday))
     }
 
     @Test
     fun `una marca igual a lo supuesto no se muestra como cambio`() {
-        val day = WorkCalendar.day(normalWeek, settings, mapOf(normalWeek to true), LocalDate.of(2026, 12, 20))
+        val day = WorkCalendar.day(normalWeek, settings, mapOf(normalWeek to DayMark(true)), LocalDate.of(2026, 12, 20))
         assertFalse(day.isMarked)
     }
 
@@ -173,5 +173,48 @@ class WorkCalendarTest {
         val week = WorkCalendar.week(normalWeek, settings, emptyMap(), today = normalWeek)
         val outlook = WorkOutlook(week, PeriodExpenses(spentCents = 150_000_00, upcoming = emptyList()))
         assertEquals(250_000_00L, outlook.leftoverCents)
+    }
+
+    @Test
+    fun `un dia con valor distinto suma ese valor`() {
+        val today = LocalDate.of(2026, 12, 20)
+        val half = DayPreset.HALF.amountFor(settings.dailyRateCents)
+        val marks = mapOf(
+            normalWeek to DayMark(true, half, "Medio día"),
+            normalWeek.plusDays(5) to DayMark(true, DayPreset.ONE_AND_HALF.amountFor(settings.dailyRateCents), "Horas extra"),
+        )
+        val week = WorkCalendar.week(normalWeek, settings, marks, today)
+
+        assertEquals(40_000_00L, week.days[0].amountCents)
+        assertTrue(week.days[0].hasCustomAmount)
+        assertTrue(week.days[0].isMarked)
+        assertEquals(120_000_00L, week.days[5].amountCents)
+        assertEquals(40_000_00L + 4 * 80_000_00L + 120_000_00L, week.totalCents)
+        assertEquals(6, week.workedDays)
+    }
+
+    @Test
+    fun `un dia marcado como no trabajado no suma aunque tenga valor`() {
+        val week = WorkCalendar.week(normalWeek, settings, mapOf(normalWeek to DayMark(false)), LocalDate.of(2026, 12, 20))
+        assertEquals(0L, week.days[0].amountCents)
+        assertFalse(week.days[0].hasCustomAmount)
+    }
+
+    @Test
+    fun `valores rapidos del dia`() {
+        assertEquals(40_000_00L, DayPreset.HALF.amountFor(80_000_00))
+        assertEquals(80_000_00L, DayPreset.FULL.amountFor(80_000_00))
+        assertEquals(120_000_00L, DayPreset.ONE_AND_HALF.amountFor(80_000_00))
+        assertEquals(160_000_00L, DayPreset.DOUBLE.amountFor(80_000_00))
+    }
+
+    @Test
+    fun `la semana que se paga depende del dia de pago`() {
+        // Sábado 19 y viernes 18: se paga la misma semana.
+        assertEquals(normalWeek, WorkCalendar.weekPaidOn(LocalDate.of(2026, 12, 19)))
+        assertEquals(normalWeek, WorkCalendar.weekPaidOn(LocalDate.of(2026, 12, 18)))
+        // Lunes 21: se paga la semana anterior.
+        assertEquals(normalWeek, WorkCalendar.weekPaidOn(LocalDate.of(2026, 12, 21)))
+        assertEquals(holidayWeek, WorkCalendar.weekPaidOn(LocalDate.of(2026, 12, 17)))
     }
 }

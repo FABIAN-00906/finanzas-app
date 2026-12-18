@@ -99,6 +99,23 @@ La aplicación usa **Room** sobre SQLite. El archivo se llama `finanzas.db` y el
 │ usual_days       INTEGER  │   └──────────────────────┘   └───────────────────────────────┘
 │ category_id      INTEGER FK│──▶ categories (SET NULL)
 │ account_id       INTEGER FK│──▶ accounts (SET NULL)
+│ pay_day          INTEGER   │   work_days: + amount_cents, note
+│ auto_plan        INTEGER   │   work_payments: + plan_id FK ──▶ spending_plans (SET NULL)
+│ reminders        INTEGER   │
+│ start_epoch_day  INTEGER   │
+└───────────────────────────┘
+
+┌───────────────────────────┐        ┌───────────────────────────┐
+│           debts           │        │       debt_payments       │
+├───────────────────────────┤        ├───────────────────────────┤
+│ id              INTEGER PK│◀───────│ debt_id         INTEGER FK│ (CASCADE)
+│ person          TEXT      │        │ id              INTEGER PK│
+│ direction       TEXT      │        │ amount_cents    INTEGER   │
+│ amount_cents    INTEGER   │        │ epoch_day       INTEGER   │
+│ epoch_day       INTEGER   │        │ note            TEXT      │
+│ due_epoch_day   INTEGER   │        │ created_at      INTEGER   │
+│ note            TEXT      │        └───────────────────────────┘
+│ created_at      INTEGER   │
 └───────────────────────────┘
 ```
 
@@ -139,6 +156,11 @@ Metas de ahorro con valor objetivo y fecha límite opcional. Lo ahorrado es la s
 - `work_profile` tiene una sola fila (`id = 1`) con la tarifa por día y los días que se trabajan normalmente como máscara de bits (bit 0 = lunes … bit 6 = domingo; lunes a viernes = 31). `category_id` y `account_id` dicen cómo se registra el pago; si se borran quedan en `NULL` y se usa "Salario" y la cuenta principal.
 - `work_days` guarda solo los días que el usuario marcó (`worked = 1` trabajó, `0` no). Los demás se calculan: los días normales cuentan, los festivos de Colombia (`ColombianHolidays`) no, y el sábado se cuenta solo si se marca.
 - `work_payments` liga el lunes de una semana con el ingreso que registró su pago. El monto vive en `transactions`, así no se duplica; si se borra el ingreso se borra el pago (`ON DELETE CASCADE`) y "Deshacer" lo devuelve.
+- Desde la versión 9: `work_days.amount_cents` y `note` guardan un valor distinto a la tarifa (medio día, horas extra, bono); `work_profile.pay_day` es el día de pago (1 = lunes … 7 = domingo), `auto_plan` crea el plan "Plata de la semana" al registrar el pago (`work_payments.plan_id`, `SET NULL` si se borra el plan), `reminders` activa los avisos y `start_epoch_day` es desde cuándo se lleva la cuenta.
+
+### `debts` y `debt_payments` (deudas)
+- `debts` guarda con quién es la deuda (`person`), si me deben o debo (`direction`: `OWED_TO_ME` / `I_OWE`), el valor, la fecha y la fecha límite opcional (`due_epoch_day`).
+- `debt_payments` son los abonos; se borran con su deuda (`ON DELETE CASCADE`). Lo que falta se calcula restando los abonos, así nunca se desincroniza. Saldar es abonar lo que falta.
 
 ## Copia de seguridad
 `BackupRepository` exporta todas las tablas a un JSON con `schemaVersion`. Al restaurar valida el archivo y las referencias entre tablas, y reemplaza todo dentro de una transacción: si algo falla, los datos anteriores quedan intactos. Un respaldo de una versión más nueva de la app se rechaza.
@@ -162,6 +184,8 @@ Metas de ahorro con valor objetivo y fecha límite opcional. Lo ahorrado es la s
 | 6 | Nueva tabla `recurring_transactions` (`MIGRATION_5_6`). |
 | 7 | Tablas `savings_goals` y `goal_contributions` (`MIGRATION_6_7`). |
 | 8 | Tablas `work_profile`, `work_days` y `work_payments` para "Mi trabajo" (`MIGRATION_7_8`). |
+| 9 | `work_profile` gana `pay_day`, `auto_plan`, `reminders` y `start_epoch_day` (quien ya lo usaba arranca el lunes de esa semana); `work_days` gana `amount_cents` y `note`; `work_payments` se recrea con `plan_id` (`MIGRATION_8_9`). |
+| 10 | Tablas `debts` y `debt_payments` para lo que me deben y lo que debo (`MIGRATION_9_10`). |
 
 Cada migración tiene su prueba en `app/src/androidTest/.../MigrationTest.kt`, que corre en el emulador del CI desde la versión 1 hasta la actual.
 

@@ -10,6 +10,7 @@ import com.fabianmarin.finanzas.data.local.dao.AccountDao
 import com.fabianmarin.finanzas.data.local.dao.BackupDao
 import com.fabianmarin.finanzas.data.local.dao.BudgetDao
 import com.fabianmarin.finanzas.data.local.dao.CategoryDao
+import com.fabianmarin.finanzas.data.local.dao.DebtDao
 import com.fabianmarin.finanzas.data.local.dao.RecurringTransactionDao
 import com.fabianmarin.finanzas.data.local.dao.SavingsGoalDao
 import com.fabianmarin.finanzas.data.local.dao.ScheduledPaymentDao
@@ -19,6 +20,8 @@ import com.fabianmarin.finanzas.data.local.dao.WorkDao
 import com.fabianmarin.finanzas.data.local.entity.AccountEntity
 import com.fabianmarin.finanzas.data.local.entity.BudgetEntity
 import com.fabianmarin.finanzas.data.local.entity.CategoryEntity
+import com.fabianmarin.finanzas.data.local.entity.DebtEntity
+import com.fabianmarin.finanzas.data.local.entity.DebtPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.GoalContributionEntity
 import com.fabianmarin.finanzas.data.local.entity.RecurringTransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.SavingsGoalEntity
@@ -29,6 +32,9 @@ import com.fabianmarin.finanzas.data.local.entity.TransferEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkDayEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkProfileEntity
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 @Database(
     entities = [
@@ -45,6 +51,8 @@ import com.fabianmarin.finanzas.data.local.entity.WorkProfileEntity
         WorkProfileEntity::class,
         WorkDayEntity::class,
         WorkPaymentEntity::class,
+        DebtEntity::class,
+        DebtPaymentEntity::class,
     ],
     version = FinanzasDatabase.VERSION,
     exportSchema = true,
@@ -59,10 +67,11 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun recurringTransactionDao(): RecurringTransactionDao
     abstract fun savingsGoalDao(): SavingsGoalDao
     abstract fun workDao(): WorkDao
+    abstract fun debtDao(): DebtDao
     abstract fun backupDao(): BackupDao
 
     companion object {
-        const val VERSION = 8
+        const val VERSION = 10
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -268,6 +277,72 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v8 -> v9: valor propio de cada día (medio día, horas extra), día de pago, plan automático y avisos.
+         * `work_payments` gana una llave foránea al plan creado con el pago, así que se recrea copiando los datos.
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `pay_day` INTEGER DEFAULT 6")
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `auto_plan` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `reminders` INTEGER NOT NULL DEFAULT 1")
+                // Quien ya usaba "Mi trabajo" lleva la cuenta desde el lunes de esta semana.
+                db.execSQL("ALTER TABLE `work_profile` ADD COLUMN `start_epoch_day` INTEGER")
+                val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay()
+                db.execSQL("UPDATE `work_profile` SET `start_epoch_day` = $monday")
+                db.execSQL("ALTER TABLE `work_days` ADD COLUMN `amount_cents` INTEGER")
+                db.execSQL("ALTER TABLE `work_days` ADD COLUMN `note` TEXT")
+
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `work_payments_new` (" +
+                        "`week_start_epoch_day` INTEGER NOT NULL, " +
+                        "`transaction_id` INTEGER NOT NULL, " +
+                        "`plan_id` INTEGER, " +
+                        "PRIMARY KEY(`week_start_epoch_day`), " +
+                        "FOREIGN KEY(`transaction_id`) REFERENCES `transactions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                        "FOREIGN KEY(`plan_id`) REFERENCES `spending_plans`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+                )
+                db.execSQL(
+                    "INSERT INTO `work_payments_new` (`week_start_epoch_day`, `transaction_id`) " +
+                        "SELECT `week_start_epoch_day`, `transaction_id` FROM `work_payments`",
+                )
+                db.execSQL("DROP TABLE `work_payments`")
+                db.execSQL("ALTER TABLE `work_payments_new` RENAME TO `work_payments`")
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_work_payments_transaction_id` ON `work_payments` (`transaction_id`)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_work_payments_plan_id` ON `work_payments` (`plan_id`)")
+            }
+        }
+
+        /** v9 -> v10: plata que me deben y que debo, con sus abonos. */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debts` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`person` TEXT NOT NULL, " +
+                        "`direction` TEXT NOT NULL, " +
+                        "`amount_cents` INTEGER NOT NULL, " +
+                        "`epoch_day` INTEGER NOT NULL, " +
+                        "`due_epoch_day` INTEGER, " +
+                        "`note` TEXT NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debt_payments` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`debt_id` INTEGER NOT NULL, " +
+                        "`amount_cents` INTEGER NOT NULL, " +
+                        "`epoch_day` INTEGER NOT NULL, " +
+                        "`note` TEXT NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`debt_id`) REFERENCES `debts`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_debt_id` ON `debt_payments` (`debt_id`)")
+            }
+        }
+
         /** Todas las migraciones en orden, para la app y para las pruebas. */
         val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(
             MIGRATION_1_2,
@@ -277,6 +352,8 @@ abstract class FinanzasDatabase : RoomDatabase() {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
+            MIGRATION_8_9,
+            MIGRATION_9_10,
         )
 
         fun build(context: Context): FinanzasDatabase =

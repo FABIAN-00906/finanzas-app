@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Button
@@ -51,6 +53,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fabianmarin.finanzas.domain.work.WorkOutlook
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
+import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.enterAnimation
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -64,11 +67,12 @@ import java.time.LocalDate
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
+fun WorkScreen(onBack: () -> Unit, onOpenYear: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val options by viewModel.setupOptions.collectAsStateWithLifecycle()
     var showSetup by rememberSaveable { mutableStateOf(false) }
     var showPayment by rememberSaveable { mutableStateOf(false) }
+    var adjustingDate by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Scaffold(
         topBar = {
@@ -79,6 +83,7 @@ fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
                 },
                 actions = {
                     if (state.isConfigured) {
+                        IconButton(onClick = onOpenYear) { Icon(Icons.Filled.Insights, contentDescription = "Resumen del año") }
                         IconButton(onClick = { showSetup = true }) { Icon(Icons.Filled.Tune, contentDescription = "Configurar mi trabajo") }
                     }
                 },
@@ -113,10 +118,14 @@ fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
             }
             item {
                 Column(Modifier.enterAnimation(1), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    WeekDaysRow(week.period.days, onToggle = viewModel::toggleDay)
+                    WeekDaysRow(
+                        days = week.period.days,
+                        onToggle = viewModel::toggleDay,
+                        onAdjust = { day -> adjustingDate = day.date.toEpochDay() },
+                    )
                     DaysLegend()
                     Text(
-                        "Toca un día para marcar si trabajaste o no.",
+                        "Toca un día para marcar si trabajaste o no. Mantenlo presionado para medio día, horas extra o un bono.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -168,6 +177,7 @@ fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
             if (state.upcomingHolidays.isNotEmpty()) {
                 item { UpcomingHolidaysCard(state.upcomingHolidays, today = state.today, modifier = Modifier.enterAnimation(6)) }
             }
+            item { YearEntryCard(year = state.today.year, onOpen = onOpenYear, modifier = Modifier.enterAnimation(7)) }
         }
     }
 
@@ -176,8 +186,28 @@ fun WorkScreen(onBack: () -> Unit, viewModel: WorkViewModel = hiltViewModel()) {
             initial = state.profile,
             options = options,
             onDismiss = { showSetup = false },
-            onSave = { rate, days, categoryId, accountId ->
-                viewModel.saveProfile(rate, days, categoryId, accountId).also { saved -> if (saved) showSetup = false }
+            onSave = { rate, profile ->
+                viewModel.saveProfile(rate, profile).also { saved -> if (saved) showSetup = false }
+            },
+        )
+    }
+
+    val adjusting = state.week?.period?.days?.firstOrNull { it.date.toEpochDay() == adjustingDate }
+    val rate = state.profile?.settings?.dailyRateCents
+    if (adjusting != null && rate != null) {
+        val close = { adjustingDate = null }
+        DayAdjustSheet(
+            day = adjusting,
+            dailyRateCents = rate,
+            onDismiss = close,
+            onSave = { amount, note -> viewModel.adjustDay(adjusting, amount, note).also { saved -> if (saved) close() } },
+            onNotWorked = {
+                viewModel.answerDay(adjusting, worked = false)
+                close()
+            },
+            onReset = {
+                viewModel.resetDay(adjusting)
+                close()
             },
         )
     }
@@ -311,3 +341,29 @@ private fun HeroPill(label: String, cents: Long, modifier: Modifier = Modifier) 
 }
 
 internal fun daysText(count: Int): String = if (count == 1) "1 día" else "$count días"
+
+/** Acceso al resumen del año desde el final de la pantalla. */
+@Composable
+private fun YearEntryCard(year: Int, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
+            .bouncyClickable(onClick = onOpen)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Insights, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Resumen de $year", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                "Cuánto te has hecho mes a mes y tu mejor mes",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

@@ -9,6 +9,7 @@ import com.fabianmarin.finanzas.notifications.ReminderScheduler
 import com.fabianmarin.finanzas.notifications.RendiNotifications
 import com.fabianmarin.finanzas.widget.WidgetSummaryLoader
 import com.fabianmarin.finanzas.widget.WidgetUpdater
+import com.fabianmarin.finanzas.widget.WorkWidgetLoader
 import dagger.hilt.android.HiltAndroidApp
 import java.time.LocalDate
 import javax.inject.Inject
@@ -27,6 +28,8 @@ class FinanzasApp : Application() {
 
     @Inject lateinit var widgetSummaryLoader: WidgetSummaryLoader
 
+    @Inject lateinit var workWidgetLoader: WorkWidgetLoader
+
     @Inject @ApplicationScope
     lateinit var applicationScope: CoroutineScope
 
@@ -37,7 +40,7 @@ class FinanzasApp : Application() {
             accountRepository.ensureDefault()
             recurringTransactionRepository.applyDue(LocalDate.now())
         }
-        WidgetUpdater.start(this, widgetSummaryLoader, applicationScope)
+        WidgetUpdater.start(this, widgetSummaryLoader, workWidgetLoader, applicationScope)
         RendiNotifications.createChannels(this)
         ReminderScheduler.schedule(this)
     }

@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.5.0] - 2026-12-18
+
+### Añadido
+- **Días distintos** en Mi trabajo: mantén presionado un día para marcar medio día, día y medio, doble o un valor propio con nota (horas extra, bono).
+- **Avisos de Mi trabajo** a las 6 p. m.: "¿Trabajaste hoy?" el sábado y "¿Ya te pagaron?" el día de pago, con botones que responden sin abrir la app. Día de pago configurable.
+- **Plan de la semana automático**: al registrar el pago se crea el plan "Plata de la semana" para que rinda hasta el próximo pago (se puede apagar).
+- **Plata que me deben y que debo**: deudas con fecha límite, abonos, saldar con un toque, historial y Deshacer.
+- **Resumen del año** de Mi trabajo: lo que te hiciste mes a mes en una gráfica, el mejor mes, el promedio y lo que te pagaron.
+- **Widget de Mi trabajo**: lo de la semana y "¿Trabajaste hoy?" con botones en la pantalla de inicio.
+- **Copia automática en Google**: cada noche Rendi guarda tus datos y Android los sube con la copia de seguridad del celular. Se puede copiar ya o volver a esa copia desde Copia de seguridad.
+
+### Cambiado
+- Mi trabajo lleva la cuenta desde la semana en que se configura: los meses de antes no se cuentan como trabajados.
+- Base de datos versión 10 (valor y nota por día, día de pago, plan ligado al pago, inicio de la cuenta, `debts` y `debt_payments`) con migraciones que conservan tus datos.
+
 ## [1.4.0] - 2026-12-18
 
 ### Añadido

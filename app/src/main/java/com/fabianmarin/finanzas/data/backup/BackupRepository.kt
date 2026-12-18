@@ -27,6 +27,8 @@ class BackupRepository(private val database: FinanzasDatabase, private val clock
             workProfile = dao.workProfile(),
             workDays = dao.workDays(),
             workPayments = dao.workPayments(),
+            debts = dao.debts(),
+            debtPayments = dao.debtPayments(),
         )
         BackupJson.encodeToString(Backup.serializer(), backup)
     }
@@ -55,6 +57,8 @@ class BackupRepository(private val database: FinanzasDatabase, private val clock
     private suspend fun replaceAll(backup: Backup) {
         database.withTransaction {
             // Primero las tablas hijas y luego las padres, por las llaves foráneas.
+            dao.clearDebtPayments()
+            dao.clearDebts()
             dao.clearWorkPayments()
             dao.clearWorkDays()
             dao.clearWorkProfile()
@@ -82,6 +86,8 @@ class BackupRepository(private val database: FinanzasDatabase, private val clock
             backup.workProfile?.let { dao.insertWorkProfile(it) }
             dao.insertWorkDays(backup.workDays)
             dao.insertWorkPayments(backup.workPayments)
+            dao.insertDebts(backup.debts)
+            dao.insertDebtPayments(backup.debtPayments)
         }
     }
 

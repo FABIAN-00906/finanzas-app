@@ -22,6 +22,7 @@ import com.fabianmarin.finanzas.ui.backup.BackupScreen
 import com.fabianmarin.finanzas.ui.budgets.BudgetHomeSummary
 import com.fabianmarin.finanzas.ui.budgets.BudgetsScreen
 import com.fabianmarin.finanzas.ui.categories.CategoriesScreen
+import com.fabianmarin.finanzas.ui.debts.DebtsScreen
 import com.fabianmarin.finanzas.ui.editor.TransactionEditorScreen
 import com.fabianmarin.finanzas.ui.goals.GoalsScreen
 import com.fabianmarin.finanzas.ui.home.HomeScreen
@@ -36,6 +37,7 @@ import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 import com.fabianmarin.finanzas.ui.work.WorkHomeCard
 import com.fabianmarin.finanzas.ui.work.WorkScreen
+import com.fabianmarin.finanzas.ui.work.WorkYearScreen
 
 @Composable
 fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -90,8 +92,14 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         composable(Routes.BACKUP) {
             BackupScreen(onBack = { navController.popBackStack() })
         }
-        composable(Routes.WORK) {
-            WorkScreen(onBack = { navController.popBackStack() })
+        composable(Routes.WORK, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_WORK })) {
+            WorkScreen(onBack = { navController.popBackStack() }, onOpenYear = { navController.navigate(Routes.WORK_YEAR) })
+        }
+        composable(Routes.WORK_YEAR) {
+            WorkYearScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.DEBTS) {
+            DebtsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.GOALS) {
             GoalsScreen(onBack = { navController.popBackStack() })
@@ -146,6 +154,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
 private val SettingsShortcut.route: String
     get() = when (this) {
         SettingsShortcut.WORK -> Routes.WORK
+        SettingsShortcut.DEBTS -> Routes.DEBTS
         SettingsShortcut.ACCOUNTS -> Routes.ACCOUNTS
         SettingsShortcut.GOALS -> Routes.GOALS
         SettingsShortcut.RECURRING -> Routes.RECURRING
