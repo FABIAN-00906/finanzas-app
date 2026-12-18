@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.DebtRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.accounts.Account
+import com.fabianmarin.finanzas.domain.debts.DebtDirection
+import com.fabianmarin.finanzas.domain.debts.SplitExpense
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.ui.navigation.Routes
@@ -36,13 +39,25 @@ data class TransactionEditorUiState(
     val accountId: Long? = null,
     val date: LocalDate = LocalDate.now(),
     val note: String = "",
+    /** Si el gasto se dividió con otras personas; solo al crear un gasto. */
+    val split: SplitDraft? = null,
     val amountError: String? = null,
     val categoryError: String? = null,
     val isSaving: Boolean = false,
     val finished: Boolean = false,
 ) {
     val parsedAmountCents: Long? get() = MoneyFormatter.parseToCents(amountText)
+
+    /** Se puede dividir un gasto nuevo, no uno que ya existe ni un ingreso. */
+    val canSplit: Boolean get() = !isEditing && type == TransactionType.EXPENSE
+
+    /** Lo que deben los demás con lo escrito hasta ahora. */
+    val othersShareCents: Long?
+        get() = split?.let { draft -> parsedAmountCents?.takeIf { it > 0 }?.let { SplitExpense.othersShare(it, draft.people) } }
 }
+
+/** Con quién y entre cuántos se dividió el gasto. */
+data class SplitDraft(val person: String = "", val people: Int = SplitExpense.MIN_PEOPLE, val error: String? = null)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -51,6 +66,7 @@ class TransactionEditorViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     categoryRepository: CategoryRepository,
     private val accountRepository: AccountRepository,
+    private val debtRepository: DebtRepository,
     private val undoManager: UndoManager,
 ) : ViewModel() {
 
@@ -121,13 +137,27 @@ class TransactionEditorViewModel @Inject constructor(
 
     fun setNote(note: String) = _uiState.update { it.copy(note = note.take(80)) }
 
+    fun setSplitEnabled(enabled: Boolean) = _uiState.update { it.copy(split = if (enabled) SplitDraft() else null) }
+
+    fun setSplitPerson(person: String) = _uiState.update { state ->
+        state.copy(split = state.split?.copy(person = person.take(40), error = null))
+    }
+
+    fun setSplitPeople(people: Int) = _uiState.update { state ->
+        state.copy(split = state.split?.copy(people = people.coerceIn(SplitExpense.MIN_PEOPLE, SplitExpense.MAX_PEOPLE)))
+    }
+
     fun save() {
         val state = _uiState.value
         val amount = state.parsedAmountCents
         val amountError = if (amount == null) "Ingresa un monto válido" else null
         val categoryError = if (state.categoryId == null) "Selecciona una categoría" else null
-        if (amountError != null || categoryError != null || amount == null || state.categoryId == null) {
-            _uiState.update { it.copy(amountError = amountError, categoryError = categoryError) }
+        val split = state.split?.takeIf { state.canSplit }
+        val splitError = if (split != null && split.person.isBlank()) "¿Con quién lo dividiste?" else null
+        if (amountError != null || categoryError != null || splitError != null || amount == null || state.categoryId == null) {
+            _uiState.update {
+                it.copy(amountError = amountError, categoryError = categoryError, split = it.split?.copy(error = splitError))
+            }
             return
         }
         _uiState.update { it.copy(isSaving = true) }
@@ -141,7 +171,26 @@ class TransactionEditorViewModel @Inject constructor(
                 date = state.date,
                 accountId = state.accountId ?: accountRepository.defaultAccountId(),
             )
+            if (split != null) registerSplit(split, amount, state)
             _uiState.update { it.copy(isSaving = false, finished = true) }
+        }
+    }
+
+    /** Lo que pusieron los demás queda en Deudas como plata que me deben. */
+    private suspend fun registerSplit(split: SplitDraft, amount: Long, state: TransactionEditorUiState) {
+        val owed = SplitExpense.othersShare(amount, split.people)
+        val description = state.note.ifBlank { categories.value.firstOrNull { it.id == state.categoryId }?.name ?: "Gasto" }
+        val debtId = debtRepository.save(
+            id = null,
+            person = split.person,
+            direction = DebtDirection.OWED_TO_ME,
+            amountCents = owed,
+            date = state.date,
+            dueDate = null,
+            note = SplitExpense.debtNote(description, split.people),
+        )
+        undoManager.offer("🤝 ${split.person.trim()} te debe ${MoneyFormatter.format(owed)}: quedó en Deudas") {
+            debtRepository.delete(debtId)
         }
     }
 
