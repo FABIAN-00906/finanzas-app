@@ -3,6 +3,8 @@ package com.fabianmarin.finanzas.data.backup
 import com.fabianmarin.finanzas.data.local.entity.AccountEntity
 import com.fabianmarin.finanzas.data.local.entity.BudgetEntity
 import com.fabianmarin.finanzas.data.local.entity.CategoryEntity
+import com.fabianmarin.finanzas.data.local.entity.DebtEntity
+import com.fabianmarin.finanzas.data.local.entity.DebtPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.GoalContributionEntity
 import com.fabianmarin.finanzas.data.local.entity.RecurringTransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.SavingsGoalEntity
@@ -37,6 +39,8 @@ data class Backup(
     val workProfile: WorkProfileEntity? = null,
     val workDays: List<WorkDayEntity> = emptyList(),
     val workPayments: List<WorkPaymentEntity> = emptyList(),
+    val debts: List<DebtEntity> = emptyList(),
+    val debtPayments: List<DebtPaymentEntity> = emptyList(),
 ) {
     /** True si cada registro apunta a categorías, cuentas, metas y movimientos que vienen en la misma copia. */
     fun hasConsistentReferences(): Boolean {
@@ -45,6 +49,7 @@ data class Backup(
         val goalIds = savingsGoals.mapTo(HashSet()) { it.id }
         val transactionIds = transactions.mapTo(HashSet()) { it.id }
         val planIds = spendingPlans.mapTo(HashSet()) { it.id }
+        val debtIds = debts.mapTo(HashSet()) { it.id }
         val profileIsValid = workProfile?.let { profile ->
             (profile.categoryId == null || profile.categoryId in categoryIds) &&
                 (profile.accountId == null || profile.accountId in accountIds)
@@ -56,6 +61,7 @@ data class Backup(
             recurringTransactions.all { it.categoryId in categoryIds && it.accountId in accountIds } &&
             goalContributions.all { it.goalId in goalIds } &&
             workPayments.all { it.transactionId in transactionIds && (it.planId == null || it.planId in planIds) } &&
+            debtPayments.all { it.debtId in debtIds } &&
             profileIsValid
     }
 

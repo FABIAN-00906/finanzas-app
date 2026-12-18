@@ -140,6 +140,22 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrarDesdeLaVersion9AgregaLasDeudas() {
+        helper.createDatabase(DB_NAME, 9).close()
+        helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).use { db ->
+            db.execSQL(
+                "INSERT INTO debts (id, person, direction, amount_cents, epoch_day, due_epoch_day, note, created_at) " +
+                    "VALUES (1, 'Andrés', 'OWED_TO_ME', 10000000, 20000, NULL, '', 0)",
+            )
+            db.execSQL("INSERT INTO debt_payments (debt_id, amount_cents, epoch_day, note, created_at) VALUES (1, 5000000, 20001, '', 0)")
+            db.query("SELECT COUNT(*) FROM debt_payments").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

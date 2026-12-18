@@ -10,6 +10,7 @@ import com.fabianmarin.finanzas.data.local.dao.AccountDao
 import com.fabianmarin.finanzas.data.local.dao.BackupDao
 import com.fabianmarin.finanzas.data.local.dao.BudgetDao
 import com.fabianmarin.finanzas.data.local.dao.CategoryDao
+import com.fabianmarin.finanzas.data.local.dao.DebtDao
 import com.fabianmarin.finanzas.data.local.dao.RecurringTransactionDao
 import com.fabianmarin.finanzas.data.local.dao.SavingsGoalDao
 import com.fabianmarin.finanzas.data.local.dao.ScheduledPaymentDao
@@ -19,6 +20,8 @@ import com.fabianmarin.finanzas.data.local.dao.WorkDao
 import com.fabianmarin.finanzas.data.local.entity.AccountEntity
 import com.fabianmarin.finanzas.data.local.entity.BudgetEntity
 import com.fabianmarin.finanzas.data.local.entity.CategoryEntity
+import com.fabianmarin.finanzas.data.local.entity.DebtEntity
+import com.fabianmarin.finanzas.data.local.entity.DebtPaymentEntity
 import com.fabianmarin.finanzas.data.local.entity.GoalContributionEntity
 import com.fabianmarin.finanzas.data.local.entity.RecurringTransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.SavingsGoalEntity
@@ -48,6 +51,8 @@ import java.time.temporal.TemporalAdjusters
         WorkProfileEntity::class,
         WorkDayEntity::class,
         WorkPaymentEntity::class,
+        DebtEntity::class,
+        DebtPaymentEntity::class,
     ],
     version = FinanzasDatabase.VERSION,
     exportSchema = true,
@@ -62,10 +67,11 @@ abstract class FinanzasDatabase : RoomDatabase() {
     abstract fun recurringTransactionDao(): RecurringTransactionDao
     abstract fun savingsGoalDao(): SavingsGoalDao
     abstract fun workDao(): WorkDao
+    abstract fun debtDao(): DebtDao
     abstract fun backupDao(): BackupDao
 
     companion object {
-        const val VERSION = 9
+        const val VERSION = 10
         private const val DATABASE_NAME = "finanzas.db"
 
         /** v1 -> v2: agrega la tabla de planes "que rinda la plata". */
@@ -309,6 +315,34 @@ abstract class FinanzasDatabase : RoomDatabase() {
             }
         }
 
+        /** v9 -> v10: plata que me deben y que debo, con sus abonos. */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debts` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`person` TEXT NOT NULL, " +
+                        "`direction` TEXT NOT NULL, " +
+                        "`amount_cents` INTEGER NOT NULL, " +
+                        "`epoch_day` INTEGER NOT NULL, " +
+                        "`due_epoch_day` INTEGER, " +
+                        "`note` TEXT NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debt_payments` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`debt_id` INTEGER NOT NULL, " +
+                        "`amount_cents` INTEGER NOT NULL, " +
+                        "`epoch_day` INTEGER NOT NULL, " +
+                        "`note` TEXT NOT NULL, " +
+                        "`created_at` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`debt_id`) REFERENCES `debts`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_debt_id` ON `debt_payments` (`debt_id`)")
+            }
+        }
+
         /** Todas las migraciones en orden, para la app y para las pruebas. */
         val ALL_MIGRATIONS: Array<Migration> get() = arrayOf(
             MIGRATION_1_2,
@@ -319,6 +353,7 @@ abstract class FinanzasDatabase : RoomDatabase() {
             MIGRATION_6_7,
             MIGRATION_7_8,
             MIGRATION_8_9,
+            MIGRATION_9_10,
         )
 
         fun build(context: Context): FinanzasDatabase =

@@ -8,9 +8,11 @@ import com.fabianmarin.finanzas.data.backup.RestoreResult
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.DebtRepository
 import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.data.repository.WorkRepository
+import com.fabianmarin.finanzas.domain.debts.DebtDirection
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.work.DayMark
 import com.fabianmarin.finanzas.domain.work.WorkProfile
@@ -36,6 +38,7 @@ class BackupRepositoryTest {
     private lateinit var accounts: AccountRepository
     private lateinit var goals: SavingsGoalRepository
     private lateinit var work: WorkRepository
+    private lateinit var debts: DebtRepository
     private val today = LocalDate.of(2026, 12, 17)
 
     @Before
@@ -49,6 +52,7 @@ class BackupRepositoryTest {
         accounts = AccountRepository(database.accountDao())
         goals = SavingsGoalRepository(database.savingsGoalDao())
         work = WorkRepository(database, accounts, Clock.systemDefaultZone())
+        debts = DebtRepository(database)
         CategoryRepository(database.categoryDao()).ensureDefaults()
         accounts.ensureDefault()
     }
@@ -66,6 +70,8 @@ class BackupRepositoryTest {
         work.saveProfile(WorkProfile(WorkSettings(80_000_00), accountId = account, autoPlan = true))
         work.setMark(today.plusDays(2), DayMark(true, 40_000_00, "Medio día"))
         work.registerPayment(today.minusDays(3), 400_000_00, today)
+        val debtId = debts.save(null, "Andrés", DebtDirection.OWED_TO_ME, 100_000_00, today, null, "")
+        debts.addPayment(debtId, 30_000_00, today)
         val json = backup.exportJson()
 
         // Cambios después de la copia que la restauración debe borrar.
@@ -73,11 +79,13 @@ class BackupRepositoryTest {
         goals.delete(goals.observeGoals().first().single().id)
         work.removePayment(today.minusDays(3))
         work.setMark(today.plusDays(2), null)
+        debts.delete(debtId)
 
         assertEquals(RestoreResult.Restored(transactions = 2), backup.restoreJson(json))
         assertEquals(json, backup.exportJson())
         assertEquals(100_000_00L, goals.observeTotalSaved().first())
         assertEquals(listOf(400_000_00L), work.observePayments(today.minusDays(7), today).first().map { it.amountCents })
+        assertEquals(70_000_00L, debts.observeDebts().first().single().remainingCents)
     }
 
     @Test
