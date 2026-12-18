@@ -78,7 +78,15 @@ data class FinanceColors(
     val heroGradient: List<Color>,
     /** Variantes del mismo tono de marca para tarjetas destacadas (plan, recap). Siempre llevan texto blanco. */
     val brandGradients: List<List<Color>>,
+    /** Brillo que recorre las tarjetas principales. */
+    val glow: Color,
+    /** Color propio de cada sección de la barra inferior. */
+    val sections: SectionAccents,
 )
+
+/** Acento vivo de cada sección: se usa en la barra inferior y en los brillos de su pantalla. */
+@Immutable
+data class SectionAccents(val home: Color, val history: Color, val payments: Color, val budgets: Color, val analysis: Color)
 
 private val LightFinanceColors = FinanceColors(
     income = IncomeLight,
@@ -91,6 +99,8 @@ private val LightFinanceColors = FinanceColors(
         listOf(Indigo60, Indigo40),
         listOf(Indigo30, Indigo10),
     ),
+    glow = Violet50,
+    sections = SectionAccents(home = Indigo50, history = Sky50, payments = Violet50, budgets = Emerald40, analysis = Amber50),
 )
 
 private val DarkFinanceColors = FinanceColors(
@@ -104,6 +114,8 @@ private val DarkFinanceColors = FinanceColors(
         listOf(Indigo50, Indigo30),
         listOf(Indigo20, Slate10),
     ),
+    glow = Violet80,
+    sections = SectionAccents(home = Indigo80, history = Sky80, payments = Violet80, budgets = Emerald80, analysis = Amber80),
 )
 
 val LocalFinanceColors = staticCompositionLocalOf { LightFinanceColors }
@@ -151,6 +163,14 @@ private fun FinanceColors.animated(): FinanceColors = copy(
     warning = warning.animated("warning"),
     heroGradient = heroGradient.mapIndexed { i, c -> c.animated("hero$i") },
     brandGradients = brandGradients.mapIndexed { i, gradient -> gradient.mapIndexed { j, c -> c.animated("brand$i$j") } },
+    glow = glow.animated("glow"),
+    sections = SectionAccents(
+        home = sections.home.animated("home"),
+        history = sections.history.animated("history"),
+        payments = sections.payments.animated("payments"),
+        budgets = sections.budgets.animated("budgets"),
+        analysis = sections.analysis.animated("analysis"),
+    ),
 )
 
 @Composable
