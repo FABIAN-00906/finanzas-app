@@ -37,6 +37,7 @@ object Routes {
     const val RECURRING = "recurring"
     const val GOALS = "goals"
     const val WORK = "work"
+    const val WORK_YEAR = "work/year"
     const val DEBTS = "debts"
     const val BACKUP = "backup"
     const val STATISTICS = "statistics"
