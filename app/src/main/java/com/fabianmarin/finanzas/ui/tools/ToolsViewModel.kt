@@ -12,9 +12,12 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.payments.PaymentScheduleCalculator
 import com.fabianmarin.finanzas.domain.plan.PlanCalculator
 import com.fabianmarin.finanzas.domain.plan.PlanProgress
+import com.fabianmarin.finanzas.domain.streak.AntStreak
+import com.fabianmarin.finanzas.domain.streak.AntStreakCalculator
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -23,10 +26,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /** Lo que necesitan las herramientas del inicio para responder al momento. */
-data class ToolsUiState(val availableCents: Long = 0, val upcomingPaymentsCents: Long = 0, val plan: PlanProgress? = null)
+data class ToolsUiState(
+    val availableCents: Long = 0,
+    val upcomingPaymentsCents: Long = 0,
+    val plan: PlanProgress? = null,
+    val streak: AntStreak = AntStreak(currentDays = 0, bestDays = 0, brokenToday = false),
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -50,15 +59,21 @@ class ToolsViewModel @Inject constructor(
         }
     }
 
+    private val streak: Flow<AntStreak> = transactionRepository
+        .observeRange(YearMonth.from(today.minusDays(AntStreak.WINDOW_DAYS - 1)), YearMonth.from(today))
+        .map { transactions -> AntStreakCalculator.compute(transactions, today) }
+
     val uiState: StateFlow<ToolsUiState> = combine(
         accountRepository.observeTotalBalance(),
         paymentRepository.observePending(),
         activePlan,
-    ) { balance, payments, plan ->
+        streak,
+    ) { balance, payments, plan, streak ->
         ToolsUiState(
             availableCents = balance,
             upcomingPaymentsCents = PaymentScheduleCalculator.compute(payments, balance, today).totalDueCents,
             plan = plan,
+            streak = streak,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ToolsUiState())
 
