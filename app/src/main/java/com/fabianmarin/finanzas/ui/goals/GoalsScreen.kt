@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.Dp
@@ -56,6 +55,7 @@ import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.EmptyState
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.enterAnimation
+import com.fabianmarin.finanzas.ui.components.heroBackground
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import kotlinx.coroutines.launch
@@ -165,7 +165,7 @@ private fun SavedSummaryCard(savedCents: Long, targetCents: Long, goalCount: Int
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.heroGradient))
+            .heroBackground()
             .padding(20.dp),
     ) {
         Text("Llevas ahorrado", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))

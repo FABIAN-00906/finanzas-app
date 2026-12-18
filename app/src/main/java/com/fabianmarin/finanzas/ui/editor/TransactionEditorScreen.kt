@@ -64,6 +64,7 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
@@ -106,7 +107,7 @@ fun TransactionEditorScreen(onClose: () -> Unit, viewModel: TransactionEditorVie
                 Button(
                     onClick = viewModel::save,
                     enabled = !state.isSaving,
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp).pressFeedback(),
                     shape = MaterialTheme.shapes.medium,
                 ) {
                     Text(if (state.isEditing) "Guardar cambios" else "Guardar movimiento")
@@ -178,6 +179,16 @@ fun TransactionEditorScreen(onClose: () -> Unit, viewModel: TransactionEditorVie
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
             )
+            if (state.canSplit) {
+                Spacer(Modifier.height(12.dp))
+                SplitSection(
+                    split = state.split,
+                    othersShareCents = state.othersShareCents,
+                    onEnabledChange = viewModel::setSplitEnabled,
+                    onPersonChange = viewModel::setSplitPerson,
+                    onPeopleChange = viewModel::setSplitPeople,
+                )
+            }
             Spacer(Modifier.height(24.dp))
         }
     }

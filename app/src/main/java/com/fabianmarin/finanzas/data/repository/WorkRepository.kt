@@ -1,6 +1,7 @@
 package com.fabianmarin.finanzas.data.repository
 
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
+import com.fabianmarin.finanzas.data.local.entity.GoalContributionEntity
 import com.fabianmarin.finanzas.data.local.entity.SpendingPlanEntity
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkDayEntity
@@ -57,13 +58,14 @@ class WorkRepository @Inject constructor(
     /** Pagos de las semanas que empiezan entre [from] y [to]. */
     fun observePayments(from: LocalDate, to: LocalDate): Flow<List<WorkPayment>> =
         dao.observePayments(from.toEpochDay(), to.toEpochDay()).map { rows ->
-            rows.map { WorkPayment(it.weekStart, it.transactionId, it.amountCents, it.paidOn, it.planId) }
+            rows.map { WorkPayment(it.weekStart, it.transactionId, it.amountCents, it.paidOn, it.planId, it.savedCents ?: 0) }
         }
 
     /**
      * Registra el pago de la semana como un ingreso y devuelve cómo deshacerlo,
      * o null si esa semana ya estaba pagada. Si la configuración lo pide, crea además
-     * un plan "que rinda" con esa plata desde [paidOn] hasta el día antes del siguiente pago.
+     * un plan "que rinda" con esa plata desde [paidOn] hasta el día antes del siguiente pago,
+     * y aparta el porcentaje elegido para la meta de ahorro (el plan queda con lo que sobra).
      */
     suspend fun registerPayment(weekStart: LocalDate, amountCents: Long, paidOn: LocalDate): UndoAction? {
         require(amountCents > 0) { "El pago debe ser mayor que cero" }
@@ -80,27 +82,34 @@ class WorkRepository @Inject constructor(
             note = noteFor(weekStart),
             epochDay = paidOn.toEpochDay(),
         )
+        val domainProfile = profile?.toDomain()
+        val goalId = domainProfile?.savingsGoalId?.takeIf { dao.goalExists(it) }
+        val savedCents = if (goalId != null) domainProfile.savingsFor(amountCents) else 0
+        val saving = goalId?.takeIf { savedCents > 0 }?.let {
+            GoalContributionEntity(goalId = it, amountCents = savedCents, epochDay = paidOn.toEpochDay(), note = noteFor(weekStart))
+        }
         val plan = if (profile?.autoPlan == true) {
             SpendingPlanEntity(
                 name = PLAN_NAME,
-                amountCents = amountCents,
+                amountCents = amountCents - savedCents,
                 startEpochDay = paidOn.toEpochDay(),
                 endEpochDay = paidOn.plusDays(PLAN_DAYS - 1).toEpochDay(),
             )
         } else {
             null
         }
-        val payment = dao.registerPayment(weekStart.toEpochDay(), income, plan)
+        val payment = dao.registerPayment(weekStart.toEpochDay(), income, plan, saving)
         return UndoAction { dao.deletePayment(payment) }
     }
 
-    /** Quita el pago de la semana: borra el ingreso que lo registró y el plan que se creó con él. */
+    /** Quita el pago de la semana: borra el ingreso que lo registró y el plan y el ahorro que se crearon con él. */
     suspend fun removePayment(weekStart: LocalDate): UndoAction? {
         val payment = dao.getPayment(weekStart.toEpochDay()) ?: return null
         val income = transactionDao.getById(payment.transactionId) ?: return null
         val plan = payment.planId?.let { dao.getPlan(it) }
+        val saving = payment.contributionId?.let { dao.getContribution(it) }
         dao.deletePayment(payment)
-        return UndoAction { dao.restorePayment(payment, income, plan) }
+        return UndoAction { dao.restorePayment(payment, income, plan, saving) }
     }
 
     companion object {

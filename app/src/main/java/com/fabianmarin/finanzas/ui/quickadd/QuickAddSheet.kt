@@ -26,10 +26,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -55,6 +57,8 @@ import com.fabianmarin.finanzas.ui.components.AccountChips
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.RendiBrandGradient
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
+import com.fabianmarin.finanzas.ui.components.glow
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 
@@ -84,6 +88,7 @@ fun QuickAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Modifier
                 .size(60.dp)
                 .bouncyClickable(onClick = onClick)
+                .glow(FinanzasTheme.colors.glow, CircleShape)
                 .clip(CircleShape)
                 .background(Brush.linearGradient(RendiBrandGradient)),
             contentAlignment = Alignment.Center,
@@ -105,6 +110,7 @@ fun QuickAddSheet(
     onCategorySelect: (Long) -> Unit,
     onAccountSelect: (Long) -> Unit,
     onNoteChange: (String) -> Unit,
+    onVoice: (String) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -113,6 +119,7 @@ fun QuickAddSheet(
         label = "accent",
     )
     val selectedId = state.categoryId ?: categories.firstOrNull()?.id
+    val listen = rememberVoiceInput(onVoice)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -133,6 +140,9 @@ fun QuickAddSheet(
                 Icon(Icons.Filled.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
                 Text("Registro rápido", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                IconButton(onClick = listen, modifier = Modifier.pressFeedback()) {
+                    Icon(Icons.Filled.Mic, contentDescription = "Registrar hablando", tint = MaterialTheme.colorScheme.primary)
+                }
                 FilterChip(
                     selected = state.type == TransactionType.EXPENSE,
                     onClick = { onTypeChange(TransactionType.EXPENSE) },
@@ -197,7 +207,7 @@ fun QuickAddSheet(
             NumericKeypad(onKey = onKey, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp))
             Button(
                 onClick = onSave,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(56.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(56.dp).pressFeedback(),
                 shape = MaterialTheme.shapes.large,
             ) {
                 Text("Guardar", style = MaterialTheme.typography.titleMedium)

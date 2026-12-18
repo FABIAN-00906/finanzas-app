@@ -8,16 +8,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,35 +40,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.fabianmarin.finanzas.domain.debts.Debt
 import com.fabianmarin.finanzas.domain.debts.DebtDirection
 import com.fabianmarin.finanzas.domain.debts.DebtPayment
+import com.fabianmarin.finanzas.domain.debts.DebtReminders
 import com.fabianmarin.finanzas.domain.debts.DebtStatus
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.MoneyField
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
+import com.fabianmarin.finanzas.util.whatsAppIntent
 import java.time.LocalDate
-
-@Composable
-private fun MoneyField(value: String, onValueChange: (String) -> Unit, label: String, errorText: String?) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { text -> onValueChange(text.filter { it.isDigit() || it == ',' || it == '.' }.take(15)) },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
-        prefix = { Text("$ ") },
-        isError = errorText != null,
-        supportingText = { Text(errorText ?: MoneyFormatter.parseToCents(value)?.let(MoneyFormatter::format).orEmpty()) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        shape = MaterialTheme.shapes.large,
-    )
-}
 
 /** Crear o editar una deuda. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -162,13 +153,13 @@ internal fun DebtSheet(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 initial?.let { debt ->
-                    OutlinedButton(onClick = { onDelete(debt) }, modifier = Modifier.weight(1f).height(52.dp)) {
+                    OutlinedButton(onClick = { onDelete(debt) }, modifier = Modifier.weight(1f).height(52.dp).pressFeedback()) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)
                     }
                 }
                 Button(
                     onClick = { if (!onSave(person, direction, amount, dueDate, note)) error = true },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                 ) { Text("Guardar") }
             }
         }
@@ -240,11 +231,25 @@ internal fun DebtDetailSheet(
                     },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = onSettle, modifier = Modifier.weight(1f).height(52.dp)) { Text("Saldar todo") }
+                    OutlinedButton(onClick = onSettle, modifier = Modifier.weight(1f).height(52.dp).pressFeedback()) { Text("Saldar todo") }
                     Button(
                         onClick = { onPay(amount) { result -> if (result == PaymentResult.SAVED) amount = "" else error = result } },
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                     ) { Text("Abonar") }
+                }
+                if (debt.direction == DebtDirection.OWED_TO_ME) {
+                    val context = LocalContext.current
+                    FilledTonalButton(
+                        onClick = {
+                            val message = DebtReminders.collectMessage(debt, LocalDate.now(), MoneyFormatter::format)
+                            context.startActivity(whatsAppIntent(message))
+                        },
+                        modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Cobrar por WhatsApp")
+                    }
                 }
             }
             if (payments.isNotEmpty()) {

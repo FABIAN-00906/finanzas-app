@@ -65,6 +65,7 @@ import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.EmptyState
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -289,7 +290,7 @@ private fun RecurringSheet(
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 initial?.let { item ->
-                    OutlinedButton(onClick = { onDelete(item) }, modifier = Modifier.weight(1f).height(52.dp)) {
+                    OutlinedButton(onClick = { onDelete(item) }, modifier = Modifier.weight(1f).height(52.dp).pressFeedback()) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -297,7 +298,7 @@ private fun RecurringSheet(
                     onClick = {
                         if (!onSave(name, amount, type, selectedCategory, accountId, recurrence, startDate)) error = true
                     },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                 ) { Text("Guardar") }
             }
         }

@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,6 +50,8 @@ import com.fabianmarin.finanzas.domain.accounts.Transfer
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.SectionHeader
 import com.fabianmarin.finanzas.ui.components.enterAnimation
+import com.fabianmarin.finanzas.ui.components.heroBackground
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
@@ -158,7 +159,7 @@ private fun TotalCard(totalCents: Long, accountCount: Int, canTransfer: Boolean,
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.heroGradient))
+            .heroBackground()
             .padding(20.dp),
     ) {
         Text("Plata total", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f))
@@ -175,7 +176,7 @@ private fun TotalCard(totalCents: Long, accountCount: Int, canTransfer: Boolean,
         )
         if (canTransfer) {
             Spacer(Modifier.height(14.dp))
-            FilledTonalButton(onClick = onTransfer) {
+            FilledTonalButton(onClick = onTransfer, modifier = Modifier.pressFeedback()) {
                 Icon(Icons.Filled.SwapHoriz, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Transferir entre cuentas")

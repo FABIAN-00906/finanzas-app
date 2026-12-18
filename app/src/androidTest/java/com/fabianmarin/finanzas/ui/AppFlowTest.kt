@@ -7,8 +7,10 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
@@ -125,6 +128,34 @@ class AppFlowTest {
         // El resumen del año muestra los meses.
         composeRule.onNodeWithContentDescription("Resumen del año").performClick()
         waitForText("Mes a mes")
+    }
+
+    @Test
+    fun meAlcanzaRespondeAntesDeComprar() {
+        completeOnboarding()
+        // La herramienta queda más abajo en la lista del inicio: se desplaza la lista hasta ella.
+        composeRule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("¿Me alcanza?"))
+        composeRule.onNodeWithText("¿Me alcanza?").performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("¿Cuánto cuesta?")).performTextInput("50000")
+
+        // Sin plata en las cuentas no alcanza y dice cuánto falta.
+        waitForText("No te alcanza: te faltan", substring = true)
+    }
+
+    @Test
+    fun unGastoAMediasQuedaComoDeuda() {
+        completeOnboarding()
+        composeRule.onNodeWithText("Historial").performClick()
+        composeRule.onNodeWithContentDescription("Nuevo movimiento").performClick()
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("30000")
+        composeRule.onNodeWithText("Alimentación").performScrollTo().performClick()
+
+        composeRule.onNode(isToggleable()).performScrollTo().performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("¿Con quién?")).performScrollTo().performTextInput("Ana")
+        waitForText("Te deben $ 15.000", substring = true)
+        composeRule.onNodeWithText("Guardar movimiento").clickBehindKeyboard()
+
+        waitForText("Ana te debe $ 15.000", substring = true)
     }
 
     private companion object {

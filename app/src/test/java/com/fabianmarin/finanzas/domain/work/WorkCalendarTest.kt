@@ -217,4 +217,12 @@ class WorkCalendarTest {
         assertEquals(normalWeek, WorkCalendar.weekPaidOn(LocalDate.of(2026, 12, 21)))
         assertEquals(holidayWeek, WorkCalendar.weekPaidOn(LocalDate.of(2026, 12, 17)))
     }
+
+    @Test
+    fun `lo que se aparta del pago se redondea y necesita una meta`() {
+        assertEquals(0L, WorkProfile(settings, savingsPercent = 10).savingsFor(400_000_00))
+        assertEquals(40_000_00L, WorkProfile(settings, savingsGoalId = 1, savingsPercent = 10).savingsFor(400_000_00))
+        // 15% de $ 333.333 = $ 49.999,95 -> $ 50.000
+        assertEquals(50_000_00L, WorkProfile(settings, savingsGoalId = 1, savingsPercent = 15).savingsFor(333_333_00))
+    }
 }

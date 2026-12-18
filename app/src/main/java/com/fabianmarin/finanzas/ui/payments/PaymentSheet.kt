@@ -41,6 +41,7 @@ import com.fabianmarin.finanzas.domain.payments.Recurrence
 import com.fabianmarin.finanzas.domain.payments.ScheduledPayment
 import com.fabianmarin.finanzas.ui.components.CategoryIcons
 import com.fabianmarin.finanzas.ui.components.LocalDatePickerDialog
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.components.rememberFullSheetState
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.friendlyName
@@ -159,7 +160,7 @@ fun PaymentSheet(
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 initial.id?.let { id ->
-                    OutlinedButton(onClick = { onDelete(id) }, modifier = Modifier.weight(1f).height(52.dp)) {
+                    OutlinedButton(onClick = { onDelete(id) }, modifier = Modifier.weight(1f).height(52.dp).pressFeedback()) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -170,7 +171,7 @@ fun PaymentSheet(
                             error = "Ingresa un valor válido"
                         }
                     },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.weight(1f).height(52.dp).pressFeedback(),
                 ) { Text("Guardar") }
             }
         }

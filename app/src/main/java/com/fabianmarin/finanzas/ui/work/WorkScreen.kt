@@ -44,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,7 +54,8 @@ import com.fabianmarin.finanzas.domain.work.WorkOutlook
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.enterAnimation
-import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
+import com.fabianmarin.finanzas.ui.components.heroBackground
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.weekRangeLabel
 import java.time.DayOfWeek
@@ -229,7 +229,7 @@ private fun SetupIntroCard(onSetup: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.heroGradient))
+            .heroBackground()
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -243,6 +243,7 @@ private fun SetupIntroCard(onSetup: () -> Unit, modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(4.dp))
         Button(
+            modifier = Modifier.pressFeedback(),
             onClick = onSetup,
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary),
         ) { Text("Configurar mi trabajo") }
@@ -267,7 +268,7 @@ private fun WeekHeroCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.heroGradient))
+            .heroBackground()
             .padding(horizontal = 8.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

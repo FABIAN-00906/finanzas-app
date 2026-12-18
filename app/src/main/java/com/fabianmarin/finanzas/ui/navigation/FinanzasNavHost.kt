@@ -34,6 +34,7 @@ import com.fabianmarin.finanzas.ui.recap.RecapScreen
 import com.fabianmarin.finanzas.ui.recurring.RecurringScreen
 import com.fabianmarin.finanzas.ui.settings.SettingsShortcut
 import com.fabianmarin.finanzas.ui.statistics.StatisticsScreen
+import com.fabianmarin.finanzas.ui.tools.ToolsSection
 import com.fabianmarin.finanzas.ui.transactions.TransactionsScreen
 import com.fabianmarin.finanzas.ui.work.WorkHomeCard
 import com.fabianmarin.finanzas.ui.work.WorkScreen
@@ -56,10 +57,10 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         navController = navController,
         startDestination = Routes.HOME,
         modifier = modifier,
-        enterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
-        exitTransition = { fadeOut(tween(200)) },
-        popEnterTransition = { fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f) },
-        popExitTransition = { fadeOut(tween(200)) },
+        enterTransition = Transitions.enter,
+        exitTransition = Transitions.exit,
+        popEnterTransition = Transitions.popEnter,
+        popExitTransition = Transitions.popExit,
     ) {
         composable(Routes.HOME, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_HOME })) {
             HomeScreen(
@@ -70,6 +71,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
                 workCard = { WorkHomeCard(onOpenWork = { navController.navigate(Routes.WORK) }) },
                 accountsStrip = { AccountsStrip(onOpenAccounts = { navController.navigate(Routes.ACCOUNTS) }) },
                 planSection = { PlanSection() },
+                tools = { ToolsSection() },
                 recapEntry = { RecapEntry(onOpenRecap = { period -> navController.navigate(Routes.recap(period.name)) }) },
                 upcomingPayments = { UpcomingPaymentsCard(onOpenPayments = { openTab(Routes.PAYMENTS) }) },
                 budgetSummary = { BudgetHomeSummary(onOpenBudgets = { openTab(Routes.BUDGETS) }) },
@@ -84,7 +86,14 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         composable(Routes.PAYMENTS, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_PAYMENTS })) {
             PaymentsScreen()
         }
-        composable(Routes.BUDGETS) { BudgetsScreen() }
+        composable(
+            Routes.BUDGETS,
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern = RendiNotifications.DEEP_LINK_BUDGETS
+                },
+            ),
+        ) { BudgetsScreen() }
         composable(Routes.STATISTICS) { StatisticsScreen() }
         composable(Routes.ACCOUNTS) {
             AccountsScreen(onBack = { navController.popBackStack() })
@@ -98,7 +107,7 @@ fun FinanzasNavHost(navController: NavHostController, modifier: Modifier = Modif
         composable(Routes.WORK_YEAR) {
             WorkYearScreen(onBack = { navController.popBackStack() })
         }
-        composable(Routes.DEBTS) {
+        composable(Routes.DEBTS, deepLinks = listOf(navDeepLink { uriPattern = RendiNotifications.DEEP_LINK_DEBTS })) {
             DebtsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.GOALS) {

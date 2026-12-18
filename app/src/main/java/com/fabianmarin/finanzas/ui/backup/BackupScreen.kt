@@ -47,14 +47,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
+import com.fabianmarin.finanzas.ui.components.heroBackground
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.util.SpanishLocale
 import com.fabianmarin.finanzas.util.friendlyName
 import java.time.Instant
@@ -190,7 +190,7 @@ private fun AutoBackupCard(lastSavedMillis: Long?, enabled: Boolean, onSaveNow: 
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(FinanzasTheme.colors.heroGradient))
+            .heroBackground()
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -231,6 +231,7 @@ private fun AutoBackupCard(lastSavedMillis: Long?, enabled: Boolean, onSaveNow: 
                 TextButton(onClick = onRestore, enabled = enabled) { Text("Restaurar", color = Color.White) }
             }
             Button(
+                modifier = Modifier.pressFeedback(),
                 onClick = onSaveNow,
                 enabled = enabled,
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary),
@@ -268,7 +269,11 @@ private fun BackupAction(icon: ImageVector, title: String, description: String, 
                 Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        FilledTonalButton(onClick = onClick, enabled = enabled, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
+        FilledTonalButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.align(Alignment.End).padding(top = 8.dp).pressFeedback(),
+        ) {
             Text(action)
         }
     }

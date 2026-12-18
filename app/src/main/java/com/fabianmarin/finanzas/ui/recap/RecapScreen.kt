@@ -54,6 +54,8 @@ import com.fabianmarin.finanzas.domain.recap.RecapReport
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
 import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.components.enterAnimation
+import com.fabianmarin.finanzas.ui.components.heroBackground
+import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.theme.DarkSystemBarsWhileVisible
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.ui.theme.Slate100
@@ -77,7 +79,7 @@ fun RecapScreen(onClose: () -> Unit, viewModel: RecapViewModel = hiltViewModel()
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(FinanzasTheme.colors.heroGradient)),
+            .heroBackground(),
     ) {
         val current = report
         if (current == null) {
@@ -370,7 +372,7 @@ private fun FinalReportCard(report: RecapReport, onClose: () -> Unit) = CardColu
     Button(
         onClick = onClose,
         colors = ButtonDefaults.buttonColors(containerColor = OnCard, contentColor = Slate100),
-        modifier = Modifier.enterAnimation(report.advice.size + 2),
+        modifier = Modifier.enterAnimation(report.advice.size + 2).pressFeedback(),
     ) {
         Text("¡Listo!", fontWeight = FontWeight.Bold)
     }
