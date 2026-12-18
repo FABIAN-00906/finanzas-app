@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Rendi</string>
     <string name="widget_description">Cuánto puedes gastar hoy y un botón para registrar un gasto.</string>
+    <string name="work_widget_description">Lo que llevas esta semana en Mi trabajo y si trabajaste hoy.</string>
+    <string name="work_widget_label">Mi trabajo</string>
 </resources>

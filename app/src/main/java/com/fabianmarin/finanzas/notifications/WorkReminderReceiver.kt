@@ -4,8 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
+import androidx.glance.appwidget.updateAll
 import com.fabianmarin.finanzas.di.AppEntryPoint
 import com.fabianmarin.finanzas.domain.work.DayMark
+import com.fabianmarin.finanzas.widget.WorkWidget
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -32,6 +34,8 @@ class WorkReminderReceiver : BroadcastReceiver() {
                     )
                 }
                 NotificationManagerCompat.from(context).cancel(notificationId)
+                // El widget de Mi trabajo muestra lo mismo: se redibuja aunque la app esté cerrada.
+                WorkWidget().updateAll(context)
             } finally {
                 pending.finish()
             }
