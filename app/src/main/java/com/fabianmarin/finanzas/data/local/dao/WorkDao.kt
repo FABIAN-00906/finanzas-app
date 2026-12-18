@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import com.fabianmarin.finanzas.data.local.entity.GoalContributionEntity
 import com.fabianmarin.finanzas.data.local.entity.SpendingPlanEntity
 import com.fabianmarin.finanzas.data.local.entity.TransactionEntity
 import com.fabianmarin.finanzas.data.local.entity.WorkDayEntity
@@ -35,9 +36,11 @@ interface WorkDao {
 
     @Query(
         """
-        SELECT p.week_start_epoch_day, p.transaction_id, p.plan_id, t.amount_cents, t.epoch_day
+        SELECT p.week_start_epoch_day, p.transaction_id, p.plan_id, p.contribution_id, t.amount_cents, t.epoch_day,
+            c.amount_cents AS saved_cents
         FROM work_payments p
         INNER JOIN transactions t ON t.id = p.transaction_id
+        LEFT JOIN goal_contributions c ON c.id = p.contribution_id
         WHERE p.week_start_epoch_day BETWEEN :startEpochDay AND :endEpochDay
         ORDER BY p.week_start_epoch_day
         """,
@@ -82,29 +85,58 @@ interface WorkDao {
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteTransaction(id: Long)
 
+    @Insert
+    suspend fun insertContribution(contribution: GoalContributionEntity): Long
+
+    @Upsert
+    suspend fun upsertContribution(contribution: GoalContributionEntity)
+
+    @Query("SELECT * FROM goal_contributions WHERE id = :id")
+    suspend fun getContribution(id: Long): GoalContributionEntity?
+
+    @Query("DELETE FROM goal_contributions WHERE id = :id")
+    suspend fun deleteContribution(id: Long)
+
+    /** La meta existe todavía (si se borró, el pago no aparta nada). */
+    @Query("SELECT EXISTS(SELECT 1 FROM savings_goals WHERE id = :id)")
+    suspend fun goalExists(id: Long): Boolean
+
     /** Registra el ingreso (y el plan, si se pide) y los liga a la semana, todo o nada. */
     @Transaction
-    suspend fun registerPayment(weekStartEpochDay: Long, income: TransactionEntity, plan: SpendingPlanEntity?): WorkPaymentEntity {
+    suspend fun registerPayment(
+        weekStartEpochDay: Long,
+        income: TransactionEntity,
+        plan: SpendingPlanEntity?,
+        saving: GoalContributionEntity?,
+    ): WorkPaymentEntity {
         val payment = WorkPaymentEntity(
             weekStartEpochDay = weekStartEpochDay,
             transactionId = insertTransaction(income),
             planId = plan?.let { insertPlan(it) },
+            contributionId = saving?.let { insertContribution(it) },
         )
         insertPayment(payment)
         return payment
     }
 
-    /** Borra el ingreso del pago (el pago se va en cascada) y el plan que se creó con él. */
+    /** Borra el ingreso del pago (el pago se va en cascada), el plan y el abono a la meta que se crearon con él. */
     @Transaction
     suspend fun deletePayment(payment: WorkPaymentEntity) {
         deleteTransaction(payment.transactionId)
         payment.planId?.let { deletePlan(it) }
+        payment.contributionId?.let { deleteContribution(it) }
     }
 
     /** Vuelve a poner un pago borrado tal cual estaba: plan, ingreso y la semana pagada. */
     @Transaction
-    suspend fun restorePayment(payment: WorkPaymentEntity, income: TransactionEntity, plan: SpendingPlanEntity?) {
+    suspend fun restorePayment(
+        payment: WorkPaymentEntity,
+        income: TransactionEntity,
+        plan: SpendingPlanEntity?,
+        saving: GoalContributionEntity?,
+    ) {
         plan?.let { upsertPlan(it) }
+        saving?.let { upsertContribution(it) }
         upsertTransaction(income)
         insertPayment(payment)
     }

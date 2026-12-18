@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.fabianmarin.finanzas.data.local.FinanzasDatabase
 import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
+import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.data.repository.WorkRepository
@@ -166,5 +167,43 @@ class WorkRepositoryTest {
         undo!!.undo()
         assertEquals(listOf(320_000_00L), paymentAmounts())
         assertEquals(320_000_00L, plans.observeActive(payday).first()?.amountCents)
+    }
+
+    @Test
+    fun conAhorroAutomaticoUnaParteDelPagoVaALaMeta() = runTest {
+        val goals = SavingsGoalRepository(database.savingsGoalDao())
+        goals.save(null, "Moto", "bike", 0xFF6366F1, 5_000_000_00, null)
+        val goal = goals.observeGoals().first().single()
+        work.saveProfile(WorkProfile(WorkSettings(80_000_00), savingsGoalId = goal.id, savingsPercent = 10))
+
+        val undo = work.registerPayment(weekStart, 400_000_00, payday)
+
+        assertEquals(40_000_00L, goals.observeGoals().first().single().savedCents)
+        assertEquals(360_000_00L, plans.observeActive(payday).first()?.amountCents)
+        assertEquals(40_000_00L, work.observePayments(weekStart, weekStart).first().single().savedCents)
+
+        undo!!.undo()
+        assertEquals(0L, goals.observeGoals().first().single().savedCents)
+
+        // Quitar el pago también quita lo apartado, y deshacer lo devuelve.
+        work.registerPayment(weekStart, 400_000_00, payday)
+        val undoRemove = work.removePayment(weekStart)
+        assertEquals(0L, goals.observeGoals().first().single().savedCents)
+        undoRemove!!.undo()
+        assertEquals(40_000_00L, goals.observeGoals().first().single().savedCents)
+    }
+
+    @Test
+    fun siLaMetaSeBorroElPagoNoApartaNada() = runTest {
+        val goals = SavingsGoalRepository(database.savingsGoalDao())
+        goals.save(null, "Viaje", "flight", 0xFF6366F1, 1_000_000_00, null)
+        val goal = goals.observeGoals().first().single()
+        work.saveProfile(WorkProfile(WorkSettings(80_000_00), savingsGoalId = goal.id, savingsPercent = 20))
+        goals.delete(goal.id)
+
+        work.registerPayment(weekStart, 400_000_00, payday)
+
+        assertEquals(400_000_00L, plans.observeActive(payday).first()?.amountCents)
+        assertEquals(0L, work.observePayments(weekStart, weekStart).first().single().savedCents)
     }
 }

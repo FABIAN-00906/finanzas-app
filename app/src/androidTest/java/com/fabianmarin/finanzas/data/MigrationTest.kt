@@ -156,6 +156,24 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrarDesdeLaVersion10AgregaElAhorroAutomatico() {
+        helper.createDatabase(DB_NAME, 10).apply {
+            execSQL(
+                "INSERT INTO work_profile (id, daily_rate_cents, usual_days, pay_day, auto_plan, reminders) VALUES (1, 8000000, 31, 6, 1, 1)",
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).use { db ->
+            // El perfil existente queda sin ahorro automático.
+            db.query("SELECT savings_goal_id, savings_percent FROM work_profile").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(true, cursor.isNull(0))
+                assertEquals(0, cursor.getInt(1))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

@@ -135,7 +135,8 @@ internal fun WeekPaymentCard(
                 Column(Modifier.weight(1f)) {
                     Text("Semana pagada", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(
-                        "${MoneyFormatter.format(payment.amountCents)} · ${payment.paidOn.friendlyName()}. Ya está en tus ingresos.",
+                        "${MoneyFormatter.format(payment.amountCents)} · ${payment.paidOn.friendlyName()}. Ya está en tus ingresos." +
+                            if (payment.savedCents > 0) " Apartaste ${MoneyFormatter.format(payment.savedCents)} para tu meta 🐷" else "",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

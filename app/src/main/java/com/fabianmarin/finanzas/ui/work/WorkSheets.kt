@@ -1,5 +1,6 @@
 package com.fabianmarin.finanzas.ui.work
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,11 +24,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import com.fabianmarin.finanzas.domain.work.DayPreset
 import com.fabianmarin.finanzas.domain.work.WorkDay
 import com.fabianmarin.finanzas.domain.work.WorkProfile
@@ -49,6 +53,7 @@ import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.weekRangeLabel
 import java.time.DayOfWeek
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /** Campo de dinero con el valor formateado debajo. */
 @Composable
@@ -85,6 +90,8 @@ internal fun WorkSetupSheet(
     var payDay by remember { mutableStateOf(if (initial == null) DayOfWeek.SATURDAY else initial.payDay) }
     var autoPlan by remember { mutableStateOf(initial?.autoPlan ?: true) }
     var reminders by remember { mutableStateOf(initial?.reminders ?: true) }
+    var savingsGoalId by remember { mutableStateOf(initial?.savingsGoalId?.takeIf { id -> options.goals.any { it.id == id } }) }
+    var savingsPercent by remember { mutableIntStateOf(initial?.savingsPercent?.takeIf { it > 0 } ?: DEFAULT_SAVINGS_PERCENT) }
     var error by remember { mutableStateOf(false) }
     val selectedCategory = categoryId?.takeIf { id -> options.incomeCategories.any { it.id == id } }
         ?: options.incomeCategories.firstOrNull { it.name == "Salario" }?.id
@@ -159,6 +166,15 @@ internal fun WorkSetupSheet(
                 checked = reminders,
                 onCheckedChange = { reminders = it },
             )
+            if (options.goals.isNotEmpty()) {
+                SavingsSection(
+                    goals = options.goals,
+                    selectedGoalId = savingsGoalId,
+                    percent = savingsPercent,
+                    onGoalChange = { savingsGoalId = it },
+                    onPercentChange = { savingsPercent = it },
+                )
+            }
             if (options.incomeCategories.isNotEmpty()) {
                 Text("¿Con qué categoría guardo el pago?", style = MaterialTheme.typography.titleSmall)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -185,12 +201,62 @@ internal fun WorkSetupSheet(
                         payDay = payDay,
                         autoPlan = autoPlan,
                         reminders = reminders,
+                        savingsGoalId = savingsGoalId,
+                        savingsPercent = if (savingsGoalId == null) 0 else savingsPercent,
                     )
                     if (!onSave(rate, profile)) error = true
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp).pressFeedback(),
                 shape = MaterialTheme.shapes.large,
             ) { Text("Guardar") }
+        }
+    }
+}
+
+private const val DEFAULT_SAVINGS_PERCENT = 10
+private const val SAVINGS_STEP = 5
+
+/** Ahorro automático: con cada pago se aparta un porcentaje para la meta elegida. */
+@Composable
+private fun SavingsSection(
+    goals: List<SavingsGoal>,
+    selectedGoalId: Long?,
+    percent: Int,
+    onGoalChange: (Long?) -> Unit,
+    onPercentChange: (Int) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Ahorro automático", style = MaterialTheme.typography.titleSmall)
+        Text(
+            "Cada vez que te paguen aparto una parte para tu meta. El plan de la semana queda con lo que sobra.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(key = "none") {
+                FilterChip(selected = selectedGoalId == null, onClick = { onGoalChange(null) }, label = { Text("No apartar") })
+            }
+            items(goals, key = { it.id }) { goal ->
+                FilterChip(
+                    selected = goal.id == selectedGoalId,
+                    onClick = { onGoalChange(goal.id) },
+                    label = { Text(goal.name) },
+                )
+            }
+        }
+        AnimatedVisibility(visible = selectedGoalId != null) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Apartar", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("$percent%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
+                Slider(
+                    value = percent.toFloat(),
+                    onValueChange = { onPercentChange(((it / SAVINGS_STEP).roundToInt() * SAVINGS_STEP).coerceAtLeast(SAVINGS_STEP)) },
+                    valueRange = SAVINGS_STEP.toFloat()..WorkProfile.MAX_SAVINGS_PERCENT.toFloat(),
+                    steps = WorkProfile.MAX_SAVINGS_PERCENT / SAVINGS_STEP - 2,
+                )
+            }
         }
     }
 }

@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.CategoryRepository
 import com.fabianmarin.finanzas.data.repository.RecurringTransactionRepository
+import com.fabianmarin.finanzas.data.repository.SavingsGoalRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.data.repository.WorkRepository
 import com.fabianmarin.finanzas.domain.accounts.Account
+import com.fabianmarin.finanzas.domain.goals.SavingsGoal
 import com.fabianmarin.finanzas.domain.model.Category
 import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.work.ColombianHolidays
@@ -68,7 +70,11 @@ data class WorkUiState(
 }
 
 /** Datos para el formulario de configuración. */
-data class WorkSetupOptions(val incomeCategories: List<Category> = emptyList(), val accounts: List<Account> = emptyList())
+data class WorkSetupOptions(
+    val incomeCategories: List<Category> = emptyList(),
+    val accounts: List<Account> = emptyList(),
+    val goals: List<SavingsGoal> = emptyList(),
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -79,6 +85,7 @@ class WorkViewModel @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     categoryRepository: CategoryRepository,
     accountRepository: AccountRepository,
+    savingsGoalRepository: SavingsGoalRepository,
     private val undoManager: UndoManager,
     private val clock: Clock,
 ) : ViewModel() {
@@ -92,6 +99,7 @@ class WorkViewModel @Inject constructor(
     val setupOptions: StateFlow<WorkSetupOptions> = combine(
         categoryRepository.observeByType(TransactionType.INCOME),
         accountRepository.observeAccounts().map { accounts -> accounts.filter { !it.archived } },
+        savingsGoalRepository.observeGoals(),
         ::WorkSetupOptions,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkSetupOptions())
 
@@ -192,8 +200,14 @@ class WorkViewModel @Inject constructor(
         val weekStart = uiState.value.weekStart
         viewModelScope.launch {
             workRepository.registerPayment(weekStart, amount, LocalDate.now(clock))?.let { undo ->
-                val plan = if (uiState.value.profile?.autoPlan == true) " y plan de la semana listo" else ""
-                undoManager.offer("💸 Pago de ${MoneyFormatter.format(amount)} registrado como ingreso$plan", undo)
+                val profile = uiState.value.profile
+                val saved = profile?.takeIf { it.savingsGoalId != null }?.savingsFor(amount) ?: 0
+                val extras = listOfNotNull(
+                    "${MoneyFormatter.format(saved)} a tu meta".takeIf { saved > 0 },
+                    "plan de la semana listo".takeIf { profile?.autoPlan == true },
+                )
+                val tail = if (extras.isEmpty()) "" else ": " + extras.joinToString(" y ")
+                undoManager.offer("💸 Pago de ${MoneyFormatter.format(amount)} registrado$tail", undo)
             }
         }
         return true
