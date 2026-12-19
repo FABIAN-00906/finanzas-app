@@ -5,9 +5,9 @@ import com.fabianmarin.finanzas.data.backup.AutoBackup
 import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
 import com.fabianmarin.finanzas.data.repository.AccountRepository
 import com.fabianmarin.finanzas.data.repository.DebtRepository
+import com.fabianmarin.finanzas.data.repository.PlanProgressRepository
 import com.fabianmarin.finanzas.data.repository.RecurringTransactionRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
-import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.data.repository.WorkRepository
 import com.fabianmarin.finanzas.notifications.BudgetAlertChecker
@@ -30,7 +30,7 @@ interface AppEntryPoint {
     fun transactionRepository(): TransactionRepository
     fun accountRepository(): AccountRepository
     fun scheduledPaymentRepository(): ScheduledPaymentRepository
-    fun spendingPlanRepository(): SpendingPlanRepository
+    fun planProgressRepository(): PlanProgressRepository
     fun recurringTransactionRepository(): RecurringTransactionRepository
     fun widgetSummaryLoader(): WidgetSummaryLoader
     fun workWidgetLoader(): WorkWidgetLoader

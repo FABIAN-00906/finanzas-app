@@ -191,16 +191,24 @@ private fun ActivePlanCard(progress: PlanProgress, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(14.dp))
         PlanBar(
-            "Plata usada",
+            if (progress.committedCents > 0) "Día a día" else "Plata usada",
             money,
-            "${MoneyFormatter.formatCompact(progress.spentCents)} de ${MoneyFormatter.formatCompact(progress.plan.amountCents)}",
+            "${MoneyFormatter.formatCompact(progress.spentCents)} de ${MoneyFormatter.formatCompact(progress.budgetCents)}",
         )
+        if (progress.reservedCents > 0) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "🔒 ${MoneyFormatter.format(progress.reservedCents)} apartados para los pagos que vienen",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.92f),
+            )
+        }
         Spacer(Modifier.height(8.dp))
         PlanBar("Tiempo", time, "Día ${progress.elapsedDays} de ${progress.totalDays}")
         Spacer(Modifier.height(12.dp))
         Text(
             text = when {
-                progress.status == PlanStatus.OVER -> "Gastaste todo el plan. Ajusta el monto o crea uno nuevo."
+                progress.status == PlanStatus.OVER -> "Ya usaste la plata del día a día. Ajusta el monto o crea un plan nuevo."
 
                 progress.runOutDate != null ->
                     "A este ritmo la plata te alcanza hasta el ${progress.runOutDate.friendlyName().replaceFirstChar { it.lowercase() }}."
