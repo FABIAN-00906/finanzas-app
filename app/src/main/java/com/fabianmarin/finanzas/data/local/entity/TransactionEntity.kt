@@ -38,4 +38,6 @@ data class TransactionEntity(
     /** Fecha del movimiento expresada en días desde 1970-01-01 (LocalDate.toEpochDay). */
     @ColumnInfo(name = "epoch_day") val epochDay: Long,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    /** true si el gasto salió de un pago agendado o de un gasto fijo: ya tenía la plata apartada. */
+    @ColumnInfo(defaultValue = "0") val planned: Boolean = false,
 )

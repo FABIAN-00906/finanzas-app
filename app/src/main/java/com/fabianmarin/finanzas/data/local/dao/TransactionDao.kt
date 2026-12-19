@@ -58,6 +58,14 @@ interface TransactionDao {
     )
     fun observeSum(type: TransactionType, startEpochDay: Long, endEpochDay: Long): Flow<Long>
 
+    @Query(
+        """
+        SELECT COALESCE(SUM(amount_cents), 0) FROM transactions
+        WHERE type = :type AND planned = :planned AND epoch_day BETWEEN :startEpochDay AND :endEpochDay
+        """,
+    )
+    fun observeSum(type: TransactionType, startEpochDay: Long, endEpochDay: Long, planned: Boolean): Flow<Long>
+
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: Long): TransactionEntity?
 

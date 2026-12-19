@@ -35,9 +35,16 @@ class TransactionRepository @Inject constructor(private val dao: TransactionDao)
     fun observeSum(type: TransactionType, from: LocalDate, to: LocalDate): Flow<Long> =
         dao.observeSum(type, from.toEpochDay(), to.toEpochDay())
 
+    /** Como [observeSum], pero solo los movimientos de pagos agendados y gastos fijos ([planned]) o solo los demás. */
+    fun observeSum(type: TransactionType, from: LocalDate, to: LocalDate, planned: Boolean): Flow<Long> =
+        dao.observeSum(type, from.toEpochDay(), to.toEpochDay(), planned)
+
     suspend fun getById(id: Long): TransactionEntity? = dao.getById(id)
 
-    /** Crea o actualiza un movimiento y devuelve su id. */
+    /**
+     * Crea o actualiza un movimiento y devuelve su id. [planned] marca los gastos que salen de un pago
+     * agendado o de un gasto fijo; al editar un movimiento se conserva lo que ya tenía.
+     */
     suspend fun save(
         id: Long?,
         amountCents: Long,
@@ -46,6 +53,7 @@ class TransactionRepository @Inject constructor(private val dao: TransactionDao)
         note: String,
         date: LocalDate,
         accountId: Long,
+        planned: Boolean = false,
     ): Long {
         val existing = id?.let { dao.getById(it) }
         val rowId = dao.upsert(
@@ -58,6 +66,7 @@ class TransactionRepository @Inject constructor(private val dao: TransactionDao)
                 note = note.trim(),
                 epochDay = date.toEpochDay(),
                 createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+                planned = existing?.planned ?: planned,
             ),
         )
         // @Upsert devuelve -1 cuando actualiza, así que se usa el id que ya existía.

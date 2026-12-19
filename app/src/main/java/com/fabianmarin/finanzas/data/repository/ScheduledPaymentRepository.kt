@@ -57,6 +57,7 @@ class ScheduledPaymentRepository @Inject constructor(
                 note = payment.name,
                 date = today,
                 accountId = accountRepository.defaultAccountId(),
+                planned = true,
             )
         } else {
             null

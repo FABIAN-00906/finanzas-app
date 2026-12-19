@@ -174,6 +174,28 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrarDesdeLaVersion11DejaLosGastosComoDelDiaADia() {
+        helper.createDatabase(DB_NAME, 11).apply {
+            execSQL("INSERT INTO categories (id, name, icon_key, color, type) VALUES (1, 'Vivienda', 'home', 0, 'EXPENSE')")
+            execSQL(
+                "INSERT INTO accounts (id, name, icon_key, color, initial_balance_cents, archived, created_at) " +
+                    "VALUES (1, 'Principal', 'wallet', 0, 0, 0, 0)",
+            )
+            execSQL(
+                "INSERT INTO transactions (amount_cents, type, category_id, account_id, note, epoch_day, created_at) " +
+                    "VALUES (19000000, 'EXPENSE', 1, 1, 'Arriendo', 20000, 0)",
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(DB_NAME, FinanzasDatabase.VERSION, true, *FinanzasDatabase.ALL_MIGRATIONS).use { db ->
+            db.query("SELECT planned FROM transactions").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }
