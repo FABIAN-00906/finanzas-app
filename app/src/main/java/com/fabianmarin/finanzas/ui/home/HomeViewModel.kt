@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.preferences.UserPreferencesRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
+import com.fabianmarin.finanzas.data.repository.WeekBalanceRepository
 import com.fabianmarin.finanzas.domain.model.CategoryTotal
 import com.fabianmarin.finanzas.domain.model.ThemeMode
 import com.fabianmarin.finanzas.domain.model.Transaction
 import com.fabianmarin.finanzas.domain.model.TransactionType
+import com.fabianmarin.finanzas.domain.summary.WeekBalance
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +30,8 @@ data class HomeUiState(
     val expenseCents: Long = 0,
     val topExpenses: List<CategoryTotal> = emptyList(),
     val recent: List<Transaction> = emptyList(),
+    /** Cuentas de la semana en curso; null mientras carga. */
+    val week: WeekBalance? = null,
     val isLoading: Boolean = true,
     val userName: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -41,9 +46,13 @@ data class HomeUiState(
 class HomeViewModel @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val preferencesRepository: UserPreferencesRepository,
+    weekBalanceRepository: WeekBalanceRepository,
 ) : ViewModel() {
 
     private val month = MutableStateFlow(YearMonth.now())
+
+    // La semana es siempre la actual: no cambia al mover el mes.
+    private val week = weekBalanceRepository.observe(LocalDate.now())
 
     val uiState: StateFlow<HomeUiState> = month.flatMapLatest { selected ->
         combine(
@@ -51,13 +60,15 @@ class HomeViewModel @Inject constructor(
             transactionRepository.observeTotalsByCategory(TransactionType.EXPENSE, selected),
             transactionRepository.observeRecent(limit = 5),
             preferencesRepository.preferences,
-        ) { monthTransactions, expenseTotals, recent, preferences ->
+            week,
+        ) { monthTransactions, expenseTotals, recent, preferences, weekBalance ->
             HomeUiState(
                 month = selected,
                 incomeCents = monthTransactions.filter { it.type == TransactionType.INCOME }.sumOf { it.amountCents },
                 expenseCents = monthTransactions.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amountCents },
                 topExpenses = expenseTotals.take(4),
                 recent = recent,
+                week = weekBalance,
                 isLoading = false,
                 userName = preferences.userName.orEmpty(),
                 themeMode = preferences.themeMode,
