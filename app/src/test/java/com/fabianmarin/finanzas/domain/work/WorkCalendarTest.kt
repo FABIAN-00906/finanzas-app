@@ -252,4 +252,14 @@ class WorkCalendarTest {
         val paid = LocalDate.of(2026, 12, 18)
         assertEquals(PayCycle(paid, paid.plusDays(6)), WorkCalendar.payCycle(normalWeek, payDay = null, paidOn = paid))
     }
+
+    @Test
+    fun `la semana en curso arranca el ultimo dia de pago`() {
+        val saturday = LocalDate.of(2026, 12, 19)
+        // Sábado de pago: arranca hoy. Martes: arrancó el sábado anterior.
+        assertEquals(PayCycle(saturday, saturday.plusDays(6)), WorkCalendar.currentPayCycle(saturday, DayOfWeek.SATURDAY))
+        assertEquals(PayCycle(saturday, saturday.plusDays(6)), WorkCalendar.currentPayCycle(saturday.plusDays(3), DayOfWeek.SATURDAY))
+        // Sin día fijo de pago es la semana de lunes a domingo.
+        assertEquals(PayCycle(normalWeek, normalWeek.plusDays(6)), WorkCalendar.currentPayCycle(saturday, null))
+    }
 }

@@ -37,6 +37,18 @@ interface AccountDao {
     )
     fun observeTotalBalance(): Flow<Long>
 
+    /** Plata total que había al empezar el día [epochDay]: sin los movimientos de ese día en adelante. */
+    @Query(
+        """
+        SELECT COALESCE((SELECT SUM(initial_balance_cents) FROM accounts), 0)
+            + COALESCE((
+                SELECT SUM(CASE WHEN type = 'INCOME' THEN amount_cents ELSE -amount_cents END)
+                FROM transactions WHERE epoch_day < :epochDay
+            ), 0)
+        """,
+    )
+    fun observeTotalBalanceBefore(epochDay: Long): Flow<Long>
+
     @Query(
         """
         SELECT tr.id, tr.from_account_id, f.name AS from_name, tr.to_account_id, t.name AS to_name,
