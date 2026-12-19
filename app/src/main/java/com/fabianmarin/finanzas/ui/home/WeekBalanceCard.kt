@@ -130,4 +130,3 @@ private fun ReservedRow(item: ReservedExpense) {
 }
 
 private const val MAX_RESERVED = 4
-
