@@ -1,10 +1,10 @@
 package com.fabianmarin.finanzas.widget
 
 import com.fabianmarin.finanzas.data.repository.AccountRepository
+import com.fabianmarin.finanzas.data.repository.PlanProgressRepository
 import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.model.TransactionType
-import com.fabianmarin.finanzas.domain.plan.PlanCalculator
 import com.fabianmarin.finanzas.domain.widget.WidgetSummary
 import com.fabianmarin.finanzas.domain.widget.WidgetSummaryComposer
 import com.fabianmarin.finanzas.util.MoneyFormatter
@@ -19,16 +19,13 @@ import kotlinx.coroutines.flow.first
 @Singleton
 class WidgetSummaryLoader @Inject constructor(
     private val planRepository: SpendingPlanRepository,
+    private val planProgressRepository: PlanProgressRepository,
     private val transactionRepository: TransactionRepository,
     private val accountRepository: AccountRepository,
 ) {
     suspend fun load(today: LocalDate = LocalDate.now()): WidgetSummary {
-        val plan = planRepository.observeActive(today).first()
         val spentToday = transactionRepository.observeSum(TransactionType.EXPENSE, today, today).first()
-        val progress = plan?.let {
-            val spent = transactionRepository.observeSum(TransactionType.EXPENSE, it.startDate, today).first()
-            PlanCalculator.progress(it, spent, spentToday, today)
-        }
+        val progress = planProgressRepository.get(today)
         val balance = accountRepository.observeTotalBalance().first()
         return WidgetSummaryComposer.compose(progress, balance, spentToday, MoneyFormatter::format)
     }

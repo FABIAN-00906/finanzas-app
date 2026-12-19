@@ -42,6 +42,7 @@ import com.fabianmarin.finanzas.ui.components.bouncyClickable
 import com.fabianmarin.finanzas.ui.components.pressFeedback
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
+import com.fabianmarin.finanzas.util.dayRangeLabel
 import com.fabianmarin.finanzas.util.displayName
 import com.fabianmarin.finanzas.util.friendlyName
 import com.fabianmarin.finanzas.util.weekRangeLabel
@@ -157,16 +158,27 @@ internal fun WeekPaymentCard(
     }
 }
 
-/** Lo que se gana frente a lo que ya se gastó y lo que falta por pagar en el periodo. */
+/** Lo que se gana frente a lo que ya se gastó y lo que falta por pagar en el periodo (o en el ciclo del pago). */
 @Composable
 internal fun ExpensesCard(title: String, outlook: WorkOutlook, today: LocalDate, modifier: Modifier = Modifier) {
     val expenses = outlook.expenses
     WorkCard(modifier) {
         CardTitle(title)
+        outlook.cycle?.let { cycle ->
+            Text(
+                "Del ${dayRangeLabel(cycle.start, cycle.end)}: lo que vence antes del próximo pago sale de este.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         AmountLine("Lo que ganas", outlook.period.totalCents, color = FinanzasTheme.colors.income)
         AmountLine("Ya gastaste", -expenses.spentCents, color = FinanzasTheme.colors.expense)
         if (expenses.upcoming.isNotEmpty()) {
-            AmountLine("Por pagar", -expenses.upcomingCents, color = FinanzasTheme.colors.expense)
+            AmountLine(
+                if (outlook.cycle != null) "🔒 Apartar para pagos" else "Por pagar",
+                -expenses.upcomingCents,
+                color = FinanzasTheme.colors.expense,
+            )
             expenses.upcoming.take(MAX_UPCOMING).forEach { expense ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
                     CategoryAvatar(expense.category, size = 32.dp)

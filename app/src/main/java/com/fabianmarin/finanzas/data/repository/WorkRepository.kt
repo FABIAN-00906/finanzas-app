@@ -93,7 +93,7 @@ class WorkRepository @Inject constructor(
                 name = PLAN_NAME,
                 amountCents = amountCents - savedCents,
                 startEpochDay = paidOn.toEpochDay(),
-                endEpochDay = paidOn.plusDays(PLAN_DAYS - 1).toEpochDay(),
+                endEpochDay = WorkCalendar.payCycle(weekStart, domainProfile?.payDay, paidOn).end.toEpochDay(),
             )
         } else {
             null
@@ -118,8 +118,5 @@ class WorkRepository @Inject constructor(
 
         /** Nombre del plan que se crea con cada pago. */
         const val PLAN_NAME = "Plata de la semana"
-
-        /** El plan dura una semana: del día de pago al día antes del siguiente. */
-        private const val PLAN_DAYS = 7L
     }
 }

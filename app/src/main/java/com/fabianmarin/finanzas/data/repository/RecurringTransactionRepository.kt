@@ -72,6 +72,7 @@ class RecurringTransactionRepository @Inject constructor(private val database: F
                         accountId = rule.accountId,
                         note = rule.name,
                         epochDay = date.toEpochDay(),
+                        planned = rule.type == TransactionType.EXPENSE,
                     ),
                 )
             }

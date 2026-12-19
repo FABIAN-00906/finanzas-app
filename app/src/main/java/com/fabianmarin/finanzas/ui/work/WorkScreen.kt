@@ -161,7 +161,7 @@ fun WorkScreen(onBack: () -> Unit, onOpenYear: () -> Unit, viewModel: WorkViewMo
                 )
             }
             item {
-                ExpensesCard(title = "Gastos de esta semana", outlook = week, today = state.today, modifier = Modifier.enterAnimation(3))
+                ExpensesCard(title = "Lo que cubre este pago", outlook = week, today = state.today, modifier = Modifier.enterAnimation(3))
             }
             state.monthOutlook?.let { month ->
                 item {

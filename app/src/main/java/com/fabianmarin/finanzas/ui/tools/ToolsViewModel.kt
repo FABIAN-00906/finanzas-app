@@ -3,14 +3,12 @@ package com.fabianmarin.finanzas.ui.tools
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabianmarin.finanzas.data.repository.AccountRepository
+import com.fabianmarin.finanzas.data.repository.PlanProgressRepository
 import com.fabianmarin.finanzas.data.repository.ScheduledPaymentRepository
-import com.fabianmarin.finanzas.data.repository.SpendingPlanRepository
 import com.fabianmarin.finanzas.data.repository.TransactionRepository
 import com.fabianmarin.finanzas.domain.afford.AffordResult
 import com.fabianmarin.finanzas.domain.afford.Affordability
-import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.payments.PaymentScheduleCalculator
-import com.fabianmarin.finanzas.domain.plan.PlanCalculator
 import com.fabianmarin.finanzas.domain.plan.PlanProgress
 import com.fabianmarin.finanzas.domain.streak.AntStreak
 import com.fabianmarin.finanzas.domain.streak.AntStreakCalculator
@@ -19,13 +17,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -37,27 +32,17 @@ data class ToolsUiState(
     val streak: AntStreak = AntStreak(currentDays = 0, bestDays = 0, brokenToday = false),
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ToolsViewModel @Inject constructor(
     accountRepository: AccountRepository,
     paymentRepository: ScheduledPaymentRepository,
-    planRepository: SpendingPlanRepository,
+    planProgressRepository: PlanProgressRepository,
     private val transactionRepository: TransactionRepository,
 ) : ViewModel() {
 
     private val today: LocalDate = LocalDate.now()
 
-    private val activePlan: Flow<PlanProgress?> = planRepository.observeActive(today).flatMapLatest { plan ->
-        if (plan == null) {
-            flowOf(null)
-        } else {
-            combine(
-                transactionRepository.observeSum(TransactionType.EXPENSE, plan.startDate, today),
-                transactionRepository.observeSum(TransactionType.EXPENSE, today, today),
-            ) { spent, spentToday -> PlanCalculator.progress(plan, spent, spentToday, today) }
-        }
-    }
+    private val activePlan: Flow<PlanProgress?> = planProgressRepository.observe(today)
 
     private val streak: Flow<AntStreak> = transactionRepository
         .observeRange(YearMonth.from(today.minusDays(AntStreak.WINDOW_DAYS - 1)), YearMonth.from(today))

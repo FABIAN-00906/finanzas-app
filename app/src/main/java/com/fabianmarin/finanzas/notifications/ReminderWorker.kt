@@ -5,8 +5,6 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.fabianmarin.finanzas.di.AppEntryPoint
 import com.fabianmarin.finanzas.domain.debts.DebtReminders
-import com.fabianmarin.finanzas.domain.model.TransactionType
-import com.fabianmarin.finanzas.domain.plan.PlanCalculator
 import com.fabianmarin.finanzas.domain.reminders.ReminderComposer
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import java.time.LocalDate
@@ -22,17 +20,9 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         dependencies.recurringTransactionRepository().applyDue(today)
         if (!dependencies.userPreferencesRepository().preferences.first().notificationsEnabled) return Result.success()
 
-        val transactions = dependencies.transactionRepository()
         val payments = dependencies.scheduledPaymentRepository().getPendingUntil(today.plusDays(1))
         val available = dependencies.accountRepository().observeTotalBalance().first()
-        val plan = dependencies.spendingPlanRepository().observeActive(today).first()?.let { plan ->
-            PlanCalculator.progress(
-                plan = plan,
-                spentCents = transactions.observeSum(TransactionType.EXPENSE, plan.startDate, today).first(),
-                spentTodayCents = transactions.observeSum(TransactionType.EXPENSE, today, today).first(),
-                today = today,
-            )
-        }
+        val plan = dependencies.planProgressRepository().get(today)
 
         RendiNotifications.show(applicationContext, ReminderComposer.compose(payments, available, plan, today))
 

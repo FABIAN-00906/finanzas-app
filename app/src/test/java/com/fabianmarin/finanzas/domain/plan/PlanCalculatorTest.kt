@@ -73,4 +73,39 @@ class PlanCalculatorTest {
         assertEquals(0L, progress.dailyAllowanceCents)
         assertEquals(-100_000_00L, progress.remainingCents)
     }
+
+    @Test
+    fun `los pagos que caen dentro del plan quedan apartados del dia a dia`() {
+        // $ 400.000 de sábado a viernes con un arriendo de $ 190.000 el lunes que todavía no se paga.
+        val week = SpendingPlan(2, "Plata de la semana", 400_000_00, LocalDate.of(2026, 12, 19), LocalDate.of(2026, 12, 25))
+        val progress = PlanCalculator.progress(
+            week,
+            spentCents = 0,
+            spentTodayCents = 0,
+            today = week.startDate,
+            committedCents = 190_000_00,
+            reservedCents = 190_000_00,
+        )
+
+        assertEquals(210_000_00L, progress.budgetCents)
+        assertEquals(210_000_00L, progress.remainingCents)
+        assertEquals(30_000_00L, progress.dailyAllowanceCents)
+        assertEquals(PlanStatus.ON_TRACK, progress.status)
+    }
+
+    @Test
+    fun `si los pagos se comen el plan no queda nada para el dia a dia`() {
+        val progress = PlanCalculator.progress(
+            plan,
+            spentCents = 0,
+            spentTodayCents = 0,
+            today = plan.startDate,
+            committedCents = 1_200_000_00,
+            reservedCents = 1_200_000_00,
+        )
+
+        assertEquals(0L, progress.budgetCents)
+        assertEquals(0L, progress.dailyAllowanceCents)
+        assertEquals(PlanStatus.OVER, progress.status)
+    }
 }
