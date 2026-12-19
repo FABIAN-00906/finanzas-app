@@ -189,6 +189,15 @@ object WorkCalendar {
         return PayCycle(start, if (end.isBefore(start)) start else end)
     }
 
+    /**
+     * Ciclo de pago en el que cae [today]: desde el último día de pago (hoy incluido) hasta el día antes
+     * del siguiente. Sin día fijo de pago es la semana de lunes a domingo.
+     */
+    fun currentPayCycle(today: LocalDate, payDay: DayOfWeek?): PayCycle {
+        val start = payDay?.let { today.with(TemporalAdjusters.previousOrSame(it)) } ?: weekStartOf(today)
+        return PayCycle(start, start.plusDays(6))
+    }
+
     /** Lunes de la semana de [date]. */
     fun weekStartOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 

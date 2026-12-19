@@ -19,6 +19,9 @@ class AccountRepository @Inject constructor(private val dao: AccountDao) {
     /** Plata disponible en total: lo que suman todas las cuentas. */
     fun observeTotalBalance(): Flow<Long> = dao.observeTotalBalance()
 
+    /** Plata total que había al empezar el día [date]. */
+    fun observeTotalBalanceBefore(date: LocalDate): Flow<Long> = dao.observeTotalBalanceBefore(date.toEpochDay())
+
     fun observeRecentTransfers(limit: Int = 20): Flow<List<Transfer>> =
         dao.observeRecentTransfers(limit).map { rows -> rows.map { it.toDomain() } }
 

@@ -147,6 +147,9 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).enterAnimation(0),
                 )
             }
+            state.week?.let { week ->
+                item { WeekBalanceCard(week, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).enterAnimation(1)) }
+            }
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).enterAnimation(1),
