@@ -206,4 +206,14 @@ class WorkRepositoryTest {
         assertEquals(400_000_00L, plans.observeActive(payday).first()?.amountCents)
         assertEquals(0L, work.observePayments(weekStart, weekStart).first().single().savedCents)
     }
+
+    @Test
+    fun siElPagoLlegaTardeElPlanIgualTerminaElDiaAntesDelSiguientePago() = runTest {
+        work.saveProfile(WorkProfile(WorkSettings(80_000_00)))
+        val monday = payday.plusDays(2)
+
+        work.registerPayment(weekStart, 400_000_00, monday)
+
+        assertEquals(LocalDate.of(2026, 12, 25), plans.observeActive(monday).first()?.endDate)
+    }
 }

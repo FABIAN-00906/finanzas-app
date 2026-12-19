@@ -168,6 +168,27 @@ object WorkCalendar {
         return if (payday.dayOfWeek >= DayOfWeek.FRIDAY) start else start.minusWeeks(1)
     }
 
+    /**
+     * Día en que se espera el pago de la semana [weekStart] si pagan los [payDay]: de viernes a domingo
+     * cae en la misma semana; de lunes a jueves, en la siguiente (lo contrario de [weekPaidOn]).
+     */
+    fun expectedPayday(weekStart: LocalDate, payDay: DayOfWeek): LocalDate {
+        val paidWeek = if (payDay >= DayOfWeek.FRIDAY) weekStart else weekStart.plusWeeks(1)
+        return paidWeek.plusDays(payDay.value - 1L)
+    }
+
+    /**
+     * Días que tiene que cubrir el pago de la semana [weekStart]: desde que llega ([paidOn], o el día
+     * esperado si todavía no se ha pagado) hasta el día antes del pago siguiente. Así un gasto del lunes
+     * queda a cargo del pago del sábado anterior y no del de la semana que viene.
+     * Sin día fijo de pago, el ciclo es la semana misma o los siete días desde que se pagó.
+     */
+    fun payCycle(weekStart: LocalDate, payDay: DayOfWeek?, paidOn: LocalDate? = null): PayCycle {
+        val start = paidOn ?: payDay?.let { expectedPayday(weekStart, it) } ?: weekStart
+        val end = payDay?.let { expectedPayday(weekStart.plusWeeks(1), it).minusDays(1) } ?: start.plusDays(6)
+        return PayCycle(start, if (end.isBefore(start)) start else end)
+    }
+
     /** Lunes de la semana de [date]. */
     fun weekStartOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
@@ -179,6 +200,9 @@ object WorkCalendar {
         .takeWhile { !it.isAfter(month.atEndOfMonth()) }
         .toList()
 }
+
+/** Días que tiene que alcanzar un pago, del día en que llega al día antes del siguiente (ambos incluidos). */
+data class PayCycle(val start: LocalDate, val end: LocalDate)
 
 /** Configuración completa: cómo se gana, dónde se registra el pago y qué hacer con él. */
 data class WorkProfile(

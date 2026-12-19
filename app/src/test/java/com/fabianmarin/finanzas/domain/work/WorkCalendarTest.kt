@@ -225,4 +225,31 @@ class WorkCalendarTest {
         // 15% de $ 333.333 = $ 49.999,95 -> $ 50.000
         assertEquals(50_000_00L, WorkProfile(settings, savingsGoalId = 1, savingsPercent = 15).savingsFor(333_333_00))
     }
+
+    @Test
+    fun `el pago del sabado cubre hasta el viernes siguiente`() {
+        // Semana del 14 al 20 de diciembre, pagan los sábados: el lunes 21 sale de este pago.
+        val cycle = WorkCalendar.payCycle(normalWeek, DayOfWeek.SATURDAY)
+        assertEquals(PayCycle(LocalDate.of(2026, 12, 19), LocalDate.of(2026, 12, 25)), cycle)
+    }
+
+    @Test
+    fun `si el pago llega tarde el ciclo empieza ese dia y termina igual`() {
+        val cycle = WorkCalendar.payCycle(normalWeek, DayOfWeek.SATURDAY, paidOn = LocalDate.of(2026, 12, 21))
+        assertEquals(PayCycle(LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 25)), cycle)
+    }
+
+    @Test
+    fun `si pagan entre semana el pago llega la semana siguiente`() {
+        // Pagan los lunes: la semana del 14 se paga el lunes 21 y cubre hasta el domingo 27.
+        val cycle = WorkCalendar.payCycle(normalWeek, DayOfWeek.MONDAY)
+        assertEquals(PayCycle(LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27)), cycle)
+    }
+
+    @Test
+    fun `sin dia fijo de pago el ciclo es la semana o siete dias desde el pago`() {
+        assertEquals(PayCycle(normalWeek, normalWeek.plusDays(6)), WorkCalendar.payCycle(normalWeek, payDay = null))
+        val paid = LocalDate.of(2026, 12, 18)
+        assertEquals(PayCycle(paid, paid.plusDays(6)), WorkCalendar.payCycle(normalWeek, payDay = null, paidOn = paid))
+    }
 }

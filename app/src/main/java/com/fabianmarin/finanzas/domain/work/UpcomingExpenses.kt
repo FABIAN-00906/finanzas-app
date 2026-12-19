@@ -18,8 +18,11 @@ data class PeriodExpenses(val spentCents: Long, val upcoming: List<UpcomingExpen
     val totalCents: Long get() = spentCents + upcomingCents
 }
 
-/** Lo que se gana en un periodo frente a lo que se gasta en él. */
-data class WorkOutlook(val period: WorkPeriod, val expenses: PeriodExpenses) {
+/**
+ * Lo que se gana en un periodo frente a lo que se gasta en él. En una semana los gastos son los del
+ * [cycle] que tiene que cubrir su pago; en el mes, los del mes.
+ */
+data class WorkOutlook(val period: WorkPeriod, val expenses: PeriodExpenses, val cycle: PayCycle? = null) {
     /** Lo que quedaría si se cumple lo planeado y se pagan los gastos que vienen. */
     val leftoverCents: Long get() = period.totalCents - expenses.totalCents
 }

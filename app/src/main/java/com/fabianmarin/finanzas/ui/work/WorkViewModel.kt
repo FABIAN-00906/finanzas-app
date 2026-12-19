@@ -16,6 +16,7 @@ import com.fabianmarin.finanzas.domain.model.TransactionType
 import com.fabianmarin.finanzas.domain.work.ColombianHolidays
 import com.fabianmarin.finanzas.domain.work.DayMark
 import com.fabianmarin.finanzas.domain.work.Holiday
+import com.fabianmarin.finanzas.domain.work.PayCycle
 import com.fabianmarin.finanzas.domain.work.PeriodExpenses
 import com.fabianmarin.finanzas.domain.work.UpcomingExpenses
 import com.fabianmarin.finanzas.domain.work.WorkCalendar
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -68,6 +70,9 @@ data class WorkUiState(
     /** Se puede registrar el pago si la semana tiene días trabajados o por trabajar y no se ha pagado. */
     val canRegisterPayment: Boolean get() = weekPayment == null && (week?.period?.totalCents ?: 0) > 0
 }
+
+/** Gastos que tiene que cubrir el pago de la semana y gastos del mes. */
+private data class CycleExpenses(val cycle: PayCycle, val week: PeriodExpenses, val month: PeriodExpenses)
 
 /** Datos para el formulario de configuración. */
 data class WorkSetupOptions(
@@ -108,19 +113,28 @@ class WorkViewModel @Inject constructor(
         val month = WorkCalendar.monthOfWeek(weekStart)
         val monthStart = month.atDay(1)
         val monthEnd = month.atEndOfMonth()
-        val weekEnd = weekStart.plusDays(6)
         // Rango que cubre todas las semanas que tocan el mes (incluye la semana elegida).
         val rangeStart = WorkCalendar.weekStartOf(monthStart)
         val rangeEnd = WorkCalendar.weekStartOf(monthEnd).plusDays(6)
 
-        val expenses = combine(
-            scheduledPaymentRepository.observePending(),
-            recurringRepository.observeAll(),
-            transactionRepository.observeSum(TransactionType.EXPENSE, weekStart, weekEnd),
-            transactionRepository.observeSum(TransactionType.EXPENSE, monthStart, monthEnd),
-        ) { payments, recurring, weekSpent, monthSpent ->
-            PeriodExpenses(weekSpent, UpcomingExpenses.between(payments, recurring, weekStart, weekEnd)) to
-                PeriodExpenses(monthSpent, UpcomingExpenses.between(payments, recurring, monthStart, monthEnd))
+        // Lo que tiene que cubrir el pago de la semana: del día en que llega al día antes del siguiente.
+        val cycle = combine(workRepository.observeProfile(), workRepository.observePayments(weekStart, weekStart)) { profile, paid ->
+            WorkCalendar.payCycle(weekStart, profile?.payDay, paid.firstOrNull()?.paidOn)
+        }.distinctUntilChanged()
+
+        val expenses = cycle.flatMapLatest { payCycle ->
+            combine(
+                scheduledPaymentRepository.observePending(),
+                recurringRepository.observeAll(),
+                transactionRepository.observeSum(TransactionType.EXPENSE, payCycle.start, payCycle.end),
+                transactionRepository.observeSum(TransactionType.EXPENSE, monthStart, monthEnd),
+            ) { payments, recurring, cycleSpent, monthSpent ->
+                CycleExpenses(
+                    cycle = payCycle,
+                    week = PeriodExpenses(cycleSpent, UpcomingExpenses.between(payments, recurring, payCycle.start, payCycle.end)),
+                    month = PeriodExpenses(monthSpent, UpcomingExpenses.between(payments, recurring, monthStart, monthEnd)),
+                )
+            }
         }
 
         return combine(
@@ -128,7 +142,7 @@ class WorkViewModel @Inject constructor(
             workRepository.observeMarks(rangeStart, rangeEnd),
             workRepository.observePayments(rangeStart, rangeEnd),
             expenses,
-        ) { profile, marks, payments, (weekExpenses, monthExpenses) ->
+        ) { profile, marks, payments, (payCycle, weekExpenses, monthExpenses) ->
             val settings = profile?.settings ?: WorkSettings()
             val weekPeriod = WorkCalendar.week(weekStart, settings, marks, today)
             val monthPeriod = WorkCalendar.month(month, settings, marks, today)
@@ -138,7 +152,7 @@ class WorkViewModel @Inject constructor(
                 profile = profile,
                 today = today,
                 weekStart = weekStart,
-                week = WorkOutlook(weekPeriod, weekExpenses),
+                week = WorkOutlook(weekPeriod, weekExpenses, payCycle),
                 weekPayment = paymentsByWeek[weekStart],
                 month = month,
                 monthOutlook = WorkOutlook(monthPeriod, monthExpenses),
@@ -198,12 +212,15 @@ class WorkViewModel @Inject constructor(
     fun registerPayment(amountText: String): Boolean {
         val amount = MoneyFormatter.parseToCents(amountText)?.takeIf { it > 0 } ?: return false
         val weekStart = uiState.value.weekStart
+        // Lo que vence antes del próximo pago sale de este: se avisa que ya quedó apartado.
+        val reserved = uiState.value.week?.expenses?.upcomingCents ?: 0
         viewModelScope.launch {
             workRepository.registerPayment(weekStart, amount, LocalDate.now(clock))?.let { undo ->
                 val profile = uiState.value.profile
                 val saved = profile?.takeIf { it.savingsGoalId != null }?.savingsFor(amount) ?: 0
                 val extras = listOfNotNull(
                     "${MoneyFormatter.format(saved)} a tu meta".takeIf { saved > 0 },
+                    "${MoneyFormatter.format(reserved)} apartados para pagos".takeIf { reserved > 0 },
                     "plan de la semana listo".takeIf { profile?.autoPlan == true },
                 )
                 val tail = if (extras.isEmpty()) "" else ": " + extras.joinToString(" y ")

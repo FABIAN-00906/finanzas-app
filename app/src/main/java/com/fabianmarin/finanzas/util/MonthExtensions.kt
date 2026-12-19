@@ -48,3 +48,11 @@ fun LocalDate.weekRangeLabel(): String {
         "$dayOfMonth ${shortMonth(this)} – ${end.dayOfMonth} ${shortMonth(end)}"
     }
 }
+
+/** "sáb 19 – vie 25 dic" o "sáb 28 nov – vie 4 dic". */
+fun dayRangeLabel(start: LocalDate, end: LocalDate): String {
+    fun shortDay(date: LocalDate) = date.dayOfWeek.getDisplayName(TextStyle.SHORT, SpanishLocale).trimEnd('.')
+    fun shortMonth(date: LocalDate) = date.month.getDisplayName(TextStyle.SHORT, SpanishLocale).trimEnd('.')
+    val startMonth = if (start.month == end.month) "" else " ${shortMonth(start)}"
+    return "${shortDay(start)} ${start.dayOfMonth}$startMonth – ${shortDay(end)} ${end.dayOfMonth} ${shortMonth(end)}"
+}
