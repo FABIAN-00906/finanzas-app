@@ -85,7 +85,7 @@ class WeekBalanceRepositoryTest {
         assertEquals(50_000_00L, week.carriedOverCents)
         assertEquals(400_000_00L, week.incomeCents)
         assertEquals(80_000_00L, week.spentCents)
-        assertEquals(190_000_00L, week.upcomingCents)
+        assertEquals(190_000_00L, week.reservedCents)
         assertEquals(180_000_00L, week.leftoverCents)
     }
 
@@ -93,5 +93,20 @@ class WeekBalanceRepositoryTest {
     fun sinDiaDePagoLaSemanaEsDeLunesADomingo() = runTest {
         val week = balance.observe(tuesday).first()
         assertEquals(PayCycle(LocalDate.of(2026, 12, 21), LocalDate.of(2026, 12, 27)), week.cycle)
+    }
+
+    @Test
+    fun unGastoDeLaSemanaQueVieneSeReparteSegunLoQueSeVaAGanar() = runTest {
+        work.saveProfile(WorkProfile(WorkSettings(80_000_00)))
+        // Ya pagaron la semana del 14: $400.000. La del 21 tiene el festivo de Navidad: se calcula $320.000.
+        work.registerPayment(LocalDate.of(2026, 12, 14), 400_000_00, saturday)
+        // Gasto del lunes 28, que cae en el ciclo del próximo pago.
+        payments.save(null, "Gas", 72_000_00, expenseId, LocalDate.of(2026, 12, 28), Recurrence.NONE)
+
+        val reserved = balance.observe(tuesday).first().reserved.single()
+
+        // 72.000 × 400 / 720 = 40.000 de este pago; 32.000 del siguiente.
+        assertEquals(40_000_00L, reserved.thisWeekCents)
+        assertEquals(32_000_00L, reserved.laterCents)
     }
 }

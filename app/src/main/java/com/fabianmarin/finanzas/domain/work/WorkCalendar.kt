@@ -198,6 +198,15 @@ object WorkCalendar {
         return PayCycle(start, start.plusDays(6))
     }
 
+    /** Ciclos de pago desde [current] (incluido) que empiezan a más tardar en [until]. */
+    fun payCyclesFrom(current: PayCycle, until: LocalDate): List<PayCycle> =
+        generateSequence(current) { PayCycle(it.start.plusWeeks(1), it.end.plusWeeks(1)) }
+            .takeWhile { !it.start.isAfter(until) }
+            .toList()
+
+    /** Lunes de la semana que se paga en [cycle]; sin día fijo de pago, la semana misma del ciclo. */
+    fun weekPaidIn(cycle: PayCycle, payDay: DayOfWeek?): LocalDate = if (payDay == null) cycle.start else weekPaidOn(cycle.start)
+
     /** Lunes de la semana de [date]. */
     fun weekStartOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 

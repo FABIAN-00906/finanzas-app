@@ -22,16 +22,22 @@ class WeekBalanceTest {
             carriedOverCents = 50_000_00,
             incomeCents = 400_000_00,
             spentCents = 60_000_00,
-            upcoming = listOf(rent),
+            reserved = listOf(ReservedExpense(rent, rent.amountCents)),
         )
 
-        assertEquals(190_000_00L, week.upcomingCents)
+        assertEquals(190_000_00L, week.reservedCents)
         assertEquals(200_000_00L, week.leftoverCents)
     }
 
     @Test
     fun `si todavia no pagan no cuenta plata que no se tiene`() {
-        val week = WeekBalance(cycle, carriedOverCents = 100_000_00, incomeCents = 0, spentCents = 0, upcoming = listOf(rent))
+        val week = WeekBalance(
+            cycle,
+            carriedOverCents = 100_000_00,
+            incomeCents = 0,
+            spentCents = 0,
+            reserved = listOf(ReservedExpense(rent, rent.amountCents)),
+        )
 
         assertEquals(-90_000_00L, week.leftoverCents)
     }

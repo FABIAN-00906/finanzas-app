@@ -21,11 +21,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fabianmarin.finanzas.domain.summary.ReservedExpense
 import com.fabianmarin.finanzas.domain.summary.WeekBalance
 import com.fabianmarin.finanzas.ui.components.AnimatedMoneyText
+import com.fabianmarin.finanzas.ui.components.CategoryAvatar
 import com.fabianmarin.finanzas.ui.theme.FinanzasTheme
 import com.fabianmarin.finanzas.util.MoneyFormatter
 import com.fabianmarin.finanzas.util.dayRangeLabel
+import com.fabianmarin.finanzas.util.shortDate
 
 /** Balance de la semana en curso: lo que quedó de antes, lo que entró, lo gastado y lo agendado. */
 @Composable
@@ -75,14 +78,17 @@ internal fun WeekBalanceCard(week: WeekBalance, modifier: Modifier = Modifier) {
         }
         WeekLine("Te entró esta semana", week.incomeCents, FinanzasTheme.colors.income)
         WeekLine("Gastaste", -week.spentCents, FinanzasTheme.colors.expense)
-        if (week.upcoming.isNotEmpty()) {
-            WeekLine("🔒 Agendado por pagar", -week.upcomingCents, FinanzasTheme.colors.expense)
-            Text(
-                week.upcoming.joinToString(" · ") { it.name },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-            )
+        if (week.reserved.isNotEmpty()) {
+            WeekLine("🔒 Apartar para pagos", -week.reservedCents, FinanzasTheme.colors.expense)
+            week.reserved.take(MAX_RESERVED).forEach { ReservedRow(it) }
+            val hidden = week.reserved.size - MAX_RESERVED
+            if (hidden > 0) {
+                Text(
+                    "y ${if (hidden == 1) "1 pago más" else "$hidden pagos más"}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -99,3 +105,28 @@ private fun WeekLine(label: String, cents: Long, color: Color) {
         )
     }
 }
+
+/** Un gasto que viene: cuándo vence y cuánto se aparta de este pago (el resto sale de los siguientes). */
+@Composable
+private fun ReservedRow(item: ReservedExpense) {
+    val expense = item.expense
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
+        CategoryAvatar(expense.category, size = 30.dp)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(expense.name, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                if (item.laterCents > 0) {
+                    "Vence ${shortDate(expense.date)} · de ${MoneyFormatter.format(expense.amountCents)}, el resto con los próximos pagos"
+                } else {
+                    "Vence ${shortDate(expense.date)}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(MoneyFormatter.format(item.thisWeekCents), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+private const val MAX_RESERVED = 4
